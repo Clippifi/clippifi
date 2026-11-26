@@ -32,6 +32,19 @@ const eslintConfig = defineConfig([
     plugins: { clippifi: shapePlugin },
     rules: { "clippifi/radius-tokens": "error" },
   },
+  // Class merging must know our type and radius tokens, or `text-caption` is taken for a colour
+  // and a component's own `text-sm` wins (and its colour is dropped). Components the shadcn CLI
+  // adds import `cn` from the package directly: point them at @/lib/utils.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/utils.ts", "src/lib/utils.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "cn", message: 'Import { cn } from "@/lib/utils" (it knows our type and radius tokens).' }] },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

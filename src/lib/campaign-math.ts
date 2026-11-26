@@ -89,6 +89,17 @@ export function campaignRates(c: Rated): { platform: Platform; rate: PlatformRat
   });
 }
 
+/**
+ * The brand's own terms per platform (what it pays creators, before any fee), in the
+ * campaign's order. Brand screens use this; creator screens use campaignRates.
+ */
+export function brandRates(c: Rated): { platform: Platform; rate: PlatformRate }[] {
+  return c.platforms.flatMap((platform) => {
+    const rate = c.rates[platform];
+    return rate ? [{ platform, rate }] : [];
+  });
+}
+
 /** One platform's take-home terms, or undefined when the campaign doesn't pay there. */
 export function creatorRateFor(c: Rated, platform: Platform): PlatformRate | undefined {
   return campaignRates(c).find((r) => r.platform === platform)?.rate;

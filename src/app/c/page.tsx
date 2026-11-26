@@ -10,10 +10,9 @@ import { SampleNotice } from "@/components/app/sample-notice";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
 import { ArrowRight, ChevronRight, Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { formatCompact, formatRate, formatUSD, hourIn } from "@/lib/format";
+import { formatCompact, formatRate, formatUSD, greetingFor, hourIn } from "@/lib/format";
+import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
-// Our launch market is Nigeria; switch to each user's own time zone when we go global.
-const LAUNCH_TIME_ZONE = "Africa/Lagos";
 import {
   SAMPLE_NOW,
   sampleCampaigns,
@@ -25,12 +24,6 @@ import { getTikTokAccount } from "@/server/tiktok";
 
 export const metadata: Metadata = { title: "Home — Clippifi" };
 
-function greeting(hour: number) {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 export default async function HomePage() {
   const { user } = await requireSession();
   const tiktok = await getTikTokAccount(user.id);
@@ -41,8 +34,8 @@ export default async function HomePage() {
   return (
     <>
       <div className="flex flex-col gap-2 pt-2">
-        <h1 className="text-[24px] leading-[30px] sm:text-[28px] sm:leading-[34px] font-bold tracking-[-0.025em]">
-          {greeting(hourIn(LAUNCH_TIME_ZONE))}
+        <h1 className="text-page font-bold tracking-[-0.025em]">
+          {greetingFor(hourIn(LAUNCH_TIME_ZONE))}
           {firstName ? `, ${firstName}` : ""}
         </h1>
         <p className="text-body text-muted-foreground">Pick up where you left off.</p>
@@ -135,7 +128,7 @@ export default async function HomePage() {
 function SectionTitle({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
   return (
     <div className="flex items-center justify-between">
-      <h2 className="text-[18px] sm:text-[20px] leading-7 font-bold tracking-[-0.02em]">{title}</h2>
+      <h2 className="text-section font-bold tracking-[-0.02em]">{title}</h2>
       <Link href={href} className="tap-target flex items-center gap-0.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground">
         {linkLabel}
         <ChevronRight className="size-4" />

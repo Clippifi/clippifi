@@ -131,7 +131,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           <Rail title="Almost full" subtitle="Less than a quarter of the budget left. Post soon." campaigns={almostFull} now={now} />
           <Rail title="New this week" subtitle="Launched in the last 7 days" campaigns={fresh} now={now} />
           <section className="flex flex-col gap-3">
-            <h2 className="text-[18px] sm:text-[20px] leading-7 font-bold tracking-[-0.02em]">All campaigns</h2>
+            <h2 className="text-section font-bold tracking-[-0.02em]">All campaigns</h2>
             <CampaignList campaigns={open} now={now} />
           </section>
         </>

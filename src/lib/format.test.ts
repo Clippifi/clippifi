@@ -10,6 +10,8 @@ import {
   minutesLeftToSubmit,
   viewsToMinimum,
   earningsTier,
+  dayIn,
+  greetingFor,
   hourIn,
 } from "./format";
 
@@ -81,11 +83,28 @@ describe("earningsTier", () => {
   });
 });
 
+describe("dayIn", () => {
+  it("gives the date in the time zone, not UTC", () => {
+    // 23:30 UTC on Nov 24 is already Nov 25 in Lagos (UTC+1).
+    expect(dayIn("Africa/Lagos", new Date("2026-11-24T23:30:00Z"))).toBe("2026-11-25");
+    expect(dayIn("Africa/Lagos", new Date("2026-11-24T12:00:00Z"))).toBe("2026-11-24");
+  });
+});
+
 describe("hourIn", () => {
   it("reads the hour in the given time zone, not the server's", () => {
     const noonUtc = new Date("2026-11-24T11:30:00Z");
     expect(hourIn("UTC", noonUtc)).toBe(11);
     expect(hourIn("Africa/Lagos", noonUtc)).toBe(12); // Lagos is UTC+1
     expect(hourIn("Africa/Lagos", new Date("2026-11-24T23:30:00Z"))).toBe(0);
+  });
+});
+
+describe("greetingFor", () => {
+  it("switches at noon and 5pm", () => {
+    expect(greetingFor(11)).toBe("Good morning");
+    expect(greetingFor(12)).toBe("Good afternoon");
+    expect(greetingFor(16)).toBe("Good afternoon");
+    expect(greetingFor(17)).toBe("Good evening");
   });
 });

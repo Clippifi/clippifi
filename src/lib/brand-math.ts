@@ -1,0 +1,82 @@
+// Money as the brand sees it (FOUNDATION.md §4): the brand pays creators' earnings at its own
+// rates plus Clippifi's 10% brand fee, charged only on delivered work. Amounts are integer cents.
+
+/** Clippifi's fee on the brand side, on top of what creators earn. In basis points. */
+export const BRAND_FEE_BPS = 1000;
+
+/** The smallest budget a campaign can be funded with (FOUNDATION.md §3). */
+export const MIN_CAMPAIGN_BUDGET_CENTS = 20_000; // $200
+
+/** Our fee on an amount of delivered work, rounded down to whole cents. */
+export function brandFeeCents(deliveredCents: number): number {
+  return Math.floor((deliveredCents * BRAND_FEE_BPS) / 10_000);
+}
+
+/** What delivered work costs the brand: creators' earnings at the brand's rates, plus our fee. */
+export function brandCostCents(deliveredCents: number): number {
+  return deliveredCents + brandFeeCents(deliveredCents);
+}
+
+/**
+ * What the brand actually paid per 1,000 verified views, fee included: the number to compare
+ * with ads. Null before any views, rather than a misleading $0.
+ */
+export function effectiveCpmCents(costCents: number, views: number): number | null {
+  return views > 0 ? Math.round((costCents * 1000) / views) : null;
+}
+
+// ── Brand performance (docs: brand-side MVP plan, "Brand Home performance summary") ──
+// The engine computes these from daily view snapshots per clip and timestamped ledger entries.
+
+/** Views a campaign's creator earnings paid for at its rate. */
+export function paidViews(earnedCents: number, rateCents: number): number {
+  return rateCents > 0 ? Math.floor((earnedCents * 1000) / rateCents) : 0;
+}
+
+/**
+ * Views the brand didn't pay for: views before a clip's minimum and after its cap. Never
+ * negative (rounding can't make the brand "owe" views).
+ */
+export function freeViews(views: number, earnedCents: number, rateCents: number): number {
+  return Math.max(0, views - paidViews(earnedCents, rateCents));
+}
+
+/**
+ * What those views would have cost at the campaign's rate plus our fee, with no free views:
+ * the "list price" the real cost is compared with.
+ */
+export function listCostCents(views: number, rateCents: number): number {
+  return brandCostCents(Math.round((views * rateCents) / 1000));
+}
+
+/** How much less than list the brand paid, as a share (0.27 = 27%). Null without a list cost. */
+export function savedShare(costCents: number, listCents: number): number | null {
+  return listCents > 0 ? Math.max(0, 1 - costCents / listCents) : null;
+}
+
+/**
+ * Whole days the budget left lasts at the last seven days' average spend. Null when nothing
+ * was spent this week (no pace to project).
+ */
+export function runwayDays(leftCents: number, lastSevenDaysSpentCents: number): number | null {
+  if (lastSevenDaysSpentCents <= 0) return null;
+  return Math.floor(leftCents / (lastSevenDaysSpentCents / 7));
+}
+
+/** Change from the previous period as a share (0.18 = +18%). Null when there's nothing to compare. */
+export function changeShare(current: number, previous: number): number | null {
+  return previous > 0 ? current / previous - 1 : null;
+}
+
+/**
+ * Budget parts as the brand pays them, our fee included, so they add up to the cent with every
+ * other fee-included figure (Spent = paid out + owed). Converts running totals, not each part, so
+ * rounding can't open a one-cent gap.
+ */
+export function budgetPartsWithFee(parts: { paidOutCents: number; owedCents: number; waitingCents: number; budgetCents: number }) {
+  const paid = brandCostCents(parts.paidOutCents);
+  const earned = brandCostCents(parts.paidOutCents + parts.owedCents);
+  const held = brandCostCents(parts.paidOutCents + parts.owedCents + parts.waitingCents);
+  const total = brandCostCents(parts.budgetCents);
+  return { paidOutCents: paid, owedCents: earned - paid, waitingCents: held - earned, leftCents: total - held, totalCents: total };
+}

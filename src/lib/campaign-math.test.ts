@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bestRateCents,
+  brandRates,
   budgetLeftCents,
   budgetLeftShare,
   budgetMessage,
@@ -81,6 +82,11 @@ describe("per-platform rates", () => {
     expect(creatorRateFor(c, "instagram")).toEqual({ rateCents: 135, minPayoutCents: 270, maxPerClipCents: 9000 });
     expect(creatorRateFor(c, "youtube")).toEqual({ rateCents: 45, minPayoutCents: 450, maxPerClipCents: 9000 });
     expect(creatorRateFor({ ...c, platforms: ["tiktok"] }, "youtube")).toBeUndefined();
+  });
+
+  it("shows brands their own rates, untouched by the creator fee", () => {
+    expect(brandRates(c).map(({ rate }) => rate.rateCents)).toEqual([100, 150, 50]);
+    expect(brandRates({ ...c, platforms: ["youtube"] })).toEqual([{ platform: "youtube", rate: c.rates.youtube }]);
   });
 
   it("finds the best rate and whether platforms differ", () => {

@@ -30,6 +30,8 @@ import {
   MagnifyingGlass,
   Medal as MedalIcon,
   Megaphone as MegaphoneIcon,
+  ArrowsLeftRight as ArrowsLeftRightIcon,
+  Plus as PlusIcon,
   Minus as MinusIcon,
   Money,
   Moon as MoonIcon,
@@ -37,6 +39,7 @@ import {
   Percent as PercentIcon,
   Play as PlayIcon,
   Plugs,
+  Receipt as ReceiptIcon,
   Scissors as ScissorsIcon,
   ShieldCheck as ShieldCheckIcon,
   SidebarSimple,
@@ -45,6 +48,8 @@ import {
   Stamp as StampIcon,
   Sun as SunIcon,
   Timer as TimerIcon,
+  TrendDown as TrendDownIcon,
+  TrendUp as TrendUpIcon,
   UploadSimple,
   User as UserIcon,
   VideoCamera,
@@ -132,6 +137,8 @@ export const Medal = make(MedalIcon, "Medal");
 export const LogOut = make(SignOut, "LogOut");
 export const Search = make(MagnifyingGlass, "Search", "bold");
 export const Megaphone = make(MegaphoneIcon, "Megaphone");
+export const SwitchMode = make(ArrowsLeftRightIcon, "SwitchMode", "bold");
+export const Plus = make(PlusIcon, "Plus", "bold");
 export const Monitor = make(Desktop, "Monitor");
 export const Moon = make(MoonIcon, "Moon");
 export const Music = make(MusicNotes, "Music");
@@ -139,12 +146,15 @@ export const PanelLeft = make(SidebarSimple, "PanelLeft");
 export const Percent = make(PercentIcon, "Percent", "bold");
 export const Play = make(PlayIcon, "Play");
 export const Plug = make(Plugs, "Plug");
+export const Receipt = make(ReceiptIcon, "Receipt");
 export const Scissors = make(ScissorsIcon, "Scissors");
 export const Settings = make(Gear, "Settings");
 export const ShieldCheck = make(ShieldCheckIcon, "ShieldCheck");
 export const Stamp = make(StampIcon, "Stamp");
 export const Sun = make(SunIcon, "Sun");
 export const Timer = make(TimerIcon, "Timer");
+export const TrendDown = make(TrendDownIcon, "TrendDown", "bold");
+export const TrendUp = make(TrendUpIcon, "TrendUp", "bold");
 export const Upload = make(UploadSimple, "Upload", "bold");
 export const User = make(UserIcon, "User");
 export const Video = make(VideoCamera, "Video");

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { creatorNav, isActive } from "@/components/app/nav";
+import { isActive, MODE_ROOT, NAV, type AppMode } from "@/components/app/nav";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronsUpDown, LogOut, Settings } from "@/components/icons";
+import { ChevronsUpDown, LogOut, Settings, SwitchMode } from "@/components/icons";
+import { BrandMark } from "@/components/app/campaign-card";
+import { sampleBrand } from "@/lib/sample-brand";
 import Logo from "@/components/Logo";
 import { UserAvatar } from "@/components/app/user-avatar";
 import {
@@ -33,7 +35,9 @@ import { authClient } from "@/lib/auth-client";
 
 type SidebarUser = { name: string; email: string; image?: string | null };
 
-export function AppSidebar({ user }: { user: SidebarUser }) {
+export function AppSidebar({ mode, user }: { mode: AppMode; user: SidebarUser }) {
+  const root = MODE_ROOT[mode];
+  const other: AppMode = mode === "brand" ? "creator" : "brand";
   const pathname = usePathname();
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
   // On phones the sidebar is a drawer (opened from the tab bar's menu button): close it on navigation.
@@ -57,7 +61,7 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
           <SidebarMenu className="min-w-0 flex-1">
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild className="group-data-[collapsible=icon]:justify-center">
-                <Link href="/c" onClick={closeOnPhone}>
+                <Link href={root} onClick={closeOnPhone}>
                   <Logo className="size-6" />
                   <span className="text-subhead font-bold tracking-[-0.02em] text-foreground group-data-[collapsible=icon]:hidden">
                     Clippifi
@@ -75,10 +79,20 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        {/* Brand mode says whose campaigns these are, so the two modes never look alike. */}
+        {mode === "brand" && (
+          <div className="mx-3 flex items-center gap-2.5 rounded-inner bg-sidebar-accent/60 px-3 py-2.5 group-data-[collapsible=icon]:hidden">
+            <BrandMark hue={sampleBrand.hue} className="size-7" />
+            <span className="min-w-0">
+              <span className="block truncate text-small font-semibold text-foreground">{sampleBrand.name}</span>
+              <span className="block text-fine text-muted-foreground">Brand account</span>
+            </span>
+          </div>
+        )}
         <SidebarGroup className="px-3 group-data-[collapsible=icon]:px-4">
           <SidebarGroupContent>
             <SidebarMenu>
-              {creatorNav.map((item) => (
+              {NAV[mode].map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
@@ -114,9 +128,16 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
                 <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/c/settings" onClick={closeOnPhone}>
+                  <Link href={`${root}/settings`} onClick={closeOnPhone}>
                     <Settings />
                     Settings
+                  </Link>
+                </DropdownMenuItem>
+                {/* One account, two modes. */}
+                <DropdownMenuItem asChild>
+                  <Link href={MODE_ROOT[other]} onClick={closeOnPhone}>
+                    <SwitchMode />
+                    {other === "brand" ? "Switch to brand" : "Switch to creator"}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={signOut}>

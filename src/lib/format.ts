@@ -106,3 +106,15 @@ export function earningsTier(cents: number): string {
 export function hourIn(timeZone: string, date: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone }).format(date));
 }
+
+/** Today's date in a time zone as yyyy-mm-dd (what a date input holds). */
+export function dayIn(timeZone: string, date: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(date);
+}
+
+/** "Good morning" before noon, "Good afternoon" until 5pm, then "Good evening". */
+export function greetingFor(hour: number): string {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}

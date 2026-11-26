@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { creatorNav, isActive } from "@/components/app/nav";
+import { isActive, NAV, type AppMode } from "@/components/app/nav";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Menu } from "@/components/icons";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 // the active item's icon in a soft circle that slides. The last button opens the sidebar as a
 // drawer, for people who prefer the full list with names.
 
-export function MobileTabBar() {
+export function MobileTabBar({ mode }: { mode: AppMode }) {
   const pathname = usePathname();
   const { openMobile, setOpenMobile } = useSidebar();
   return (
@@ -23,7 +23,7 @@ export function MobileTabBar() {
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
     >
       <ul className="relative flex items-center gap-1 rounded-full bg-card/75 p-1.5 shadow-[0_8px_32px_rgb(0_0_0/0.14),0_1px_3px_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/0.55)] ring-1 ring-white/50 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/65 dark:shadow-[0_8px_32px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.08)] dark:ring-white/10">
-        {creatorNav.map(({ title, href, icon: Icon }) => {
+        {NAV[mode].map(({ title, href, icon: Icon }) => {
           const active = isActive(href, pathname);
           return (
             <li key={href}>

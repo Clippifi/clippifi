@@ -9,7 +9,7 @@ import { earningsTier, formatCompact, formatUSD, formatUSDCompact } from "@/lib/
 import type { Campaign, CampaignProof as Proof } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
-const CampaignViewsChart = dynamic(() => import("@/components/app/campaign-views-chart"), {
+const TrendChart = dynamic(() => import("@/components/app/trend-chart"), {
   ssr: false,
   loading: () => <Skeleton className="h-48 w-full rounded-inner" />,
 });
@@ -107,13 +107,13 @@ export function CampaignViews({ proof }: { proof: Proof }) {
     <CampaignSection
       title={
         <>
-          <span className="text-[26px] leading-8 font-bold tracking-[-0.025em] tabular-nums">{formatCompact(proof.totalViews)}</span>{" "}
+          <span className="text-stat font-bold tracking-[-0.025em] tabular-nums">{formatCompact(proof.totalViews)}</span>{" "}
           <span className="font-medium text-muted-foreground">views</span>
         </>
       }
       aside="Last 14 days"
     >
-      <CampaignViewsChart data={proof.viewsByDay} />
+      <TrendChart data={proof.viewsByDay.map((d) => ({ day: d.day, value: d.views }))} />
     </CampaignSection>
   );
 }

@@ -152,7 +152,7 @@ function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[18px] sm:text-[20px] leading-7 font-bold tracking-[-0.02em]">Your recent TikTok videos</h2>
+        <h2 className="text-section font-bold tracking-[-0.02em]">Your recent TikTok videos</h2>
         <p className="text-small leading-5 text-muted-foreground">
           You&apos;ll pick from these when you submit a clip to a campaign.
         </p>
