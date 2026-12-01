@@ -69,7 +69,7 @@ export function ReviewChip({ clip, now, short, className }: { clip: CardClip; no
   if (clip.missing) return <Badge variant="destructive" className={className}>Clip not found</Badge>;
   if (clip.flagged) return <Badge variant="info" className={className}>{short ? "Being checked" : "Clippifi is checking it"}</Badge>;
   // Under the minimum views it isn't earning yet, so the 72-hour clock hasn't started.
-  if (clip.dueAt === null) return <Badge variant="outline" className={className}>{short ? "No deadline" : "No deadline yet"}</Badge>;
+  if (clip.dueAt === null) return <Badge variant="secondary" className={className}>{short ? "No deadline" : "No deadline yet"}</Badge>;
   const left = timeLeft(new Date(clip.dueAt), now);
   return (
     <Badge variant={left.tone} className={cn("max-w-full", className)}>
