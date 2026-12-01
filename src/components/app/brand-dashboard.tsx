@@ -511,8 +511,9 @@ export function BrandDashboard({
                 />
               </ItemMedia>
               <ItemContent className="min-w-0">
-                <ItemTitle className="w-full truncate text-small font-semibold">
-                  {c.title}
+                <ItemTitle className="w-full text-small font-semibold">
+                  {/* Two lines: campaign names often differ only at the end ("season 4", "season 5"). */}
+                  <span className="line-clamp-2 min-w-0">{c.title}</span>
                 </ItemTitle>
                 <ItemDescription className="flex min-w-0 items-center gap-1.5 text-caption">
                   <Badge
