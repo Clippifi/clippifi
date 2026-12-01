@@ -80,6 +80,14 @@
 **Priority:** P3
 **Depends on:** the Review page (D4.5) shipped.
 
+### Design review leftovers (2026-12-01)
+
+Found by /design-review on feat/money-loop; none block the beta.
+- **Sample dates read as past** (medium, content): sample data is pinned to 17 Nov, so Earnings says "Next Sun 22 Nov" and "Counting · Sun 22 Nov" after that date. Fine while the "Sample data" chip shows; gone when real data lands (E2).
+- **Billing, Fund and the brand campaign page are 404s** (medium, navigation): the brand sidebar links to Billing and the rows link to pages not built yet (D4.3, D4.4, D4.6). Build them or mark the links "Soon" before brands use brand mode.
+- **My clips filter tabs cut off on phones** (polish): "In review 2" is half hidden at 375px with no hint that the row scrolls. Add an edge fade like the brand Campaigns filter.
+- **Tall submission cards on desktop** (polish): each card is about 450px because the 9:16 clip sets the height, so 5 clips is a long scroll. Revisit with real queues (with the keyboard shortcuts item).
+
 ## Before real money (engine E2)
 
 Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample data today; each of these matters the day the engine saves decisions and moves money.
