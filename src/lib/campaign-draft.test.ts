@@ -55,6 +55,8 @@ describe("campaign draft", () => {
     expect(errs({ tag: "studionine" }).tag).toBeDefined();
     expect(errs({ soundUrl: "https://example.com/sound" }).soundUrl).toBeDefined();
     expect(errs({ soundUrl: "https://vm.tiktok.com/ZMabc/" }).soundUrl).toBeUndefined();
+    expect(errs({ soundUrl: "https://m.tiktok.com/music/x-1" }).soundUrl).toBeUndefined();
+    expect(errs({ soundUrl: "https://tiktok.com.evil.io/music" }).soundUrl).toBeDefined();
     expect(errs({ referenceLinks: "drive folder" }).referenceLinks).toBeDefined();
     expect(errs({ rules: Array.from({ length: 11 }, (_, i) => `Rule ${i}`).join("\n") }).rules).toBeDefined();
   });

@@ -115,7 +115,8 @@ type Waiting = {
   count: number;
   views: number;
   earnedCents: number;
-  nextAutoApproveHours: number | null;
+  overdue: number;
+  nextDueHours: number | null;
 };
 
 const NEED_ICON = {
@@ -220,7 +221,7 @@ export function BrandDashboard({
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-hairline lg:contents">
               <MetricCard
                 label="Views"
-                info="Verified views in this period on clips that are approved, by you or automatically after 48 hours. Clips still waiting for your review don't count yet."
+                info="Verified views in this period on clips you approved. Clips still waiting for your review don't count yet."
                 value={formatCompact(p.views)}
                 badge={
                   <Delta
@@ -239,7 +240,7 @@ export function BrandDashboard({
                     {waiting.views > 0 && (
                       <span className="text-muted-foreground">
                         <Link
-                          href="/b/review"
+                          href="/b/submissions"
                           className="font-medium text-foreground underline underline-offset-4"
                         >
                           {formatCompact(waiting.views)}
@@ -262,7 +263,7 @@ export function BrandDashboard({
                   waiting.count > 0
                     ? {
                         label: `Review ${waiting.count} clip${waiting.count === 1 ? "" : "s"}`,
-                        href: "/b/review",
+                        href: "/b/submissions",
                       }
                     : undefined
                 }

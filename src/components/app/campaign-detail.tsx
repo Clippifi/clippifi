@@ -277,9 +277,9 @@ function HowYouEarn({ now }: { now: Date }) {
   const steps = [
     { when: "Today", title: "Post, then submit", text: "Submit within 30 minutes of posting." },
     {
-      when: `By ${date(2)}`,
+      when: `By ${date(3)}`,
       title: "Brand approves",
-      text: "Earning starts at the minimum views. No answer in 48 hours means approved.",
+      text: "Earning starts at the minimum views. The brand then has 72 hours to approve.",
     },
     { when: `Until ${date(30)}`, title: "Views are counted", text: "Verified views count for 30 days." },
     { when: `From ${date(10)}`, title: "Get paid weekly", text: "Each 7-day round unlocks 3 days later." },

@@ -105,7 +105,7 @@ export function NextStep({ status, toReview, href }: { status: BrandCampaignStat
   if (toReview > 0) {
     return (
       <Button asChild className="shrink-0">
-        <Link href="/b/review">Review {toReview}</Link>
+        <Link href="/b/submissions">Review {toReview}</Link>
       </Button>
     );
   }

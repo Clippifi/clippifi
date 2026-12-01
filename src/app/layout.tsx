@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
+import { FocusModality } from "@/components/focus-modality";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </TooltipProvider>
           <Toaster />
+          <FocusModality />
         </ThemeProvider>
       </body>
     </html>

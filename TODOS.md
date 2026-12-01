@@ -65,6 +65,90 @@
 **Effort:** S (human) / S (CC)
 **Priority:** P3
 
+### Keyboard shortcuts on the brand Review page
+
+**What:** On desktop, A approves and R rejects the focused clip card on `/b/review`, with J/K to move between cards and a "?" list of shortcuts.
+
+**Why:** Brands with long queues decide faster without the mouse, the way triage inboxes work.
+
+**Pros:** Faster reviews for power users; it builds on the focus rules already planned (focus moves to the next card after a decision).
+**Cons:** Few early brands will have queues long enough to need it; shortcuts must never fire while typing a reject note.
+
+**Context:** Deferred by /plan-design-review 2026-11-26 (D14) on the Review page plan (private-docs/docs/designs/review-inbox.md, section 7). Build it when a beta brand regularly has 20+ clips waiting or asks for it.
+
+**Effort:** S (human) / S (CC)
+**Priority:** P3
+**Depends on:** the Review page (D4.5) shipped.
+
+## Before real money (engine E2)
+
+Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample data today; each of these matters the day the engine saves decisions and moves money.
+
+### Block by a creator ID that never changes
+
+**What:** Blocks, the block's impact and the Undo-window cleanup key on the creator's TikTok @handle (`review-view.tsx`). Give each submission a stable `creatorId` and key blocks on it; show the handle only.
+**Why:** Handles change and get reused. A renamed creator would slip past a block, and a stranger who later takes the handle would be blocked and lose unsettled money.
+**Effort:** S (human) / S (CC) · **Priority:** P1 · **Depends on:** E2 submissions table.
+
+### Decisions that can't overwrite each other
+
+**What:** `saveDecision(ids, decision)` sends no "from" state or version and treats every failure as a connection problem with Try again. Send the status the brand saw (`from: "pending"`), return a result per clip, and show a conflict ("already decided elsewhere") differently from a network error.
+**Why:** Two open tabs or a block from elsewhere can race a brand's click; without a check the last write wins and money moves twice or wrongly.
+**Effort:** M (human) / S (CC) · **Priority:** P1 · **Depends on:** E2.
+
+### Save decisions when a phone closes the tab
+
+**What:** Decisions inside their 10-second Undo window are saved on `pagehide` or unmount with a normal request. Also save on `visibilitychange` to hidden, with `keepalive` (or `sendBeacon`).
+**Why:** Phones often kill background tabs without `pagehide`, and unload cancels normal requests: the approval is lost silently.
+**Effort:** S (human) / S (CC) · **Priority:** P1 · **Depends on:** E2.
+
+### Check the person is the brand
+
+**What:** `/b` only requires a signed-in user (`AppShell` → `requireSession`). Add a brand role and check campaign ownership on every brand page and decision.
+**Why:** Any approved account can open brand mode today; harmless on sample data, a data leak and fraud path with real data.
+**Effort:** M (human) / S (CC) · **Priority:** P1 · **Depends on:** E2 accounts and brands tables.
+
+### Record Brand Terms acceptance before funding
+
+**What:** The sign-in line names the Creator and Brand Terms together, with no record of which was accepted. Record Brand Terms acceptance (version and time) when an account first enters brand mode, or at Fund at the latest, and block funding until it exists.
+**Why:** Brands move money under the Brand Terms; we need proof they agreed.
+**Effort:** S (human) / S (CC) · **Priority:** P1 before brands can fund · **Depends on:** D4.3 Fund.
+
+### Keep the campaign wizard's draft
+
+**What:** The wizard's draft lives only in page state; leaving, reloading or switching mode throws away every step. Keep it in session storage, restore it on open, and warn before leaving with unsaved changes. ("Save as draft" now honestly says drafts aren't stored in the sample.)
+**Why:** A long brief and money terms lost to one wrong tap is a fast way to lose a brand.
+**Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** nothing (engine drafts later, E2).
+
+### One source of truth for counts and states both sides see
+
+**What:** (1) The Submissions badge falls back to the layout's server number after leaving the page, which App Router doesn't refresh on client navigation: refresh it after saves (`router.refresh()`) or read a live count. (2) Creator and brand round the deadline differently (creator rounds hours up, brand rounds down) and the creator can't see a flag: derive both from one function in `src/lib/review.ts` and show the creator "Clippifi is checking" while flagged.
+**Why:** The two sides must never disagree about the same clip, and a creator shouldn't read "Brand is overdue" while Clippifi is holding it.
+**Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** E2.
+
+### Unit-test the decision rules
+
+**What:** Move approve, reject, undo, flag and block (the 7 states × 5 actions in `review-view.tsx`) into `src/lib` and unit-test them; also test `budgetPartsWithFee` when spend passes the budget (the "left" part goes negative) and the untested wizard guards (rate over $50, minimum views over 1,000,000, unreadable numbers, per-creator cap over the budget, bad content links).
+**Why:** These rules move money; today they're only checked by hand in the browser.
+**Effort:** M (human) / S (CC) · **Priority:** P2 · **Depends on:** nothing.
+
+## Legal
+
+### Update the legal pages for "no automatic approval"
+
+**What:** The creator terms, brand terms and refund policy (`/terms`, `/terms/brands`, `/refund-policy`) still describe the old 48-hour automatic approval. Bring them in line with the current rules: 72 hours to decide once a clip starts earning, then overdue; the brand always decides, and after 7 days a creator's escalation makes Clippifi check the clip, push the brand and pause new clips; flag, block, clawback of unsettled money and appeals.
+
+**Why:** The app now says nothing is approved automatically. Terms that promise otherwise are a dispute waiting to happen.
+
+**Pros:** Terms match the product; creators and brands get one consistent promise.
+**Cons:** Needs a lawyer's review, not just a wording change.
+
+**Context:** Policy decided 2026-11-27 (PRODUCT.md). App copy updated on feat/money-loop; legal pages left alone on purpose so a lawyer edits them.
+
+**Effort:** S (human) / S (CC), plus legal review
+**Priority:** P1 before public launch
+**Depends on:** a lawyer.
+
 ## Completed
 
 - **Design catch-up: D1 to D3 screens to the 2026-11-22 policy** (done 2026-11-22): take-home rates, payout limits, earnings tiers, waiting-for-approval earnings, identity row.

@@ -9,6 +9,11 @@ import { isAllowedEmail, normalizeEmail, privateBetaOn, reviewerCode } from "@/l
 export const PRIVATE_BETA = privateBetaOn(process.env.PRIVATE_BETA);
 export const PRIVATE_BETA_PATH = "/private-beta";
 
+// Brand mode stays off the live site until its money pages exist (Fund, Billing, campaign page:
+// D4.3–D4.6), so beta users never meet a 404. On by default everywhere else (your computer,
+// Vercel previews). Set BRAND_MODE=on in Vercel to turn it on for production.
+export const BRAND_MODE = process.env.VERCEL_ENV !== "production" || process.env.BRAND_MODE === "on";
+
 // The TikTok review team's account: approved automatically, signs in with a fixed code.
 export const REVIEWER_EMAIL = process.env.REVIEWER_EMAIL?.trim().toLowerCase() || undefined;
 export const REVIEWER_CODE = reviewerCode(process.env.REVIEWER_CODE);

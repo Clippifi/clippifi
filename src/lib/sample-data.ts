@@ -49,6 +49,8 @@ export type Clip = {
   views: number;
   earnedCents: number;
   keepLiveUntil: Date;
+  /** When it passed the campaign's minimum views: the brand's 72-hour clock starts here. None yet = no deadline. */
+  minimumReachedAt?: Date;
 };
 
 export type RoundState = "accruing" | "holding" | "settled" | "reversed" | "waiting";
@@ -285,7 +287,8 @@ export const sampleClips: Clip[] = [
     title: "The pricing mistake that almost killed us",
     coverHue: 280,
     postedAt: ago(0, 19),
-    submittedAt: ago(0, 19), // inside the brand's 48-hour review
+    submittedAt: ago(0, 19), // inside the brand's 72-hour review
+    minimumReachedAt: ago(0, 16),
     status: "in_review",
     views: 9120,
     earnedCents: 984, // earned so far, waiting for approval

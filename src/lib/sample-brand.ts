@@ -3,7 +3,8 @@
 
 import { brandCostCents, effectiveCpmCents, freeViews, listCostCents, runwayDays, savedShare } from "@/lib/brand-math";
 import { estimateClipEarnings } from "@/lib/campaign-math";
-import { BRAND_REVIEW_HOURS } from "@/lib/clip-status";
+import { viewsToMinimum } from "@/lib/format";
+import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
 import { getSampleCampaign, SAMPLE_NOW, type Campaign, type Platform } from "@/lib/sample-data";
 
 const HOUR = 60 * 60 * 1000;
@@ -33,16 +34,27 @@ export type BrandCampaign = {
   views: number;
 };
 
-/** A clip waiting for the brand's decision (48 hours from submission, then automatic approval). */
+/** A clip waiting for the brand's decision. Nothing is approved automatically: once it starts earning the brand has 72 hours, then it's overdue. */
 export type PendingReview = {
   id: string;
   campaignId: string;
   creatorName: string;
+  /** The creator's TikTok username (from their connected account). */
+  handle: string;
   platform: Platform;
   title: string;
   coverHue: number;
   submittedAt: Date;
   views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  /** Minutes between posting on TikTok and submitting (over 30 is refused at submission). */
+  postedToSubmitMinutes: number;
+  /** Something our checks noticed: views rising unusually fast, or few likes for the views. */
+  warning?: "views_spike" | "low_engagement";
+  /** "missing": the post is deleted or private on TikTok; it's rejected automatically after 6 hours. */
+  postStatus?: "live" | "missing";
 };
 
 // Only TikTok pays in v1, so the brand side sets TikTok terms only (other platforms: "coming soon").
@@ -92,17 +104,86 @@ export const sampleBrandCampaigns: BrandCampaign[] = [
   { campaign: ended, status: "ended", clips: 204, views: 1_930_000 },
 ];
 
+// One of each state the Review page shows: overdue, a views warning, a clip that's gone from
+// TikTok, and one still under the campaign's minimum views (no deadline yet).
 export const samplePendingReviews: PendingReview[] = [
-  { id: "r1", campaignId: live.id, creatorName: "Kingsley Eze", platform: "tiktok", title: "The hire that almost sank us", coverHue: 262, submittedAt: hoursAgo(41), views: 18_400 },
-  { id: "r2", campaignId: live.id, creatorName: "Vee Mensah", platform: "tiktok", title: "Why we said no to $2M", coverHue: 300, submittedAt: hoursAgo(20), views: 6_200 },
-  { id: "r3", campaignId: live.id, creatorName: "Clippifi creator", platform: "tiktok", title: "Founders, stop doing this", coverHue: 230, submittedAt: hoursAgo(5), views: 1_150 },
+  { id: "r1", campaignId: live.id, handle: "kingsley.eze", creatorName: "Kingsley Eze", platform: "tiktok", title: "The hire that almost sank us", coverHue: 262, submittedAt: hoursAgo(80), views: 18_400, likes: 1_240, comments: 86, shares: 41, postedToSubmitMinutes: 6 },
+  { id: "r2", campaignId: live.id, handle: "veemensah", creatorName: "Vee Mensah", platform: "tiktok", title: "Why we said no to $2M", coverHue: 300, submittedAt: hoursAgo(20), views: 6_200, likes: 512, comments: 33, shares: 12, postedToSubmitMinutes: 14 },
+  { id: "r3", campaignId: live.id, handle: "foundersclips", creatorName: "Clippifi creator", platform: "tiktok", title: "Founders, stop doing this", coverHue: 230, submittedAt: hoursAgo(5), views: 1_150, likes: 74, comments: 5, shares: 1, postedToSubmitMinutes: 22 },
+  { id: "r4", campaignId: live.id, handle: "ngozi.bello", creatorName: "Ngozi Bello", platform: "tiktok", title: "I hired my co-founder's sister", coverHue: 190, submittedAt: hoursAgo(30), views: 9_800, likes: 31, comments: 2, shares: 0, postedToSubmitMinutes: 9, warning: "views_spike" },
+  { id: "r5", campaignId: live.id, handle: "tunde.bakare", creatorName: "Tunde Bakare", platform: "tiktok", title: "What investors actually read first", coverHue: 340, submittedAt: hoursAgo(12), views: 3_400, likes: 260, comments: 18, shares: 7, postedToSubmitMinutes: 3, postStatus: "missing" },
 ];
 
-/** Hours until a review is due (decided automatically after that). */
-export function reviewDueInHours(review: PendingReview, now = SAMPLE_NOW): number {
-  const due = review.submittedAt.getTime() + BRAND_REVIEW_HOURS * HOUR;
-  return Math.max(0, Math.ceil((due - now.getTime()) / HOUR));
+/**
+ * When a waiting clip passed its campaign's minimum views (its review deadline starts then), or null.
+ * Read from the clip's views as of the sample's "now", so the moment never moves as the clock runs.
+ */
+export function minimumReachedAt(review: PendingReview): Date | null {
+  const terms = sampleBrandCampaigns.find((b) => b.campaign.id === review.campaignId)!.campaign.rates.tiktok!;
+  const min = viewsToMinimum(terms.minPayoutCents, terms.rateCents);
+  const point = reviewSeries(review, review.submittedAt, SAMPLE_NOW).find((p) => p.views >= min);
+  return point ? new Date(point.day) : null;
 }
+
+/** The brand's review deadline for a waiting clip: 72 hours after it starts earning (none before that). */
+export function reviewDueAt(review: PendingReview): Date | null {
+  const reached = minimumReachedAt(review);
+  return reached ? new Date(reached.getTime() + REVIEW_DEADLINE_HOURS * HOUR) : null;
+}
+
+/** How many waiting clips are overdue, and hours until the next one is due. */
+export function reviewDeadlines(now = SAMPLE_NOW) {
+  const dues = samplePendingReviews.map((r) => reviewDueAt(r)).filter((d): d is Date => d !== null);
+  const overdue = dues.filter((d) => d.getTime() <= now.getTime()).length;
+  const upcoming = dues.filter((d) => d.getTime() > now.getTime()).map((d) => Math.ceil((d.getTime() - now.getTime()) / HOUR));
+  return { overdue, nextDueHours: upcoming.length > 0 ? Math.min(...upcoming) : null };
+}
+
+/**
+ * SAMPLE: a clip's views since submission, one point every 3 hours, for its view curve. Likes,
+ * comments and shares show as plain totals, so only views are charted. Real clips grow in a curve;
+ * a "views_spike" clip sits flat, then jumps (the shape bought views make). The engine reads these
+ * from the 6-hourly snapshots it stores per clip (E3).
+ */
+export function reviewSeries(c: { views: number; warning?: "views_spike" | "low_engagement" }, from: Date, to: Date): { day: string; views: number }[] {
+  const hours = Math.max(3, (to.getTime() - from.getTime()) / HOUR);
+  const steps = Math.max(2, Math.round(hours / 3));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const share = c.warning === "views_spike" ? (t < 0.8 ? 0.06 * t : 0.05 + 0.95 * ((t - 0.8) / 0.2)) : 1 - (1 - t) ** 2.2;
+    return {
+      day: new Date(from.getTime() + t * hours * HOUR).toISOString(),
+      views: Math.round(c.views * share),
+    };
+  });
+}
+
+/** A decision the brand already made. Only the brand approves or rejects; Clippifi never decides for it. */
+export type ReviewDecision = {
+  id: string;
+  campaignId: string;
+  creatorName: string;
+  title: string;
+  coverHue: number;
+  decidedAt: Date;
+  handle: string;
+  decision: "approved" | "rejected";
+  /** For rejections: the campaign rules the clip missed, and the brand's note. */
+  missedRules?: string[];
+  note?: string;
+  views: number;
+  /** What the clip has earned so far, creator side (the page shows it fee included). */
+  earnedCents: number;
+};
+
+export const sampleReviewHistory: ReviewDecision[] = [
+  { id: "h1", campaignId: live.id, handle: "adaokafor", creatorName: "Ada Okafor", title: "Nobody tells you the first hire is the hardest", coverHue: 262, decidedAt: hoursAgo(26), decision: "approved", views: 182_400, earnedCents: 10_000 },
+  { id: "h2", campaignId: live.id, handle: "ifeoma.nw", creatorName: "Ifeoma Nwosu", title: "Three founders, one bad week", coverHue: 20, decidedAt: hoursAgo(30), decision: "rejected", missedRules: ["Captions on every clip"], views: 2_100, earnedCents: 0 },
+  { id: "h3", campaignId: live.id, handle: "veemensah", creatorName: "Vee Mensah", title: "We said no to $2M and here's why", coverHue: 300, decidedAt: hoursAgo(40), decision: "approved", views: 61_200, earnedCents: 9_180 },
+  { id: "h4", campaignId: live.id, handle: "kingsley.eze", creatorName: "Kingsley Eze", title: "The one meeting that saved the company", coverHue: 220, decidedAt: hoursAgo(52), decision: "approved", views: 48_900, earnedCents: 7_335 },
+  { id: "h5", campaignId: live.id, handle: "bayolawal", creatorName: "Bayo Lawal", title: "Podcast highlights #12", coverHue: 160, decidedAt: hoursAgo(70), decision: "rejected", missedRules: ["No other podcast's footage"], note: "The middle part is from another show's episode.", views: 4_800, earnedCents: 0 },
+  { id: "h6", campaignId: live.id, handle: "chidi.okeke", creatorName: "Chidi Okeke", title: "What I'd tell my 25-year-old self", coverHue: 45, decidedAt: hoursAgo(96), decision: "approved", views: 12_300, earnedCents: 1_845 },
+];
 
 
 // ── Performance (brand Home) ───────────────────────────────────────────────────────────
@@ -216,7 +297,7 @@ export function waitingForReview(now = SAMPLE_NOW) {
   return {
     views: samplePendingReviews.reduce((s, r) => s + r.views, 0),
     earnedCents: samplePendingReviews.reduce((s, r) => s + estimateClipEarnings(r.views, terms), 0),
-    nextAutoApproveHours: samplePendingReviews.length > 0 ? Math.min(...samplePendingReviews.map((r) => reviewDueInHours(r, now))) : null,
+    ...reviewDeadlines(now),
   };
 }
 
@@ -246,3 +327,102 @@ export function liveBudgets(now = SAMPLE_NOW) {
   };
 }
 export type LiveBudgets = ReturnType<typeof liveBudgets>;
+
+// ── Review (brand) ─────────────────────────────────────────────────────────────────────
+// SAMPLE: what /b/submissions shows: waiting clips and past decisions in one shape, so Pending,
+// Approved and Rejected use the same card. The engine builds the same shapes from submissions,
+// view snapshots and the ledger. Dates are ISO strings so they pass to client components as is.
+
+/** A short public ID for a submission (shown with a copy button; support asks for it). */
+function shortCode(id: string): string {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+export type ReviewStatus = "pending" | "approved" | "rejected";
+
+/** Every clip the Review page shows, newest decisions and most urgent waits included. */
+export function reviewClips(now = SAMPLE_NOW) {
+  const campaignOf = (id: string) => sampleBrandCampaigns.find((b) => b.campaign.id === id)!.campaign;
+  const base = (campaignId: string) => {
+    const c = campaignOf(campaignId);
+    const terms = c.rates.tiktok!;
+    return {
+      campaignId: c.id,
+      campaignTitle: c.title,
+      rules: c.rules,
+      terms,
+      minimumViews: viewsToMinimum(terms.minPayoutCents, terms.rateCents),
+      leftCents: brandCostCents(Math.max(0, c.budgetCents - c.spentCents)),
+    };
+  };
+  const pending = samplePendingReviews.map((r) => {
+    const b = base(r.campaignId);
+    return {
+      id: r.id,
+      code: shortCode(r.id),
+      status: "pending" as ReviewStatus,
+      decidedAt: undefined as string | undefined,
+      missedRules: undefined as string[] | undefined,
+      note: undefined as string | undefined,
+      campaignId: b.campaignId,
+      campaignTitle: b.campaignTitle,
+      campaignLeftCents: b.leftCents,
+      rules: b.rules,
+      creatorName: r.creatorName,
+      handle: r.handle,
+      title: r.title,
+      coverHue: r.coverHue,
+      durationSec: 20 + (r.views % 40),
+      submittedAt: r.submittedAt.toISOString(),
+      dueAt: reviewDueAt(r)?.toISOString() ?? null,
+      views: r.views,
+      likes: r.likes,
+      comments: r.comments,
+      shares: r.shares,
+      postedToSubmitMinutes: r.postedToSubmitMinutes,
+      warning: r.warning,
+      missing: r.postStatus === "missing",
+      soFarCents: brandCostCents(estimateClipEarnings(r.views, b.terms)),
+      minimumViews: b.minimumViews,
+      series: reviewSeries(r, r.submittedAt, now),
+    };
+  });
+  const past = sampleReviewHistory.map((h, i) => {
+    const b = base(h.campaignId);
+    // Brands usually decide within a day.
+    const submittedAt = new Date(h.decidedAt.getTime() - 20 * HOUR);
+    const engagement = { likes: Math.round(h.views * 0.06), comments: Math.round(h.views * 0.004), shares: Math.round(h.views * 0.002) };
+    return {
+      ...pending[0],
+      id: h.id,
+      code: shortCode(h.id),
+      status: h.decision as ReviewStatus,
+      decidedAt: h.decidedAt.toISOString(),
+      missedRules: h.missedRules,
+      note: h.note,
+      campaignId: b.campaignId,
+      campaignTitle: b.campaignTitle,
+      campaignLeftCents: b.leftCents,
+      rules: b.rules,
+      creatorName: h.creatorName,
+      handle: h.handle,
+      title: h.title,
+      coverHue: h.coverHue,
+      durationSec: 18 + ((h.views + i) % 45),
+      submittedAt: submittedAt.toISOString(),
+      dueAt: new Date(submittedAt.getTime() + REVIEW_DEADLINE_HOURS * HOUR).toISOString() as string | null,
+      views: h.views,
+      ...engagement,
+      postedToSubmitMinutes: 4 + ((i * 7) % 24),
+      warning: undefined,
+      missing: false,
+      soFarCents: h.decision === "rejected" ? 0 : brandCostCents(h.earnedCents),
+      minimumViews: b.minimumViews,
+      series: reviewSeries({ views: h.views, ...engagement }, submittedAt, h.decision === "rejected" ? h.decidedAt : now),
+    };
+  });
+  return [...pending, ...past];
+}
+export type ReviewClip = ReturnType<typeof reviewClips>[number];

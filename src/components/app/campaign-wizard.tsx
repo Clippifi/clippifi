@@ -67,7 +67,7 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
 
   function saveDraft() {
     // SAMPLE: drafts are kept by the engine (E2); for now this only confirms.
-    toast.success("Draft saved", { description: "Find it under Campaigns, in To launch." });
+    toast("Drafts aren't stored in this sample", { description: "In the live product, it waits under Campaigns, in To launch." });
     router.push("/b/campaigns");
   }
 
@@ -85,7 +85,7 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="@container/wizard flex flex-col gap-6">
       <div className="flex flex-col gap-2 pt-2">
         <Link
           href="/b/campaigns"
@@ -101,7 +101,7 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
 
       {/* Phones: step, then the money summary (once there's money to show), then the buttons.
           Wide screens: the summary is a sticky column beside the step and its buttons. */}
-      <div className="grid items-start gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-x-6 gap-y-4 @4xl/wizard:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           {step === "brief" && <BriefStep draft={draft} set={set} errors={shown} />}
           {step === "rules" && <RulesStep draft={draft} set={set} errors={shown} />}
@@ -113,10 +113,10 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
 
         <Summary
           draft={draft}
-          className={cn("lg:sticky lg:top-8 lg:col-start-2 lg:row-span-2 lg:row-start-1", (step === "brief" || step === "rules") && "max-lg:hidden")}
+          className={cn("@4xl/wizard:sticky @4xl/wizard:top-8 @4xl/wizard:col-start-2 @4xl/wizard:row-span-2 @4xl/wizard:row-start-1", (step === "brief" || step === "rules") && "max-@4xl/wizard:hidden")}
         />
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-start-1">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between @4xl/wizard:col-start-1">
           {index > 0 ? (
             <Button variant="secondary" onClick={() => go(index - 1)}>
               <ArrowLeft />

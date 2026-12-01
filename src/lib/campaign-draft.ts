@@ -110,7 +110,7 @@ const isUrl = (s: string) => {
 
 const isTikTokUrl = (s: string) => {
   if (!isUrl(s)) return false;
-  const host = new URL(s).hostname.replace(/^www\.|^vm\.|^vt\./, "");
+  const host = new URL(s).hostname.replace(/^www\.|^vm\.|^vt\.|^m\./, "");
   return host === "tiktok.com";
 };
 
@@ -152,14 +152,14 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
     if (d.name.trim().length < 3) e.name = "Give the campaign a name (at least 3 characters).";
     if (d.category === "") e.category = "Choose a category.";
     if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (at least ${BRIEF_MIN} characters).`;
-    if (lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line should be a link starting with https://.";
+    if (lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line should be a web link, like https://drive.google.com/…";
   }
 
   if (check("rules")) {
     if (lines(d.rules).length > RULES_MAX) e.rules = `Keep it to ${RULES_MAX} rules or fewer.`;
     if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag, like @yourbrand.";
     if (d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
-    if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line should be a link starting with https://.";
+    if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line should be a web link, like https://notion.so/…";
   }
 
   if (check("terms")) {

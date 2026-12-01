@@ -8,6 +8,7 @@ import { BrandMark } from "@/components/app/campaign-card";
 import { sampleBrand } from "@/lib/sample-brand";
 import Logo from "@/components/Logo";
 import { UserAvatar } from "@/components/app/user-avatar";
+import { useReviewCount } from "@/hooks/use-review-count";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,7 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -35,7 +37,19 @@ import { authClient } from "@/lib/auth-client";
 
 type SidebarUser = { name: string; email: string; image?: string | null };
 
-export function AppSidebar({ mode, user }: { mode: AppMode; user: SidebarUser }) {
+export function AppSidebar({
+  mode,
+  user,
+  reviewCount = 0,
+  canSwitch = true,
+}: {
+  mode: AppMode;
+  user: SidebarUser;
+  reviewCount?: number;
+  /** False on the live site until brand mode is ready (BRAND_MODE in src/server/access.ts). */
+  canSwitch?: boolean;
+}) {
+  const waiting = useReviewCount(reviewCount);
   const root = MODE_ROOT[mode];
   const other: AppMode = mode === "brand" ? "creator" : "brand";
   const pathname = usePathname();
@@ -99,11 +113,23 @@ export function AppSidebar({ mode, user }: { mode: AppMode; user: SidebarUser })
                     tooltip={item.title}
                     isActive={isActive(item.href, pathname)}
                   >
-                    <Link href={item.href} onClick={closeOnPhone}>
+                    <Link href={item.href} onClick={closeOnPhone} className="relative">
                       <item.icon />
                       <span>{item.title}</span>
+                      {item.count === "review" && waiting > 0 && (
+                        // Collapsed sidebar: the number sits on the icon.
+                        <span aria-hidden className="absolute top-0.5 right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[10px] leading-none font-semibold text-background tabular-nums group-data-[collapsible=icon]:flex">
+                          {waiting}
+                        </span>
+                      )}
                     </Link>
                   </SidebarMenuButton>
+                  {item.count === "review" && waiting > 0 && (
+                    <SidebarMenuBadge className="top-1/2! right-2 -translate-y-1/2 rounded-full bg-foreground px-1.5 font-semibold text-background peer-hover/menu-button:text-background peer-data-active/menu-button:text-background">
+                      {waiting}
+                      <span className="sr-only"> waiting</span>
+                    </SidebarMenuBadge>
+                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
@@ -134,12 +160,14 @@ export function AppSidebar({ mode, user }: { mode: AppMode; user: SidebarUser })
                   </Link>
                 </DropdownMenuItem>
                 {/* One account, two modes. */}
-                <DropdownMenuItem asChild>
-                  <Link href={MODE_ROOT[other]} onClick={closeOnPhone}>
-                    <SwitchMode />
-                    {other === "brand" ? "Switch to brand" : "Switch to creator"}
-                  </Link>
-                </DropdownMenuItem>
+                {canSwitch && (
+                  <DropdownMenuItem asChild>
+                    <Link href={MODE_ROOT[other]} onClick={closeOnPhone}>
+                      <SwitchMode />
+                      {other === "brand" ? "Switch to brand" : "Switch to creator"}
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={signOut}>
                   <LogOut />
                   Sign out

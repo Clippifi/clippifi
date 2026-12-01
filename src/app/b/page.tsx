@@ -17,7 +17,7 @@ import {
   brandPerformance,
   liveBudgets,
   previousPerformance,
-  reviewDueInHours,
+  reviewDeadlines,
   sampleBrand,
   sampleBrandCampaigns,
   samplePendingReviews,
@@ -25,15 +25,13 @@ import {
 } from "@/lib/sample-brand";
 
 // Brand Home, a dashboard: is the money working (campaign health cards beside the live budget), what
-// needs the brand (reviews against the 48-hour clock, transfers, drafts, low budgets), its best
+// needs the brand (reviews against their 72-hour deadline, transfers, drafts, low budgets), its best
 // clips and its campaigns.
 export default function BrandHomePage() {
   const live = sampleBrandCampaigns.filter((c) => c.status === "live");
   const lowBudget = live.filter((c) => budgetLeftShare(c.campaign) < 0.2);
-  const soonest =
-    samplePendingReviews.length > 0
-      ? Math.min(...samplePendingReviews.map((r) => reviewDueInHours(r)))
-      : null;
+  // Nothing is approved automatically: once a clip starts earning the brand has 72 hours, then it's overdue.
+  const { overdue, nextDueHours } = reviewDeadlines();
   const toReview = (id: string) =>
     samplePendingReviews.filter((r) => r.campaignId === id).length;
 
@@ -44,8 +42,13 @@ export default function BrandHomePage() {
             id: "review",
             icon: "review" as const,
             title: `Review ${samplePendingReviews.length} clip${samplePendingReviews.length === 1 ? "" : "s"}`,
-            detail: `The next is approved automatically in ${soonest}h.`,
-            href: "/b/review",
+            detail:
+              overdue > 0
+                ? `${overdue} overdue. Nothing is approved automatically.`
+                : nextDueHours !== null
+                  ? `The next is due in ${nextDueHours}h.`
+                  : "None due yet.",
+            href: "/b/submissions",
           },
         ]
       : []),

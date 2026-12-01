@@ -14,6 +14,15 @@ import {
   CircleNotch,
   Compass as CompassIcon,
   CurrencyCircleDollar,
+  DotsThree,
+  ChatCircle as ChatCircleIcon,
+  ShareFat,
+  SlidersHorizontal,
+  DotsThreeVertical,
+  ArrowSquareOut,
+  Copy as CopyIcon,
+  Prohibit,
+  Flag as FlagIcon,
   Desktop,
   Eye as EyeIcon,
   FileText,
@@ -171,4 +180,13 @@ export const ChevronsUpDown = make(CaretUpDown, "ChevronsUpDown", "bold");
 export const Close = make(X, "Close", "bold");
 export const Menu = make(List, "Menu", "bold");
 export const Minus = make(MinusIcon, "Minus", "bold");
+export const MoreHorizontal = make(DotsThree, "MoreHorizontal", "bold");
+export const Flag = make(FlagIcon, "Flag");
+export const Block = make(Prohibit, "Block");
+export const Copy = make(CopyIcon, "Copy");
+export const ExternalLink = make(ArrowSquareOut, "ExternalLink");
+export const MoreVertical = make(DotsThreeVertical, "MoreVertical", "bold");
+export const Sliders = make(SlidersHorizontal, "Sliders", "bold");
+export const Comment = make(ChatCircleIcon, "Comment");
+export const Share = make(ShareFat, "Share");
 export const Spinner = make(CircleNotch, "Spinner", "bold");

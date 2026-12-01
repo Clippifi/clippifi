@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/app/campaign-card";
 import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { EmptyState } from "@/components/app/empty-state";
@@ -55,7 +55,7 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
       {/* Phones: the filters scroll sideways and fade at the right edge, so it is clear there are more. */}
       <div className="no-scrollbar relative -mx-4 overflow-x-auto px-4 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] md:mx-0 md:px-0">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-          <TabsList aria-label="Filter clips">
+          <TabsList variant="segmented" aria-label="Filter clips">
             {FILTERS.map((f) => (
               <TabsTrigger key={f.value} value={f.value}>
                 {f.label}
@@ -118,9 +118,7 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
         <span className="line-clamp-2 text-body leading-[21px] font-semibold tracking-[-0.01em]">{clip.title}</span>
         {clip.status === "in_review" && (
           <span className="text-caption text-muted-foreground">
-            {reviewHoursLeft(clip.submittedAt, now) > 0
-              ? `Brand decides within ${reviewHoursLeft(clip.submittedAt, now)}h`
-              : "Being approved automatically"}
+            {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}
           </span>
         )}
         {/* Always two lines, whatever the status label's length: the status, then views and amount. */}
@@ -147,15 +145,21 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
   );
 }
 
+/** The brand's deadline in a few words: "Brand decides within 53h", overdue, or not started. */
+function reviewLine(hoursLeft: number | null) {
+  if (hoursLeft === null) return "No deadline yet";
+  return hoursLeft > 0 ? `Brand decides within ${hoursLeft}h` : "Brand is overdue";
+}
+
 function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () => void }) {
   const { explanation, action } = CLIP_STATUS[clip.status];
   const campaign = getSampleCampaign(clip.campaignId);
   const waiting = clip.status === "in_review";
-  const hoursLeft = reviewHoursLeft(clip.submittedAt, now);
+  const hoursLeft = reviewHoursLeft(clip.minimumReachedAt, now);
   const stats = [
     { label: "Views", value: formatCompact(clip.views) },
     { label: waiting ? "Waiting for approval" : "Earned", value: formatUSD(clip.earnedCents) },
-    ...(waiting ? [{ label: "Brand decides within", value: hoursLeft > 0 ? `${hoursLeft} hours` : "Now (automatic)" }] : []),
+    ...(waiting ? [{ label: "Brand decides within", value: hoursLeft === null ? "Starts at the minimum views" : hoursLeft > 0 ? `${hoursLeft} hours` : "Overdue" }] : []),
     { label: "Keep public until", value: formatDay(clip.keepLiveUntil, "UTC") },
   ];
   return (

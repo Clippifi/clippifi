@@ -3,7 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 
 // Security headers on every response. The CSP allows only our own scripts and styles
 // (Next.js needs inline ones), images from anywhere over HTTPS (TikTok covers and
-// avatars), and no embedding of our pages by other sites.
+// avatars), TikTok's embed player in frames, and no embedding of our pages by other sites.
 const isDev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
@@ -14,6 +14,8 @@ const csp = [
   // Sentry receives browser errors and replays (a worker runs replay compression).
   `connect-src 'self' https://*.sentry.io${isDev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
+  // TikTok's official Embed Player (brand Review plays submitted clips in place). Nothing else may be framed.
+  "frame-src https://www.tiktok.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",

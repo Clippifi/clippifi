@@ -14,7 +14,7 @@ import {
 } from "@/components/app/discover-filters";
 import { FeaturedCarousel } from "@/components/app/featured-carousel";
 import { ScrollRail } from "@/components/app/scroll-rail";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Close, Compass, Filter, Search } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,7 +64,8 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
   const fresh = shelf((c) => now.getTime() - c.launchedAt.getTime() < WEEK);
 
   return (
-    <div className="flex flex-col gap-8">
+    // Discover keeps the full width on big screens: its rails run edge to edge (DESIGN.md → Page width).
+    <div data-page-width="full" className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         {/* Phones: search and one Filters button. Wider screens: the type tabs fit too. */}
         <div className="flex items-center gap-2 md:gap-3">
@@ -92,7 +93,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           </div>
           <div className="ml-auto hidden xl:block">
             <Tabs value={filters.type} onValueChange={(v) => setFilters({ ...filters, type: v as TypeFilter })}>
-              <TabsList aria-label="Campaign type">
+              <TabsList variant="segmented" aria-label="Campaign type">
                 {TYPE_OPTIONS.map((o) => (
                   <TabsTrigger key={o.value} value={o.value}>
                     {o.label}

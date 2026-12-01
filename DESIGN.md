@@ -13,16 +13,20 @@ one accent, soft motion. Built on shadcn/ui with Tailwind 4.
 
 ## 0. Rule one: reuse before you build
 
-1. **Look for a shadcn component first** (`npx shadcn search`, the docs, or
-   `src/components/ui`). Dashboard, tabs, switch, spinner, skeleton, drawer, dialog,
+1. **Look in the ndekoui registry first** (https://ui.ndekocode.dev) for the design, then
+   shadcn (`npx shadcn search`, the docs, or `src/components/ui`). ndekoui is built on
+   Base UI and ships its own theme; we are on Radix with our own tokens. So we copy an
+   ndekoui part's look and motion onto our Radix base in our tokens, and never install
+   its theme. If an install is ever worth it, run `--dry-run` first and refuse changes
+   to `utils.ts`, `globals.css` and the theme. Dashboard, tabs, switch, spinner, skeleton, drawer, dialog,
    tooltip, dropdown, table, chart and more already exist.
 2. **Then the shadcn registries** for a better-styled or animated version:
-   Animate UI (`@animate-ui`, already in use for tabs and switch), and others such as
+   Animate UI (`@animate-ui`, in use for the switch), and others such as
    Watermelon UI. Install with the shadcn CLI so the code lands in our repo and we own it.
 3. **Then our Clippifi parts** in `src/components/app/` (list in section 7).
 4. **Only then build something new**, and make it a reusable part, not a one-off.
 
-When installing, never let the CLI overwrite our customised files (`button.tsx`,
+When installing, never let the CLI overwrite our customised files (`utils.ts`, `button.tsx`,
 `card.tsx`, `badge.tsx`, `sidebar.tsx`, `dialog.tsx`, `drawer.tsx`): answer **no**.
 Pin new packages to a release at least two weeks old.
 
@@ -89,11 +93,13 @@ off-white text, never pure white. Easier on the eyes and more professional.
 - **Bottom haze (Discover):** a very light fade of the page colour (70% at the edge) pinned to
   the bottom of the screen, so cards rise out of it while scrolling. No blur; clicks pass through.
 - **Progress bars** use Animate UI `Progress` (recessed track, lit brand fill).
-- **Page width:** every app page uses the same full width, edge to edge inside the page
-  padding, so moving between Home, Discover, a campaign and My clips never changes the
-  frame. Forms (payout account, settings) cap their own column inside it for readability.
-  The campaign page is the exception: it caps at 1280px, centred, because its hero and side
-  panel stretch awkwardly on very wide screens.
+- **Page width:** every app page shares one column, **at most 1400px wide and centred**
+  inside the page padding, so moving between Home, Discover, a campaign and My clips never
+  changes the frame, and big screens (1920px and up) don't stretch cards, charts and lists.
+  Laptops and phones use the full width. **Discover is the exception**: its rails keep the full
+  width (the page marks itself with `data-page-width="full"`). Forms (payout account, settings) cap their own
+  column inside it for readability. The campaign page caps narrower, at 1280px, because its
+  hero and side panel stretch awkwardly.
 - **Scrolling rails** (`ScrollRail`): on full-width pages each section is one sideways row
   at every size: swipe on phones, ← → buttons on larger screens, cards running off the
   edge to show there's more. Positioned children need a `relative` parent inside the
@@ -173,9 +179,13 @@ come from `platform-icons.tsx` and sit on their brand-coloured tiles.
 - **Button** (`ui/button`): pills, no borders. Variants: `brand` (yellow, core actions),
   `default` (charcoal), `secondary` (grey), `outline` (white with soft shadow, for use on
   grey), `ghost`, `destructive`, `link`. Sizes: `sm` 32px, `default` 40px, `lg` 48px, icon sizes.
-- **Tabs** (`animate-ui/components/radix/tabs`): pill track in `muted`, white pill that
-  slides to the active tab. Use for every status filter and segmented choice; show counts
-  with `<span data-count>3</span>`.
+- **Tabs** (`ui/tabs`: Radix + a motion indicator, ndekoui's look in our tokens). One rule on every page:
+  - **Underline tabs** (`<TabsList>`, the default): switch between closely related,
+    peer-level views of the same page or section, without a reload. Primary level, at the top.
+  - **Segmented tabs** (`<TabsList variant="segmented">`): filter, toggle or switch between
+    views, formats or states of the exact same content. Secondary level, inside underline tabs.
+  - Never use either to go to a different page or an unrelated section.
+  Show counts with `<span data-count>3</span>`.
 - **Switch** (`animate-ui/components/radix/switch`) for settings toggles.
 - **Badge** (`ui/badge`): chips. Variants `secondary` (default), `brand`, `success`,
   `warning`, `destructive`, `info`. Always a word, never colour alone.
@@ -216,5 +226,5 @@ it. No apologies, no jargon.
 ## 10. Accessibility
 
 Text contrast at least 4.5:1 in both themes (charcoal on yellow passes; white on yellow
-fails). Visible focus rings. Hit targets 40px+ (48px on touch). Every icon-only button
+fails). Visible focus rings, for the keyboard only: soft charcoal (`--ring`), never yellow, and hidden after a mouse or finger press (`FocusModality` + `html[data-input="pointer"]` in globals.css; text fields keep theirs). Hit targets 40px+ (48px on touch). Every icon-only button
 has a label. Status never relies on colour alone.

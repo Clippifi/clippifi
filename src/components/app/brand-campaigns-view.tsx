@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandCampaignRow } from "@/components/app/brand-campaign-row";
 import { EmptyState } from "@/components/app/empty-state";
 import { Megaphone, Plus } from "@/components/icons";
@@ -33,16 +33,19 @@ export function BrandCampaignsView({ campaigns, pending }: { campaigns: BrandCam
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-        <TabsList aria-label="Filter campaigns" className="w-full sm:w-fit">
-          {FILTERS.map((f) => (
-            <TabsTrigger key={f.value} value={f.value}>
-              {f.label}
-              <span data-count>{campaigns.filter((c) => matches(c, f.value)).length}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      {/* Phones: the filters scroll sideways instead of running off the edge. */}
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+          <TabsList variant="segmented" aria-label="Filter campaigns">
+            {FILTERS.map((f) => (
+              <TabsTrigger key={f.value} value={f.value}>
+                {f.label}
+                <span data-count>{campaigns.filter((c) => matches(c, f.value)).length}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
 
       {shown.length === 0 ? (
         <div className="rounded-card bg-card">

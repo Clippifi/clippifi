@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { LogOut, Monitor, Moon, Sun } from "@/components/icons";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -25,10 +25,10 @@ export function ThemeChooser() {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
 
-  // Segmented pill with a sliding highlight (Animate UI tabs).
+  // Segmented tabs (ndekoui): one setting, three states.
   return (
     <Tabs value={mounted ? (theme ?? "system") : "system"} onValueChange={setTheme}>
-      <TabsList aria-label="Appearance">
+      <TabsList variant="segmented" aria-label="Appearance">
         {themes.map(({ value, label, icon: Icon }) => (
           <TabsTrigger key={value} value={value}>
             <Icon className="size-4" />

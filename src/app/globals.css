@@ -82,7 +82,7 @@
   --border: rgb(37 37 37 / 7%);
   --hairline: rgb(37 37 37 / 12%);
   --input: #efede7;
-  --ring: var(--color-brand-500);
+  --ring: rgb(37 37 37 / 45%); /* focus rings: soft charcoal; yellow is kept for core brand actions */
   /* Charts */
   --chart-1: #252525;
   --chart-2: var(--color-brand-500);
@@ -130,7 +130,7 @@
   --border: rgb(255 255 255 / 7%);
   --hairline: rgb(255 255 255 / 13%);
   --input: #33332f;
-  --ring: var(--color-brand-400);
+  --ring: rgb(236 235 231 / 50%);
   --chart-1: #ecebe7;
   --chart-2: var(--color-brand-400);
   --chart-3: #4cc77a;
@@ -480,4 +480,13 @@ body {
     position: absolute;
     inset: -12px -8px;
   }
+}
+
+/* Focus rings are for the keyboard. After a mouse or finger press (html[data-input="pointer"], set
+   by FocusModality) a button, tab or link that took focus shows no ring; Tab or an arrow key brings
+   it back. Text fields keep theirs so you can see where you're typing. */
+html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contenteditable="true"]) {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  outline-color: transparent !important;
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconTile } from "@/components/app/icon-tile";
 import { MoneyHero } from "@/components/app/money-hero";
 import { Notice } from "@/components/app/notice";
@@ -75,15 +75,10 @@ export function EarningsView({
         }
       >
         <StatTiles>
-          <StatTile
-            icon={<Timer />}
-            tone="info"
-            value={formatUSD(summary.pendingCents)}
-            label={`Pending · next ${day(summary.nextUnlock.on)}`}
-          />
-          <StatTile icon={<Bank />} tone="muted" value={formatUSD(summary.inTransitCents)} label="On its way to your bank" />
-          <StatTile icon={<CheckCircle />} tone="success" value={formatUSD(withdrawnCents)} label="Withdrawn so far" />
-          <StatTile icon={<Wallet />} tone="brand" value={formatUSD(summary.lifetimeCents)} label="Earned in total" />
+          <StatTile icon={<Timer />} label="Pending" value={formatUSD(summary.pendingCents)} hint={`Next ${day(summary.nextUnlock.on)}`} />
+          <StatTile icon={<Bank />} label="On its way" value={formatUSD(summary.inTransitCents)} hint="To your bank" />
+          <StatTile icon={<CheckCircle />} label="Withdrawn" value={formatUSD(withdrawnCents)} hint="So far" />
+          <StatTile icon={<Wallet />} label="Earned" value={formatUSD(summary.lifetimeCents)} hint="In total" />
         </StatTiles>
       </MoneyHero>
 
@@ -99,7 +94,7 @@ export function EarningsView({
       {/* Two tabs instead of one long strip: what's coming, and money already sent out. */}
       <div className="flex flex-col gap-4">
         <Tabs value={tab} onValueChange={(v) => setTab(v as EarningsTab)}>
-          <TabsList aria-label="Earnings" className="w-full sm:w-fit">
+          <TabsList aria-label="Earnings">
             <TabsTrigger value="unlocking">
               Unlocking
               <span data-count>{byClip.filter((c) => c.rounds.some((r) => r.state !== "settled")).length}</span>

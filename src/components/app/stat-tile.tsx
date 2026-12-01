@@ -1,33 +1,48 @@
-import { IconTile } from "@/components/app/icon-tile";
 import { cn } from "@/lib/utils";
 
-// One number, its label and a tinted filled icon. Four in a row on desktop, 2×2 on phones.
+// One figure in a stats strip: label first, then the number, then one line of context (the
+// order every dashboard library uses: shadcn section cards, Tremor KPI cards, Origin UI stats grid).
+// No tinted icon chips: a small muted icon beside the label is enough to scan by.
 export function StatTile({
   icon,
-  tone,
-  value,
   label,
+  value,
+  hint,
   className,
 }: {
-  icon: React.ReactNode;
-  tone: "brand" | "success" | "info" | "muted";
-  value: string;
+  icon?: React.ReactNode;
   label: string;
+  value: string;
+  hint?: string;
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-3 rounded-inner bg-muted/70 p-3", className)}>
-      <IconTile tone={tone === "muted" ? "muted" : tone} size="sm" className={tone === "muted" ? "bg-card" : undefined}>
+    <div className={cn("relative flex min-w-0 flex-col gap-1 px-4 first:pl-0 sm:px-5", className)}>
+      <dt className="flex min-w-0 items-center gap-1.5 text-small text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70">
         {icon}
-      </IconTile>
-      <div className="min-w-0">
-        <p className="truncate text-subhead leading-6 font-semibold tracking-[-0.01em] tabular-nums">{value}</p>
-        <p className="line-clamp-2 text-caption leading-[18px] text-muted-foreground">{label}</p>
-      </div>
+        <span className="truncate">{label}</span>
+      </dt>
+      <dd className="text-stat font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums">{value}</dd>
+      {hint && <dd className="truncate text-caption text-muted-foreground">{hint}</dd>}
     </div>
   );
 }
 
+/**
+ * The strip under a hero figure (Origin UI's divided stats grid): one surface, split by hairlines,
+ * nothing boxed. Two columns on phones, four from lg.
+ */
 export function StatTiles({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{children}</div>;
+  return (
+    <dl
+      className={cn(
+        "grid grid-cols-2 gap-y-5 border-t border-hairline pt-5 lg:grid-cols-4",
+        // A hairline between columns: after the 1st of each pair on phones, after all but the last on lg.
+        "*:before:absolute *:before:inset-y-1 *:before:left-0 *:before:w-px *:before:bg-hairline",
+        "*:odd:before:hidden *:odd:pl-0 lg:*:not-first:pl-5 lg:*:not-first:before:block",
+      )}
+    >
+      {children}
+    </dl>
+  );
 }

@@ -30,6 +30,7 @@ export default async function HomePage() {
   const firstName = user.name?.split(" ")[0];
   const joined = sampleCampaigns.filter((c) => c.joined).slice(0, 3);
   const forYou = sampleCampaigns.filter((c) => !c.joined && c.state === "active");
+  const inReview = sampleClips.filter((c) => c.status === "in_review").length;
 
   return (
     <>
@@ -75,10 +76,15 @@ export default async function HomePage() {
         }
       >
         <StatTiles>
-          <StatTile tone="muted" icon={<Wallet />} value={formatUSD(summary.availableCents)} label="Available" />
-          <StatTile tone="info" icon={<Eye />} value={formatCompact(summary.views)} label="Views" />
-          <StatTile tone="brand" icon={<Megaphone />} value={String(summary.campaignsJoined)} label="Campaigns" />
-          <StatTile tone="success" icon={<Clapperboard />} value={String(summary.clips)} label="Clips" />
+          <StatTile icon={<Wallet />} label="Available" value={formatUSD(summary.availableCents)} hint="To withdraw" />
+          <StatTile icon={<Eye />} label="Views" value={formatCompact(summary.views)} hint={`Across ${summary.clips} clips`} />
+          <StatTile icon={<Megaphone />} label="Campaigns" value={String(summary.campaignsJoined)} hint="Joined" />
+          <StatTile
+            icon={<Clapperboard />}
+            label="Clips"
+            value={String(summary.clips)}
+            hint={inReview > 0 ? `${inReview} in review` : "All decided"}
+          />
         </StatTiles>
       </MoneyHero>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { Slider } from "@/components/ui/slider";
 import { budgetLeftCents, budgetMessage, campaignRates, creatorRateFor, takeHomeEarnings, viewsToCap } from "@/lib/campaign-math";
@@ -38,9 +38,9 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
       <div className="flex flex-col gap-3 rounded-inner bg-muted/70 p-4">
         {rates.length > 1 && (
           <Tabs value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
-            <TabsList aria-label="Platform" className="h-9 w-full bg-card/70 dark:bg-background/40">
+            <TabsList variant="segmented" aria-label="Platform" className="w-full bg-card/70 dark:bg-background/40">
               {rates.map(({ platform: p }) => (
-                <TabsTrigger key={p} value={p} className="flex-1 px-2 text-caption">
+                <TabsTrigger key={p} value={p} className="flex-1">
                   {PLATFORM_NAME[p]}
                 </TabsTrigger>
               ))}

@@ -4,7 +4,8 @@ import { Clapperboard, Compass, Home, Megaphone, Receipt, Settings, Stamp, Walle
 // two modes (creator ↔ brand); each mode has its own sections and its own route root.
 
 export type AppMode = "creator" | "brand";
-export type NavItem = { title: string; href: string; icon: typeof Home };
+/** `count`: show a live number beside the item (Review: clips waiting for the brand). */
+export type NavItem = { title: string; href: string; icon: typeof Home; count?: "review" };
 
 export const creatorNav: NavItem[] = [
   { title: "Home", href: "/c", icon: Home },
@@ -17,8 +18,8 @@ export const creatorNav: NavItem[] = [
 export const brandNav: NavItem[] = [
   { title: "Home", href: "/b", icon: Home },
   { title: "Campaigns", href: "/b/campaigns", icon: Megaphone },
-  // Every clip waiting on the brand, across campaigns: the brand's most urgent job (48 hours).
-  { title: "Review", href: "/b/review", icon: Stamp },
+  // Every clip waiting on the brand, across campaigns: the brand's most urgent job (72 hours, then overdue).
+  { title: "Submissions", href: "/b/submissions", icon: Stamp, count: "review" },
   { title: "Billing", href: "/b/billing", icon: Receipt },
   { title: "Settings", href: "/b/settings", icon: Settings },
 ];

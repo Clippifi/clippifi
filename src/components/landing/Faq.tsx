@@ -14,7 +14,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "When do I get paid?",
-    a: "A clip starts earning once it passes the campaign's minimum views. Brands approve within 48 hours, or the clip is approved automatically. It's then paid in 7-day rounds, each held for 3 days before the money is yours to withdraw. Views count for 30 days from submission.",
+    a: "A clip starts earning once it passes the campaign's minimum views. Brands then have 72 hours to approve it. Nothing is approved automatically. If a brand still hasn't decided after 7 days, the creator can tell Clippifi, and we check the clip and push the brand to decide. The brand always makes the final call. It's then paid in 7-day rounds, each held for 3 days before the money is yours to withdraw. Views count for 30 days from submission.",
   },
   {
     q: "Can I delete the clip after I'm paid?",

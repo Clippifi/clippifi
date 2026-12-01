@@ -1,3 +1,5 @@
+import { ESCALATE_AFTER_DAYS, REVIEW_DEADLINE_HOURS } from "@/lib/review";
+
 // What a clip's state is called, explained and coloured, everywhere: the creator and the
 // brand see the same label (plan → Status labels). One table, so wording never drifts.
 
@@ -23,7 +25,7 @@ export const CLIP_STATUS: Record<
   in_review: {
     label: "In review",
     explanation:
-      "Earning has started. It's paid once the brand approves: brands have 48 hours, then the clip is approved automatically if it passes our checks.",
+      `Earning has started. It's paid once the brand approves: brands have ${REVIEW_DEADLINE_HOURS} hours. Nothing is approved automatically. If they still haven't decided after ${ESCALATE_AFTER_DAYS} days, tell Clippifi: we check your clip and push the brand to decide.`,
     tone: "info",
   },
   earning: {
@@ -77,17 +79,20 @@ export const REJECTION_MESSAGE = {
   not_a_member: "Join the campaign first.",
   campaign_not_active: "This campaign isn't taking clips right now.",
   unsupported_platform: "This campaign doesn't take clips from this platform.",
-  review_expired: "The brand didn't review this clip in time.",
   removed_early: "The clip was removed before payout.",
 } as const;
 
 export type RejectionCode = keyof typeof REJECTION_MESSAGE;
 
-/** Brands approve or reject within 48 hours of submission, or the clip is approved automatically (FOUNDATION.md §5). */
-export const BRAND_REVIEW_HOURS = 48;
+/**
+ * Brands have 72 hours to decide once a clip reaches the campaign's minimum views; nothing is
+ * approved automatically (PRODUCT.md, 2026-11-27). The same clock the brand's Submissions page shows.
+ */
+export const BRAND_REVIEW_HOURS = REVIEW_DEADLINE_HOURS;
 
-/** Whole hours left in the brand's review, rounded up; 0 once the window has passed. */
-export function reviewHoursLeft(submittedAt: Date, now: Date): number {
-  const left = submittedAt.getTime() + BRAND_REVIEW_HOURS * 3_600_000 - now.getTime();
+/** Whole hours left in the brand's review, rounded up; 0 once overdue; null before the minimum (no deadline yet). */
+export function reviewHoursLeft(minimumReachedAt: Date | undefined, now: Date): number | null {
+  if (!minimumReachedAt) return null;
+  const left = minimumReachedAt.getTime() + BRAND_REVIEW_HOURS * 3_600_000 - now.getTime();
   return Math.max(0, Math.ceil(left / 3_600_000));
 }
