@@ -134,6 +134,12 @@ Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample 
 **Why:** The two sides must never disagree about the same clip, and a creator shouldn't read "Brand is overdue" while Clippifi is holding it.
 **Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** E2.
 
+### Take back an approved clip that went missing
+
+**What:** When an approved clip is deleted or made private before its money settles, let the brand take that clip's unsettled money back (one clip, not a whole block). Show it on the Approved tab with "Not found on TikTok".
+**Why:** PRODUCT.md 2026-12-01: the brand decides about missing clips at every stage until money settles. Today only a block can take back approved money.
+**Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** E2 settlement.
+
 ### Unit-test the decision rules
 
 **What:** Move approve, reject, undo, flag and block (the 7 states × 5 actions in `review-view.tsx`) into `src/lib` and unit-test them; also test `budgetPartsWithFee` when spend passes the budget (the "left" part goes negative) and the untested wizard guards (rate over $50, minimum views over 1,000,000, unreadable numbers, per-creator cap over the budget, bad content links).

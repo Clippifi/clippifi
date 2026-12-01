@@ -53,7 +53,7 @@ export type PendingReview = {
   postedToSubmitMinutes: number;
   /** Something our checks noticed: views rising unusually fast, or few likes for the views. */
   warning?: "views_spike" | "low_engagement";
-  /** "missing": the post is deleted or private on TikTok; it's rejected automatically after 6 hours. */
+  /** "missing": the post is deleted or private on TikTok. Tracking stops; views counted before still count; the brand decides. */
   postStatus?: "live" | "missing";
 };
 

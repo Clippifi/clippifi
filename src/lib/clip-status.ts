@@ -35,7 +35,7 @@ export const CLIP_STATUS: Record<
   },
   clip_not_found: {
     label: "Clip not found",
-    explanation: "Make the clip public again or its unpaid earnings go back to the campaign.",
+    explanation: "We can't see it on TikTok, so we've stopped counting its views. Make it public again to keep earning. Until then, the brand may reject it and keep money that hasn't been paid out.",
     tone: "danger",
     action: "Check my clip",
     actionRequired: true,

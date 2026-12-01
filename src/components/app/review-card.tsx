@@ -346,7 +346,8 @@ export function ReviewCard({
   const [details, setDetails] = useState<"checks" | "rules" | null>(null);
   const checks = reviewChecks(clip);
   const pending = clip.status === "pending";
-  const approveBlocked = clip.missing ? `${id}-missing` : clip.flagged ? `${id}-flagged` : undefined;
+  // A missing clip is the brand's call like any other (PRODUCT.md 2026-12-01); only our own check holds approval.
+  const approveBlocked = clip.flagged ? (clip.missing ? `${id}-missing` : `${id}-flagged`) : undefined;
   const when = pending ? formatRelative(new Date(clip.submittedAt), now) : formatRelative(new Date(clip.decidedAt!), now);
 
   const money =
@@ -488,7 +489,7 @@ export function ReviewCard({
         <div className="flex min-w-0 flex-col gap-3 [grid-area:chart] @3xl/card:min-h-0">
           {pending && clip.missing && (
             <p id={`${id}-missing`} className="rounded-inner bg-destructive-muted px-3.5 py-3 text-small text-foreground/85">
-              We can&apos;t find this clip on TikTok. If it isn&apos;t back within 6 hours, it&apos;s rejected automatically and the money stays in your campaign.
+              We can&apos;t find this clip on TikTok: it was deleted or made private, so we&apos;ve stopped counting its views. It earned only from views counted before. You decide: reject it if your brief asks for posts to stay public, or approve what it earned.
             </p>
           )}
           {pending && clip.flagged && !clip.missing && (
@@ -529,7 +530,7 @@ export function ReviewCard({
           details === "rules"
             ? "Rejections must point to one of these."
             : clip.missing
-              ? "We can't find this clip on TikTok. If it isn't back within 6 hours, it's rejected automatically and the money stays in your campaign."
+              ? "We can't find this clip on TikTok: it was deleted or made private, so we've stopped counting its views. It earned only from views counted before. You decide: reject it if your brief asks for posts to stay public, or approve what it earned."
               : "What we checked before this clip reached you."
         }
         footer={
