@@ -110,9 +110,9 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
 
   if (missing) {
     return (
-      <Frame back={backHref}>
+      <Frame back={backHref} title="Fund campaign">
         <div className="flex flex-col items-center gap-3 rounded-card bg-card p-8 text-center">
-          <h1 className="text-subhead font-semibold">Nothing to fund yet</h1>
+          <h2 className="text-subhead font-semibold">Nothing to fund yet</h2>
           <p className="text-small text-muted-foreground">Set up your campaign first, then fund it from the last step.</p>
           <Button asChild variant="secondary">
             <Link href="/b/campaigns/new">New campaign</Link>
@@ -122,21 +122,21 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
     );
   }
 
-  if (!campaign) return <Frame back={backHref}>{null}</Frame>;
+  if (!campaign) return <Frame back={backHref} title="Fund campaign">{null}</Frame>;
 
   const title = mode === "add" ? "Add budget" : "Fund campaign";
 
   if (status === "paid" || status === "pending") {
     const paid = status === "paid";
     return (
-      <Frame back={backHref}>
+      <Frame back={backHref} title={title}>
         <section aria-live="polite" className="flex flex-col items-center gap-4 rounded-card bg-card px-6 py-10 text-center">
           <span className={cn("flex size-14 items-center justify-center rounded-full [&_svg]:size-7", paid ? "bg-brand" : "bg-muted")}>
             {paid ? <CheckCircle /> : <Timer />}
           </span>
-          <h1 className="text-section font-semibold tracking-[-0.01em]">
+          <h2 className="text-section font-semibold tracking-[-0.01em]">
             {paid ? (mode === "add" ? "Budget added" : "Your campaign is live") : "Waiting for your transfer"}
-          </h1>
+          </h2>
           {paid ? (
             <dl className="flex w-full max-w-72 flex-col gap-2 text-small">
               <Row label="You paid" value={`≈ ${formatUSD(totalCents)}`} />
@@ -155,8 +155,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
   }
 
   return (
-    <Frame back={backHref} onBack={campaign.id === "new" ? () => router.back() : undefined}>
-      <h1 className="sr-only">{title}</h1>
+    <Frame back={backHref} title={title} onBack={campaign.id === "new" ? () => router.back() : undefined}>
       <div className="flex flex-col overflow-hidden rounded-card bg-card">
         <div className="flex items-center gap-3 border-b border-hairline px-5 py-3.5">
           <span aria-hidden className="size-9 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(135deg, ${campaign.banner.from}, ${campaign.banner.to})` }} />
@@ -262,7 +261,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
 }
 
 // The focused checkout frame: a top bar with the way back, one centred column.
-function Frame({ back, onBack, children }: { back: string; onBack?: () => void; children: React.ReactNode }) {
+function Frame({ back, onBack, title, children }: { back: string; onBack?: () => void; title: string; children: React.ReactNode }) {
   const backClass = "tap-target flex items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground";
   return (
     <>
@@ -278,7 +277,11 @@ function Frame({ back, onBack, children }: { back: string; onBack?: () => void; 
             Back
           </Link>
         )}
-        <Logo className="size-6" />
+        {/* Where you are: the page name, with our mark so the frame still reads as Clippifi. */}
+        <span className="flex min-w-0 items-center gap-2">
+          <Logo className="size-5" />
+          <h1 className="truncate text-body font-semibold">{title}</h1>
+        </span>
         <span className="w-14" aria-hidden />
       </header>
       <main className="mx-auto flex w-full max-w-[460px] flex-col gap-4 px-4 pt-6 pb-40 md:pt-10 md:pb-10">{children}</main>
