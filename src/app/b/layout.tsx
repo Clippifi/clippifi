@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/app/app-shell";
 import { BRAND_MODE } from "@/server/access";
 
+// Brand mode: hidden on the live site until it's ready. Pages pick their frame by group:
+// (app) has the sidebar and tab bar; (focus) is a full-screen task like Fund.
 export default function BrandLayout({ children }: LayoutProps<"/b">) {
   if (!BRAND_MODE) redirect("/c");
-  return <AppShell mode="brand">{children}</AppShell>;
+  return children;
 }

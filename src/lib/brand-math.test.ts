@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { brandCostCents, brandFeeCents, budgetPartsWithFee, changeShare, effectiveCpmCents, freeViews, listCostCents, MIN_CAMPAIGN_BUDGET_CENTS, paidViews, runwayDays, savedShare } from "./brand-math";
+import { brandCostCents, brandFeeCents, budgetPartsWithFee, changeShare, effectiveCpmCents, freeViews, listCostCents, MIN_CAMPAIGN_BUDGET_CENTS, paidViews, processingEstimateCents, runwayDays, savedShare } from "./brand-math";
 
 describe("brand money", () => {
+  it("estimates the gateway's processing fee on the whole charge", () => {
+    expect(processingEstimateCents(110_000)).toBe(1_650); // $1,100 charged, about $16.50 added
+    expect(processingEstimateCents(0)).toBe(0);
+  });
+
   it("charges the 10% fee on top of delivered work, rounded down", () => {
     expect(brandFeeCents(146_900)).toBe(14_690);
     expect(brandCostCents(146_900)).toBe(161_590); // $1,469 of work costs $1,615.90

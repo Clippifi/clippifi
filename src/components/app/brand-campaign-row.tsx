@@ -98,7 +98,7 @@ export function NextStep({ status, toReview, href }: { status: BrandCampaignStat
   if (status === "awaiting_payment") {
     return (
       <Button variant="secondary" asChild className="shrink-0">
-        <Link href="/b/billing">View invoice</Link>
+        <Link href={`${href}/fund`}>Check payment</Link>
       </Button>
     );
   }

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { brandCostCents, brandFeeCents, effectiveCpmCents } from "@/lib/brand-math";
-import { BRIEF_MAX, BANNER_PRESETS, draftErrors, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
+import { BRIEF_MAX, BANNER_PRESETS, DRAFT_STORAGE_KEY, draftErrors, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
 import { takeHomeCents, viewsToCap } from "@/lib/campaign-math";
 import { CORE_CATEGORIES } from "@/lib/categories";
 import { formatCompact, formatCount, formatRate, formatUSD } from "@/lib/format";
@@ -30,8 +30,6 @@ const TYPES: { value: CampaignType; label: string; description: string }[] = [
 ];
 const TYPE_LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label])) as Record<CampaignType, string>;
 const BUDGET_PICKS = [200, 500, 1000, 2500];
-// Where a funded draft waits for checkout (D4.3) until drafts are stored by the engine (E2).
-export const DRAFT_STORAGE_KEY = "clippifi:campaign-draft";
 
 const id = (key: keyof CampaignDraft) => `cw-${key}`;
 

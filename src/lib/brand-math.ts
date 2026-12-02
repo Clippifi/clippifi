@@ -18,6 +18,18 @@ export function brandCostCents(deliveredCents: number): number {
 }
 
 /**
+ * SAMPLE: the payment gateway's fee, estimated so Fund can show "about $16". The gateway adds
+ * its real fee for the method the brand picks (PRODUCT.md 2026-12-01); we never charge this.
+ * Replace with the chosen gateway's published rates.
+ */
+export const PROCESSING_ESTIMATE_BPS = 150;
+
+/** About what the gateway will add on top of a charge, rounded to whole cents. */
+export function processingEstimateCents(chargeCents: number): number {
+  return Math.round((chargeCents * PROCESSING_ESTIMATE_BPS) / 10_000);
+}
+
+/**
  * What the brand actually paid per 1,000 verified views, fee included: the number to compare
  * with ads. Null before any views, rather than a misleading $0.
  */

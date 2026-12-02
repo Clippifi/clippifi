@@ -148,6 +148,12 @@ Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample 
 
 ## Legal
 
+### One "Terms of Service" link
+
+**What:** Replace the separate Creator Terms, Brand Terms and Privacy links (landing page, footer, sign-in) with one "Terms of Service" link to `/terms`, which already has the other pages in tabs. The documents stay separate.
+**Why:** PRODUCT.md 2026-12-01: one place that holds every term, so people accept everything that applies to them.
+**Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** nothing.
+
 ### Update the legal pages for "no automatic approval"
 
 **What:** The creator terms, brand terms and refund policy (`/terms`, `/terms/brands`, `/refund-policy`) still describe the old 48-hour automatic approval. Bring them in line with the current rules: 72 hours to decide once a clip starts earning, then overdue; the brand always decides, and after 7 days a creator's escalation makes Clippifi check the clip, push the brand and pause new clips; flag, block, clawback of unsettled money and appeals.

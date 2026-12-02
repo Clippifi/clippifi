@@ -24,7 +24,7 @@ export const sampleBrand = {
 };
 
 /** What the brand sees about each of its campaigns. "draft" and "awaiting_payment" exist only on
- * the brand side: a campaign waiting for its bank transfer goes live when an admin confirms it. */
+ * the brand side: a campaign waiting for its payment (a transfer on its way) goes live when the gateway confirms it. */
 export type BrandCampaignStatus = "draft" | "awaiting_payment" | "live" | "paused" | "ended";
 
 export type BrandCampaign = {
