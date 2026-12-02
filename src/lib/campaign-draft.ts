@@ -8,6 +8,8 @@ import { parseAmountCents } from "@/lib/withdraw";
 
 // Where a funded draft waits for checkout (D4.3) until drafts are stored by the engine (E2).
 export const DRAFT_STORAGE_KEY = "clippifi:campaign-draft";
+/** The wizard step the brand was on, so Back from checkout returns to it. */
+export const WIZARD_STEP_KEY = "clippifi:campaign-draft-step";
 
 export const NAME_MAX = 60;
 export const BRIEF_MIN = 20;

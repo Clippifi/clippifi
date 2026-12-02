@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { brandCostCents, brandFeeCents, effectiveCpmCents } from "@/lib/brand-math";
-import { BRIEF_MAX, BANNER_PRESETS, DRAFT_STORAGE_KEY, draftErrors, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
+import { BRIEF_MAX, BANNER_PRESETS, DRAFT_STORAGE_KEY, WIZARD_STEP_KEY, draftErrors, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
 import { takeHomeCents, viewsToCap } from "@/lib/campaign-math";
 import { CORE_CATEGORIES } from "@/lib/categories";
 import { formatCompact, formatCount, formatRate, formatUSD } from "@/lib/format";
@@ -35,10 +35,40 @@ const id = (key: keyof CampaignDraft) => `cw-${key}`;
 
 // The campaign wizard (D4.2): brief → rules → pay and budget → preview. TikTok only in v1.
 // The summary beside it shows, from the first step, what the budget buys and what it costs.
-export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; today: string }) {
+// The draft lives in this tab (sessionStorage) until the engine stores drafts (E2), so leaving
+// for checkout and pressing Back returns to the same step with everything filled in.
+const noSubscribe = () => () => {};
+function readSaved(): string | null {
+  try {
+    return `${sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? ""}\n${sessionStorage.getItem(WIZARD_STEP_KEY) ?? "0"}`;
+  } catch {
+    return null; // private windows can block storage
+  }
+}
+function parseSaved(saved: string | null): { draft: CampaignDraft; index: number } {
+  if (!saved) return { draft: EMPTY_DRAFT, index: 0 };
+  const cut = saved.lastIndexOf("\n");
+  const index = Math.min(Math.max(Number(saved.slice(cut + 1)) || 0, 0), DRAFT_STEPS.length - 1);
+  try {
+    const raw = saved.slice(0, cut);
+    return { draft: raw ? { ...EMPTY_DRAFT, ...(JSON.parse(raw) as Partial<CampaignDraft>) } : EMPTY_DRAFT, index: raw ? index : 0 };
+  } catch {
+    return { draft: EMPTY_DRAFT, index: 0 };
+  }
+}
+
+export function CampaignWizard(props: { brand: Campaign["brand"]; today: string }) {
+  // undefined while rendering on the server: wait for the tab's saved draft before drawing the form.
+  const saved = useSyncExternalStore(noSubscribe, readSaved, () => undefined);
+  if (saved === undefined) return null;
+  return <Wizard {...props} saved={saved} />;
+}
+
+function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: string; saved: string | null }) {
   const router = useRouter();
-  const [draft, setDraft] = useState<CampaignDraft>(EMPTY_DRAFT);
-  const [index, setIndex] = useState(0);
+  const [initial] = useState(() => parseSaved(saved));
+  const [draft, setDraft] = useState<CampaignDraft>(initial.draft);
+  const [index, setIndex] = useState(initial.index);
   const [attempted, setAttempted] = useState<Set<DraftStep>>(new Set());
   const step = DRAFT_STEPS[index].id;
   const errors = draftErrors(draft, step, today);
@@ -47,6 +77,21 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
     <K extends keyof CampaignDraft>(key: K) =>
     (value: CampaignDraft[K]) =>
       setDraft((d) => ({ ...d, [key]: value }));
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      sessionStorage.setItem(WIZARD_STEP_KEY, String(index));
+    } catch {
+      // storage blocked: the draft still works, it just won't survive leaving the page
+    }
+  }, [draft, index]);
+
+  function startOver() {
+    setDraft(EMPTY_DRAFT);
+    setAttempted(new Set());
+    go(0);
+  }
 
   function go(to: number) {
     setIndex(to);
@@ -92,7 +137,14 @@ export function CampaignWizard({ brand, today }: { brand: Campaign["brand"]; tod
           <ArrowLeft className="size-4" />
           Campaigns
         </Link>
-        <h1 className="text-page font-bold tracking-[-0.025em]">New campaign</h1>
+        <div className="flex items-baseline justify-between gap-4">
+          <h1 className="text-page font-bold tracking-[-0.025em]">New campaign</h1>
+          {JSON.stringify(draft) !== JSON.stringify(EMPTY_DRAFT) && (
+            <button type="button" onClick={startOver} className="tap-target text-small font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Start over
+            </button>
+          )}
+        </div>
       </div>
 
       <Stepper index={index} onJump={go} />

@@ -9,7 +9,7 @@ import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
-import { BANNER_PRESETS, DRAFT_STORAGE_KEY, draftTerms, estimateViews, type CampaignDraft } from "@/lib/campaign-draft";
+import { BANNER_PRESETS, DRAFT_STORAGE_KEY, WIZARD_STEP_KEY, draftTerms, estimateViews, type CampaignDraft } from "@/lib/campaign-draft";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { parseAmountCents } from "@/lib/withdraw";
@@ -103,7 +103,18 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
           return;
         }
         setStatus("confirming");
-        timers.current.push(setTimeout(() => setStatus("paid"), 1500));
+        timers.current.push(
+          setTimeout(() => {
+            setStatus("paid");
+            // A funded campaign is no longer a draft: the next New campaign starts empty.
+            if (campaign?.id === "new") {
+              try {
+                sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+                sessionStorage.removeItem(WIZARD_STEP_KEY);
+              } catch {}
+            }
+          }, 1500),
+        );
       }, 900),
     );
   }
