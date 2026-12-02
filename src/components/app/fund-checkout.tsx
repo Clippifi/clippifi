@@ -207,7 +207,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
               key={d}
               type="button"
               variant="secondary"
-              size="sm"
+              className="px-2"
               disabled={busy}
               onClick={() => setAmount(dollars((addCents ?? 0) + d * 100))}
               aria-label={`Add ${formatUSD(d * 100)}`}
