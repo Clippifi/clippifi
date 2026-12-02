@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { toast } from "sonner";
 import { ClipPlayerDrawer } from "@/components/app/clip-player-drawer";
 import { Confirm } from "@/components/app/confirm";
@@ -10,6 +11,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { RejectDialog } from "@/components/app/reject-dialog";
 import { ReviewCard, type CardClip } from "@/components/app/review-card";
+import { useTabState } from "@/hooks/use-tab-state";
 import { BlockDialog, FlagDialog, ReportDialog } from "@/components/app/review-dialogs";
 import { CheckCircle, Megaphone, MoreVertical, Plus, Search, Sliders } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -38,9 +40,12 @@ import type { ReviewClip } from "@/lib/sample-brand";
 const UNDO_MS = 10_000; // plan D13
 const SETTLES_AFTER_DAYS = 10; // SAMPLE: a 7-day round plus the 3-day hold; the engine knows each round
 
-type Status = "pending" | "approved" | "rejected";
-type Sort = "time" | "newest" | "views";
-type Show = "all" | "warning" | "missing";
+const STATUSES = ["pending", "approved", "rejected"] as const;
+const SORTS = ["time", "newest", "views"] as const;
+const SHOWS = ["all", "warning", "missing"] as const;
+type Status = (typeof STATUSES)[number];
+type Sort = (typeof SORTS)[number];
+type Show = (typeof SHOWS)[number];
 type Decision = { kind: "approved" | "rejected"; picked?: string[]; note?: string; at: string };
 type Pending = { ids: string[]; items: CardClip[]; decision: Decision; timer: ReturnType<typeof setTimeout> };
 
@@ -73,14 +78,16 @@ export function ReviewView({
 }) {
   const reduceMotion = useReducedMotion();
   const now = useNow(sampleNow);
-  const [status, setStatus] = useState<Status>("pending");
-  const [campaign, setCampaign] = useState("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<Sort>("time");
-  const [show, setShow] = useState<Show>("all");
-  const [decided, setDecided] = useState<Record<string, Decision>>({});
-  const [flagged, setFlagged] = useState<string[]>([]);
-  const [blocked, setBlocked] = useState<string[]>([]);
+  // What the brand is looking at lives in the web address: Back, reload and shared links keep it.
+  const [status, setStatus] = useQueryState("status", parseAsStringLiteral(STATUSES).withDefault("pending"));
+  const [campaign, setCampaign] = useQueryState("campaign", parseAsString.withDefault("all"));
+  const [query, setQuery] = useQueryState("q", parseAsString.withDefault(""));
+  const [sort, setSort] = useQueryState("sort", parseAsStringLiteral(SORTS).withDefault("time"));
+  const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOWS).withDefault("all"));
+  // SAMPLE: decisions, flags and blocks stay in this tab until the engine saves them (E2).
+  const [decided, setDecided] = useTabState<Record<string, Decision>>("clippifi:submissions:decided", {});
+  const [flagged, setFlagged] = useTabState<string[]>("clippifi:submissions:flagged", []);
+  const [blocked, setBlocked] = useTabState<string[]>("clippifi:submissions:blocked", []);
   const [rejecting, setRejecting] = useState<CardClip | null>(null);
   const [flagging, setFlagging] = useState<CardClip | null>(null);
   const [blocking, setBlocking] = useState<CardClip | null>(null);

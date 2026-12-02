@@ -10,11 +10,11 @@ const DEMOS: FundStatus[] = ["failed", "pending", "paid"];
 
 export default async function FundPage({ params, searchParams }: PageProps<"/b/campaigns/[id]/fund">) {
   const { id } = await params;
-  const { demo } = await searchParams;
+  const { demo, draft } = await searchParams;
   const preview = DEMOS.find((d) => d === demo);
 
-  // A campaign straight from the wizard: its draft is in this tab (sessionStorage), read on the client.
-  if (id === "new") return <FundCheckout campaign={null} mode="fund" demo={preview} />;
+  // A campaign straight from the wizard: its draft (?draft=) is on this device, read on the client.
+  if (id === "new") return <FundCheckout campaign={null} mode="fund" demo={preview} draftId={typeof draft === "string" ? draft : undefined} />;
 
   const found = sampleBrandCampaigns.find((c) => c.campaign.id === id);
   if (!found) notFound();

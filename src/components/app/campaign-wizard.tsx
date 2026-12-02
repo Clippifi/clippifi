@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import { toast } from "sonner";
 import { RadioGroup, RadioGroupItem } from "@/components/animate-ui/components/radix/radio-group";
 import { CampaignCard } from "@/components/app/campaign-card";
@@ -15,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { brandCostCents, brandFeeCents, effectiveCpmCents } from "@/lib/brand-math";
-import { BRIEF_MAX, BANNER_PRESETS, DRAFT_STORAGE_KEY, WIZARD_STEP_KEY, draftErrors, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
+import { BRIEF_MAX, BANNER_PRESETS, draftErrors, isEmptyDraft, latestDraft, parseDrafts, readDraftsRaw, storeDraft, type SavedDraft, draftTerms, DRAFT_STEPS, EMPTY_DRAFT, estimateViews, FIELD_STEP, lines, minPayoutCentsFor, NAME_MAX, previewCampaign, RULES_MAX, type CampaignDraft, type DraftErrors, type DraftStep } from "@/lib/campaign-draft";
 import { takeHomeCents, viewsToCap } from "@/lib/campaign-math";
 import { CORE_CATEGORIES } from "@/lib/categories";
 import { formatCompact, formatCount, formatRate, formatUSD } from "@/lib/format";
@@ -35,40 +36,39 @@ const id = (key: keyof CampaignDraft) => `cw-${key}`;
 
 // The campaign wizard (D4.2): brief → rules → pay and budget → preview. TikTok only in v1.
 // The summary beside it shows, from the first step, what the budget buys and what it costs.
-// The draft lives in this tab (sessionStorage) until the engine stores drafts (E2), so leaving
-// for checkout and pressing Back returns to the same step with everything filled in.
+// The draft is kept on this device under its own id (?draft=) until the engine stores drafts
+// (E2). "New campaign" (no id) always starts empty; Back from checkout returns to the same id.
 const noSubscribe = () => () => {};
-function readSaved(): string | null {
-  try {
-    return `${sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? ""}\n${sessionStorage.getItem(WIZARD_STEP_KEY) ?? "0"}`;
-  } catch {
-    return null; // private windows can block storage
-  }
-}
-function parseSaved(saved: string | null): { draft: CampaignDraft; index: number } {
-  if (!saved) return { draft: EMPTY_DRAFT, index: 0 };
-  const cut = saved.lastIndexOf("\n");
-  const index = Math.min(Math.max(Number(saved.slice(cut + 1)) || 0, 0), DRAFT_STEPS.length - 1);
-  try {
-    const raw = saved.slice(0, cut);
-    return { draft: raw ? { ...EMPTY_DRAFT, ...(JSON.parse(raw) as Partial<CampaignDraft>) } : EMPTY_DRAFT, index: raw ? index : 0 };
-  } catch {
-    return { draft: EMPTY_DRAFT, index: 0 };
-  }
-}
 
 export function CampaignWizard(props: { brand: Campaign["brand"]; today: string }) {
-  // undefined while rendering on the server: wait for the tab's saved draft before drawing the form.
-  const saved = useSyncExternalStore(noSubscribe, readSaved, () => undefined);
-  if (saved === undefined) return null;
-  return <Wizard {...props} saved={saved} />;
+  const [draftId, setDraftId] = useQueryState("draft", parseAsString);
+  // undefined while rendering on the server: wait for the saved drafts before drawing the form.
+  const raw = useSyncExternalStore(noSubscribe, readDraftsRaw, () => undefined);
+  // A fresh visit gets a new draft id in the address, so Back from checkout finds it again.
+  useEffect(() => {
+    if (!draftId) void setDraftId(crypto.randomUUID(), { history: "replace" });
+  }, [draftId, setDraftId]);
+  if (raw === undefined || !draftId) return null;
+  const all = parseDrafts(raw);
+  return <Wizard key={draftId} {...props} draftId={draftId} saved={all[draftId] ?? null} other={latestDraft(all, draftId)} />;
 }
 
-function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: string; saved: string | null }) {
+function Wizard({
+  brand,
+  today,
+  draftId,
+  saved,
+  other,
+}: {
+  brand: Campaign["brand"];
+  today: string;
+  draftId: string;
+  saved: SavedDraft | null;
+  other: { id: string; saved: SavedDraft } | null;
+}) {
   const router = useRouter();
-  const [initial] = useState(() => parseSaved(saved));
-  const [draft, setDraft] = useState<CampaignDraft>(initial.draft);
-  const [index, setIndex] = useState(initial.index);
+  const [draft, setDraft] = useState<CampaignDraft>(() => (saved ? { ...EMPTY_DRAFT, ...saved.draft } : EMPTY_DRAFT));
+  const [index, setIndex] = useState(() => Math.min(Math.max(saved?.step ?? 0, 0), DRAFT_STEPS.length - 1));
   const [attempted, setAttempted] = useState<Set<DraftStep>>(new Set());
   const step = DRAFT_STEPS[index].id;
   const errors = draftErrors(draft, step, today);
@@ -78,14 +78,10 @@ function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: stri
     (value: CampaignDraft[K]) =>
       setDraft((d) => ({ ...d, [key]: value }));
 
+  // Save as the brand types; an untouched (or started-over) draft isn't kept.
   useEffect(() => {
-    try {
-      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-      sessionStorage.setItem(WIZARD_STEP_KEY, String(index));
-    } catch {
-      // storage blocked: the draft still works, it just won't survive leaving the page
-    }
-  }, [draft, index]);
+    storeDraft(draftId, isEmptyDraft(draft) ? null : { draft, step: index, updatedAt: new Date().toISOString() });
+  }, [draftId, draft, index]);
 
   function startOver() {
     setDraft(EMPTY_DRAFT);
@@ -119,12 +115,8 @@ function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: stri
       setAttempted((a) => new Set(a).add("preview"));
       return;
     }
-    try {
-      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-    } catch {
-      // Private windows can block storage; checkout falls back to a sample draft.
-    }
-    router.push("/b/campaigns/new/fund");
+    storeDraft(draftId, { draft, step: index, updatedAt: new Date().toISOString() });
+    router.push(`/b/campaigns/new/fund?draft=${encodeURIComponent(draftId)}`);
   }
 
   return (
@@ -139,7 +131,7 @@ function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: stri
         </Link>
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="text-page font-bold tracking-[-0.025em]">New campaign</h1>
-          {JSON.stringify(draft) !== JSON.stringify(EMPTY_DRAFT) && (
+          {!isEmptyDraft(draft) && (
             <button type="button" onClick={startOver} className="tap-target text-small font-medium text-muted-foreground transition-colors hover:text-foreground">
               Start over
             </button>
@@ -147,6 +139,17 @@ function Wizard({ brand, today, saved }: { brand: Campaign["brand"]; today: stri
         </div>
       </div>
 
+      {/* A new campaign starts empty; an unfinished one is offered, never loaded by surprise. */}
+      {isEmptyDraft(draft) && other && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner bg-muted px-4 py-3 text-small">
+          <span className="min-w-0">
+            You have an unfinished campaign: <span className="font-semibold">{other.saved.draft.name.trim() || "Untitled"}</span>
+          </span>
+          <Link href={`/b/campaigns/new?draft=${encodeURIComponent(other.id)}`} className="tap-target font-semibold underline-offset-4 hover:underline">
+            Continue it
+          </Link>
+        </div>
+      )}
       <Stepper index={index} onJump={go} />
 
       {/* Phones: step, then the money summary (once there's money to show), then the buttons.

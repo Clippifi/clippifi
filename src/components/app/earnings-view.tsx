@@ -1,5 +1,6 @@
 "use client";
 
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -49,7 +50,8 @@ export function EarningsView({
   initialTab?: EarningsTab;
 }) {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [tab, setTab] = useState<EarningsTab>(initialTab);
+  // The tab lives in the web address (?tab=withdrawals), so Back and reload keep it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["unlocking", "withdrawals"] as const).withDefault(initialTab));
   const waiting = rounds.filter((r) => r.state === "waiting");
   const withdrawnCents = withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + w.amountCents, 0);
 

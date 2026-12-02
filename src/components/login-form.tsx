@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTabState } from "@/hooks/use-tab-state";
 import { Spinner } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,10 @@ const AFTER_SIGN_IN = "/c";
 // A new email address gets an account automatically.
 export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnabled: boolean; privateBeta?: boolean }) {
   const router = useRouter();
-  const [step, setStep] = useState<"email" | "code">("email");
-  const [email, setEmail] = useState("");
+  // Kept in the tab: on phones, switching to the email app often reloads this page, and the
+  // brand or creator should land back on "enter the code", not start over.
+  const [step, setStep, clearStep] = useTabState<"email" | "code">("clippifi:login:step", "email");
+  const [email, setEmail, clearEmail] = useTabState("clippifi:login:email", "");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"google" | "send" | "verify" | null>(null);
   const { data: session } = authClient.useSession();
@@ -67,6 +70,8 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
       setBusy(null);
       return;
     }
+    clearStep();
+    clearEmail();
     router.push(AFTER_SIGN_IN);
     router.refresh();
   }

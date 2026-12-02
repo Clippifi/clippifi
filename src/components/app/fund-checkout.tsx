@@ -9,7 +9,7 @@ import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
-import { BANNER_PRESETS, DRAFT_STORAGE_KEY, WIZARD_STEP_KEY, draftTerms, estimateViews, type CampaignDraft } from "@/lib/campaign-draft";
+import { BANNER_PRESETS, draftTerms, estimateViews, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { parseAmountCents } from "@/lib/withdraw";
@@ -32,17 +32,11 @@ const SLIDER_MAX_DOLLARS = 25_000;
 const dollars = (cents: number) => (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 const noSubscribe = () => () => {};
-function readDraft(): string | null {
+function draftCampaign(raw: string | null | undefined, draftId: string | undefined): { campaign: FundCampaign; budgetCents: number | null } | null {
+  const saved = draftId ? parseDrafts(raw)[draftId] : undefined;
+  if (!saved) return null;
   try {
-    return sessionStorage.getItem(DRAFT_STORAGE_KEY);
-  } catch {
-    return null; // private windows can block storage
-  }
-}
-function draftCampaign(raw: string | null | undefined): { campaign: FundCampaign; budgetCents: number | null } | null {
-  if (!raw) return null;
-  try {
-    const draft = JSON.parse(raw) as CampaignDraft;
+    const draft: CampaignDraft = saved.draft;
     const t = draftTerms(draft);
     return {
       campaign: {
@@ -62,13 +56,24 @@ function draftCampaign(raw: string | null | undefined): { campaign: FundCampaign
 // Fund (D4.3): the receipt around the payment gateway's window. Always amount-first, for a first
 // funding and a top-up alike (docs/designs/fund.md). We send budget + our 10% fee; the gateway
 // adds its real processing fee for the method the brand picks, so ours is only an estimate.
-export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCampaign | null; mode: "fund" | "add"; demo?: FundStatus }) {
+export function FundCheckout({
+  campaign: given,
+  mode,
+  demo,
+  draftId,
+}: {
+  campaign: FundCampaign | null;
+  mode: "fund" | "add";
+  demo?: FundStatus;
+  /** A campaign straight from the wizard: its draft's id (?draft=). */
+  draftId?: string;
+}) {
   const router = useRouter();
   const id = useId();
   // Straight from the wizard: the draft waits in this tab (campaign-wizard.tsx → fund()).
   // undefined while rendering on the server, null when there is none.
-  const stored = useSyncExternalStore(noSubscribe, readDraft, () => undefined);
-  const fromDraft = given ? null : draftCampaign(stored);
+  const stored = useSyncExternalStore(noSubscribe, readDraftsRaw, () => undefined);
+  const fromDraft = given ? null : draftCampaign(stored, draftId);
   const campaign = given ?? fromDraft?.campaign ?? null;
   const missing = !given && stored !== undefined && !fromDraft;
   const [typed, setAmount] = useState<string | null>(null);
@@ -108,10 +113,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
             setStatus("paid");
             // A funded campaign is no longer a draft: the next New campaign starts empty.
             if (campaign?.id === "new") {
-              try {
-                sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-                sessionStorage.removeItem(WIZARD_STEP_KEY);
-              } catch {}
+              if (draftId) storeDraft(draftId, null);
             }
           }, 1500),
         );

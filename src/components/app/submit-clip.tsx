@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { parseAsString, useQueryState } from "nuqs";
+import { useTabState } from "@/hooks/use-tab-state";
 import { RadioGroup, RadioGroupItem } from "@/components/animate-ui/components/radix/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RateChip } from "@/components/app/campaign-card";
@@ -34,12 +36,13 @@ export function SubmitClip({
   tiktokConnected: boolean;
   now: Date;
 }) {
-  const [campaignId, setCampaignId] = useState(
-    campaigns.some((c) => c.id === initialCampaignId) ? initialCampaignId! : (campaigns[0]?.id ?? ""),
-  );
-  const [source, setSource] = useState<"recent" | "paste">("recent");
-  const [videoId, setVideoId] = useState("");
-  const [pasted, setPasted] = useState("");
+  // The campaign lives in the web address (?campaign=); the half-done pick stays in the tab, so
+  // leaving to copy a TikTok link and coming back keeps it.
+  const [wanted, setCampaignId] = useQueryState("campaign", parseAsString.withDefault(initialCampaignId ?? ""));
+  const campaignId = campaigns.some((c) => c.id === wanted) ? wanted : (campaigns[0]?.id ?? "");
+  const [source, setSource] = useTabState<"recent" | "paste">("clippifi:submit:source", "recent");
+  const [videoId, setVideoId] = useTabState("clippifi:submit:video", "");
+  const [pasted, setPasted] = useTabState("clippifi:submit:pasted", "");
   const [submitted, setSubmitted] = useState(0);
 
   const campaign = campaigns.find((c) => c.id === campaignId);
@@ -193,7 +196,11 @@ export function SubmitClip({
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption leading-[18px] text-muted-foreground">Keep every clip public for about 33 days to get paid in full.</p>
-        <Button variant="brand" size="lg" disabled={count === 0} onClick={() => setSubmitted(count)} className="w-full shrink-0 sm:w-auto">
+        <Button variant="brand" size="lg" disabled={count === 0} onClick={() => {
+          setSubmitted(count);
+          setVideoId("");
+          setPasted("");
+        }} className="w-full shrink-0 sm:w-auto">
           <Upload />
           {count > 1 ? `Submit ${count} clips` : "Submit clip"}
         </Button>

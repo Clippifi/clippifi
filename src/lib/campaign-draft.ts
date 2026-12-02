@@ -6,10 +6,38 @@ import { MIN_CAMPAIGN_BUDGET_CENTS } from "@/lib/brand-math";
 import type { Campaign, CampaignType } from "@/lib/sample-data";
 import { parseAmountCents } from "@/lib/withdraw";
 
-// Where a funded draft waits for checkout (D4.3) until drafts are stored by the engine (E2).
-export const DRAFT_STORAGE_KEY = "clippifi:campaign-draft";
-/** The wizard step the brand was on, so Back from checkout returns to it. */
-export const WIZARD_STEP_KEY = "clippifi:campaign-draft-step";
+// SAMPLE: unfinished campaigns are kept on this device, each under its own id (?draft= in the
+// wizard's address), until the engine stores drafts (E2). "New campaign" always starts empty;
+// Back from checkout returns to the same draft by its id.
+export const DRAFTS_KEY = "clippifi:campaign-drafts";
+export type SavedDraft = { draft: CampaignDraft; step: number; updatedAt: string };
+
+export function parseDrafts(raw: string | null | undefined): Record<string, SavedDraft> {
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) as Record<string, SavedDraft>;
+  } catch {
+    return {};
+  }
+}
+
+export function readDraftsRaw(): string | null {
+  try {
+    return localStorage.getItem(DRAFTS_KEY);
+  } catch {
+    return null; // private windows can block storage
+  }
+}
+
+/** Saves (or, with null, forgets) one draft. Storage blocked: the wizard still works in memory. */
+export function storeDraft(id: string, saved: SavedDraft | null) {
+  try {
+    const all = parseDrafts(localStorage.getItem(DRAFTS_KEY));
+    if (saved) all[id] = saved;
+    else delete all[id];
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
+  } catch {}
+}
 
 export const NAME_MAX = 60;
 export const BRIEF_MIN = 20;
@@ -68,6 +96,17 @@ export const EMPTY_DRAFT: CampaignDraft = {
   startDate: "",
   endDate: "",
 };
+
+export const isEmptyDraft = (d: CampaignDraft) => JSON.stringify({ ...EMPTY_DRAFT, ...d }) === JSON.stringify(EMPTY_DRAFT);
+
+/** The most recently touched unfinished draft other than `except`, to offer "Continue". */
+export function latestDraft(all: Record<string, SavedDraft>, except?: string): { id: string; saved: SavedDraft } | null {
+  const found = Object.entries(all)
+    .filter(([id, s]) => id !== except && !isEmptyDraft(s.draft))
+    .sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))[0];
+  return found ? { id: found[0], saved: found[1] } : null;
+}
+
 
 export type DraftStep = "brief" | "rules" | "terms" | "preview";
 export const DRAFT_STEPS: { id: DraftStep; label: string }[] = [

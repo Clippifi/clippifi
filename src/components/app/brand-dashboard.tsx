@@ -1,5 +1,6 @@
 "use client";
 
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -152,7 +153,7 @@ export function BrandDashboard({
   needs: NeedItem[];
   campaigns: CampaignLine[];
 }) {
-  const [range, setRange] = useState<PerformanceRange>("30d");
+  const [range, setRange] = useQueryState("range", parseAsStringLiteral(["7d", "30d", "all"] as const).withDefault("30d"));
   const r = RANGES.find((x) => x.value === range)!;
   const p = ranges[range];
   const before = previous[range];

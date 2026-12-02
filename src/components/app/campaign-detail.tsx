@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTabState } from "@/hooks/use-tab-state";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/app/campaign-card";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -46,8 +47,8 @@ export function CampaignDetail({
   tiktokConnected: boolean;
   now: Date;
 }) {
-  // SAMPLE: joining is local state until the engine exists (E3).
-  const [joined, setJoined] = useState(campaign.joined);
+  // SAMPLE: joining is kept on this device until the engine exists (E3), so it survives leaving.
+  const [joined, setJoined] = useTabState(`clippifi:joined:${campaign.id}`, campaign.joined, "device");
   const [joinOpen, setJoinOpen] = useState(false);
   const accepting = campaign.state === "active";
   const notice = campaign.state !== "active" ? STATE_NOTICE[campaign.state] : null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandCampaignRow } from "@/components/app/brand-campaign-row";
@@ -9,7 +9,8 @@ import { Megaphone, Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { BrandCampaign, BrandCampaignStatus, PendingReview } from "@/lib/sample-brand";
 
-type Filter = "all" | "live" | "setup" | "ended";
+const FILTER_VALUES = ["all", "live", "setup", "ended"] as const;
+type Filter = (typeof FILTER_VALUES)[number];
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "live", label: "Live" },
@@ -27,7 +28,7 @@ const GROUP: Record<BrandCampaignStatus, Exclude<Filter, "all">> = {
   ended: "ended",
 };
 export function BrandCampaignsView({ campaigns, pending }: { campaigns: BrandCampaign[]; pending: PendingReview[] }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useQueryState("show", parseAsStringLiteral(FILTER_VALUES).withDefault("all"));
   const matches = (c: BrandCampaign, f: Filter) => f === "all" || GROUP[c.status] === f;
   const shown = campaigns.filter((c) => matches(c, filter));
 

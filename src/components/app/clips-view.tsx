@@ -1,5 +1,6 @@
 "use client";
 
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ const inFilter = (clip: Clip, filter: Filter) => {
 };
 
 export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useQueryState("show", parseAsStringLiteral(FILTERS.map((x) => x.value)).withDefault("all"));
   const [openId, setOpenId] = useState<string | null>(null);
   const needYou = clips.filter((c) => inFilter(c, "action")).length;
   const shown = clips.filter((c) => inFilter(c, filter));

@@ -1,5 +1,6 @@
 "use client";
 
+import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo, useState } from "react";
 import { CampaignCard, CampaignRow } from "@/components/app/campaign-card";
 import { EmptyState } from "@/components/app/empty-state";
@@ -25,9 +26,17 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 const FEATURED_COUNT = 5;
 
 export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: Date }) {
-  const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_FILTERS);
+  // Filters and search live in the web address: Back from a campaign keeps them.
+  const [filters, setFilters] = useQueryStates(
+    {
+      type: parseAsStringLiteral(["all", "clipping", "ugc", "sound", "logo"] as const).withDefault(DEFAULT_FILTERS.type as "all"),
+      platform: parseAsStringLiteral(["any", "tiktok", "instagram", "youtube"] as const).withDefault(DEFAULT_FILTERS.platform as "any"),
+      sort: parseAsStringLiteral(["recommended", "rate", "money", "newest"] as const).withDefault(DEFAULT_FILTERS.sort),
+    },
+    { history: "replace" },
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useQueryState("q", parseAsString.withDefault(""));
 
   const open = useMemo(() => campaigns.filter((c) => c.state === "active"), [campaigns]);
   const q = query.trim().toLowerCase();

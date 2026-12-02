@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { FocusModality } from "@/components/focus-modality";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -47,7 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>
           <TooltipProvider>
-            {children}
+            {/* Page state (tabs, filters, search) lives in the web address via nuqs, so Back,
+                reload and shared links keep it (CLAUDE.md → State). */}
+            <NuqsAdapter>{children}</NuqsAdapter>
           </TooltipProvider>
           <Toaster />
           <FocusModality />

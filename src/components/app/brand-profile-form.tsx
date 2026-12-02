@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useTabState } from "@/hooks/use-tab-state";
 import { toast } from "sonner";
 import { fieldClass, FormField as Field, textareaClass } from "@/components/app/form-field";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ type Profile = { name: string; website: string; industry: string; description: s
 // The brand profile creators see on campaign pages: name, website, industry and a short line
 // about the brand. One brand per account in v1.
 export function BrandProfileForm({ initial }: { initial: Profile }) {
-  const [profile, setProfile] = useState(initial);
+  // SAMPLE: kept on this device until the engine stores brand profiles (E2), so edits survive leaving.
+  const [profile, setProfile] = useTabState("clippifi:brand:profile", initial, "device");
   const set = (key: keyof Profile) => (value: string) => setProfile((p) => ({ ...p, [key]: value }));
   const changed = JSON.stringify(profile) !== JSON.stringify(initial);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.billingEmail.trim());

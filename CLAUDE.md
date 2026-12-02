@@ -16,3 +16,12 @@ Key routing rules:
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Author a backlog-ready spec/issue → invoke /spec
+
+## State (never lose what the person did)
+
+Leaving a page, pressing Back or reloading must never throw away what someone was looking at or typing. Pick by kind:
+- **What you're looking at** (tabs, filters, search, sort, range): the web address, with `nuqs` (`useQueryState`). Back, reload and shared links keep it.
+- **Half-filled forms** (sign-in code step, bank details, submit a clip): `useTabState` from `src/hooks/use-tab-state.ts` (this tab). Clear it once the form is sent.
+- **Things people expect to find again in a new tab** (a campaign draft, sample "saved" settings or actions): `useTabState(key, initial, "device")`.
+- **Truly temporary** (an open menu, dialog, hover, loading): plain `useState`.
+- Only the engine (E2) makes anything reach another device; say so where a feature promises it.

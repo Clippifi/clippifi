@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTabState } from "@/hooks/use-tab-state";
 import { EmptyState } from "@/components/app/empty-state";
 import { Notice } from "@/components/app/notice";
 import { CheckCircle, Spinner } from "@/components/icons";
@@ -28,10 +29,11 @@ export function PayoutAccountForm({
   currentPayoutName: string | null;
   now: Date;
 }) {
-  const [bank, setBank] = useState("");
-  const [number, setNumber] = useState("");
+  // Kept in the tab, so leaving to find the account number (or a reload) doesn't empty the form.
+  const [bank, setBank] = useTabState("clippifi:payout:bank", "");
+  const [number, setNumber] = useTabState("clippifi:payout:number", "");
   const [lookup, setLookup] = useState<{ key: string; name: string } | null>(null);
-  const [step, setStep] = useState<"details" | "code" | "done">("details");
+  const [step, setStep] = useTabState<"details" | "code" | "done">("clippifi:payout:step", "details");
   const [code, setCode] = useState("");
 
   const key = `${bank}:${number}`;
