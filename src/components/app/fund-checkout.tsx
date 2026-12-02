@@ -140,7 +140,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
           {paid ? (
             <dl className="flex w-full max-w-72 flex-col gap-2 text-small">
               <Row label="You paid" value={`≈ ${formatUSD(totalCents)}`} />
-              <Row label="Budget now" value={formatUSD(campaign.budgetCents + budgetCents)} strong />
+              <Row label="New budget" value={formatUSD(campaign.budgetCents + budgetCents)} strong />
             </dl>
           ) : (
             <p className="max-w-80 text-small text-muted-foreground">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>
@@ -218,7 +218,7 @@ export function FundCheckout({ campaign: given, mode, demo }: { campaign: FundCa
         </div>
 
         <dl className="mx-5 mb-5 flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small">
-          {mode === "add" && <Row label="Budget now" value={formatUSD(campaign.budgetCents)} />}
+          {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
           <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
           <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
           <Row label="Processing (est.)" value={error ? "—" : `+${formatUSD(processingCents)}`} />
