@@ -18,6 +18,7 @@
     "@electric-sql/pglite": "^0.5.16",
     "@phosphor-icons/react": "2.1.10",
     "@sentry/nextjs": "10.78.0",
+    "@squircle-js/react": "^1.3.0",
     "@tanstack/react-query": "^5.107.1",
     "better-auth": "^1.7.22",
     "boring-avatars": "2.0.4",

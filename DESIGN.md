@@ -155,6 +155,10 @@ Hierarchy comes from weight and colour: titles in `foreground`, everything suppo
   1. Anything holding more than one line of content is never a pill.
   2. Nesting always steps down: card, then inner, then thumb. A child is never rounder than its parent.
   3. Use the tokens only. `rounded-2xl`, `rounded-3xl` and custom values like `rounded-[20px]` fail lint in our screens.
+- **G2 corners (Apple-style squircles).** Boxes have continuous corners, not plain circular ones.
+  - **CSS, the default:** every element on `rounded-card`, `rounded-inner` or `rounded-thumb` (and shadcn's `rounded-sm` to `rounded-xl`) gets `corner-shape: superellipse(1.6)` from `globals.css`, about 60% smoothing. Nothing to add per component. Chrome and Edge draw it; other browsers keep the plain radius. Shadows, rings, borders and `overflow-hidden` follow the curve. `squircle` is the same as a utility, for a box with a custom radius.
+  - **`<Squircle>`, for small brand surfaces** (`src/components/ui/squircle.tsx`, built on `@squircle-js/react`): the exact curve in every browser, for fixed tiles where it shows most (`IconTile`). It clips with `clip-path`, so never put a `box-shadow` or ring on the clipped element: wrap it and use `filter: drop-shadow(...)` on the wrapper.
+  - **Stays round:** `rounded-full` pills (buttons, tabs, chips, search, floating bars) and avatars.
 - Spacing on a 4px grid. Cards pad 20px. Sibling cards sit 16px apart. **Interactive
   rows (sidebar items, list rows, menu items) always keep a gap of at least 4px** so
   hover and selected fills never touch.

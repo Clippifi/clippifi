@@ -490,3 +490,22 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
   --tw-ring-offset-shadow: 0 0 #0000 !important;
   outline-color: transparent !important;
 }
+
+/* G2 continuous corners, Apple-style (DESIGN.md → Shape). Every box on our radius tokens gets a
+   superellipse corner where the browser can draw one (Chrome, Edge); others keep plain
+   border-radius. Shadows, rings and borders follow the curve. Pills and circles (rounded-full)
+   stay round. Small brand tiles use <Squircle> for the same curve in every browser. */
+@utility squircle {
+  corner-shape: superellipse(1.6);
+}
+@supports (corner-shape: superellipse(2)) {
+  /* Side and corner variants too (rounded-t-card on drawers, rounded-l-lg on input groups). */
+  :where([class*="rounded-card"], [class*="rounded-inner"], [class*="rounded-thumb"], [class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-md"], [class*="rounded-sm"],
+    [class*="rounded-t-"], [class*="rounded-b-"], [class*="rounded-l-"], [class*="rounded-r-"], [class*="rounded-s-"], [class*="rounded-e-"],
+    [class*="rounded-tl-"], [class*="rounded-tr-"], [class*="rounded-bl-"], [class*="rounded-br-"]) {
+    corner-shape: superellipse(1.6);
+  }
+  :where([class*="rounded-full"]) {
+    corner-shape: round;
+  }
+}

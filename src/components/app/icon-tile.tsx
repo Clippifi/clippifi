@@ -1,3 +1,4 @@
+import { Squircle } from "@/components/ui/squircle";
 import { cn } from "@/lib/utils";
 
 // A filled icon on a soft rounded square (DESIGN.md → Icon tiles). Use it to lead a
@@ -13,10 +14,11 @@ const tones = {
   danger: "bg-destructive-muted text-destructive",
 } as const;
 
+// px and radius match the tokens (thumb 8, inner 10); the squircle draws them as G2 corners.
 const sizes = {
-  sm: "size-9 rounded-thumb [&_svg]:size-[18px]",
-  md: "size-11 rounded-inner [&_svg]:size-[22px]",
-  lg: "size-14 rounded-inner [&_svg]:size-7",
+  sm: { className: "size-9 rounded-thumb [&_svg]:size-[18px]", px: 36, radius: 8 },
+  md: { className: "size-11 rounded-inner [&_svg]:size-[22px]", px: 44, radius: 10 },
+  lg: { className: "size-14 rounded-inner [&_svg]:size-7", px: 56, radius: 10 },
 } as const;
 
 export function IconTile({
@@ -30,9 +32,11 @@ export function IconTile({
   className?: string;
   children: React.ReactNode;
 }) {
+  const s = sizes[size];
+  // A brand surface, so its G2 curve is pixel-exact in every browser (DESIGN.md → Shape).
   return (
-    <span className={cn("inline-flex shrink-0 items-center justify-center", sizes[size], tones[tone], className)}>
-      {children}
-    </span>
+    <Squircle asChild radius={s.radius} defaultSize={s.px}>
+      <span className={cn("inline-flex shrink-0 items-center justify-center", s.className, tones[tone], className)}>{children}</span>
+    </Squircle>
   );
 }
