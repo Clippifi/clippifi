@@ -15,6 +15,14 @@
 **Why:** Better matching on Discover. The user wasn't sure it's needed yet (2026-12-03).
 **Effort:** S (human) / S (CC) · **Priority:** P3 · **Depends on:** creator profiles saying what kind of creator they are.
 
+### Brand Analytics page
+
+**What:** A brand Analytics page (one campaign or all): views over time (Views/Spend, daily/total), cost per 1,000 views with our fee, free views, runway, top clips and creators.
+**Why:** The D4.4 design review (2026-12-03) made the campaign page the campaign itself (like the reference), so analytics needs its own home; Home stays a summary.
+**Pros:** One place for numbers; the campaign page stays calm. **Cons:** One more page to build.
+**Context:** First decision parked from review: Paid out + Owed + Waiting + Left = budget; Spent = Paid + Owed; our fee shown separately. Reuse brand Home's stat cards, InfoTip, TrendChart (private-docs/docs/designs/brand-campaign-page.md, "Parked").
+**Effort:** M (human) / S (CC) · **Priority:** P2 · **Depends on:** D4.4 campaign page, D4.6 Billing.
+
 ### Per-post campaign type
 
 **What:** Add a "per post" campaign type that pays a fixed amount for each approved post (optional minimum views), alongside CPM.
