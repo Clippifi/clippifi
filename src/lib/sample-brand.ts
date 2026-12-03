@@ -426,3 +426,58 @@ export function reviewClips(now = SAMPLE_NOW) {
   return [...pending, ...past];
 }
 export type ReviewClip = ReturnType<typeof reviewClips>[number];
+
+// ── One campaign's page (brand, D4.4) ─────────────────────────────────────────────────
+// SAMPLE: everything /b/campaigns/[id] shows for one campaign: the campaign, its clips for the
+// Submissions tab, who joined, and its money for the end-and-refund summary. Same rules as
+// brand Home's "Budget right now": paid out is two-thirds of what's spent; clips waiting past
+// their minimum hold what they've earned; clips under the minimum hold nothing yet.
+
+export type CampaignCreator = { handle: string; name: string; clips: number; views: number; earnedCents: number };
+
+export function brandCampaignPage(id: string, now = SAMPLE_NOW) {
+  const found = sampleBrandCampaigns.find((c) => c.campaign.id === id);
+  if (!found) return null;
+  const c = found.campaign;
+  const clips = reviewClips(now).filter((r) => r.campaignId === id);
+  const pending = clips.filter((r) => r.status === "pending");
+  const pastMinimum = pending.filter((r) => r.views >= r.minimumViews);
+  const underMinimum = pending.length - pastMinimum.length;
+
+  const terms = c.rates.tiktok;
+  const waitingCents = terms ? pastMinimum.reduce((s, r) => s + estimateClipEarnings(r.views, terms), 0) : 0;
+  const spent = c.spentCents;
+  const paidOutCents = Math.round(spent * 0.67);
+  const owedCents = spent - paidOutCents;
+  const leftCents = Math.max(0, c.budgetCents - spent - waitingCents);
+
+  // Who joined: one row per creator, from their clips here (the engine reads joins and the ledger).
+  const byHandle = new Map<string, CampaignCreator>();
+  for (const r of clips) {
+    const row = byHandle.get(r.handle) ?? { handle: r.handle, name: r.creatorName, clips: 0, views: 0, earnedCents: 0 };
+    row.clips += 1;
+    row.views += r.views;
+    if (r.status !== "rejected" && terms) row.earnedCents += estimateClipEarnings(r.views, terms);
+    byHandle.set(r.handle, row);
+  }
+
+  return {
+    item: found,
+    clips,
+    waitingCount: pending.length,
+    pastMinimumCount: pastMinimum.length,
+    underMinimumCount: underMinimum,
+    creators: [...byHandle.values()].sort((a, b) => b.earnedCents - a.earnedCents),
+    creatorCount: Math.max(c.creators, byHandle.size),
+    money: { budgetCents: c.budgetCents, paidOutCents, owedCents, waitingCents, leftCents },
+    pastMinimumIds: pastMinimum.map((r) => r.id),
+    // SAMPLE: sample campaigns don't carry these yet; the wizard's fields do (tags, links).
+    tags: ["@studionine", "#founderspodcast"],
+    materials: [
+      { url: "https://drive.google.com/drive/folders/studio-nine-season-4", label: "" },
+      { url: "https://www.notion.so/studionine/Clipping-brief", label: "" },
+      { url: "https://studionine.fm/press", label: "Press kit" },
+    ],
+  };
+}
+export type BrandCampaignPageData = NonNullable<ReturnType<typeof brandCampaignPage>>;

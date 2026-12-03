@@ -87,6 +87,9 @@ import {
   MagnifyingGlassPlus,
   Trash as TrashIcon,
   DropboxLogo,
+  Pause as PauseIcon,
+  PencilSimple,
+  StopCircle,
   FigmaLogo,
   GoogleDriveLogo,
   GoogleLogo,
@@ -187,6 +190,9 @@ export const Music = make(MusicNotes, "Music");
 export const PanelLeft = make(SidebarSimple, "PanelLeft");
 export const Percent = make(PercentIcon, "Percent", "bold");
 export const Play = make(PlayIcon, "Play");
+export const Pause = make(PauseIcon, "Pause");
+export const Pencil = make(PencilSimple, "Pencil");
+export const Stop = make(StopCircle, "Stop");
 export const Plug = make(Plugs, "Plug");
 export const Receipt = make(ReceiptIcon, "Receipt");
 export const Scissors = make(ScissorsIcon, "Scissors");

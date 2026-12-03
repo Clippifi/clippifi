@@ -71,16 +71,20 @@ export function ReviewView({
   clips: initial,
   sampleNow,
   hasLiveCampaign,
+  lockedCampaign,
 }: {
   clips: ReviewClip[];
   sampleNow: string;
   hasLiveCampaign: boolean;
+  /** On a campaign's own page: only its clips, and no campaign picker (design review 1B). */
+  lockedCampaign?: string;
 }) {
   const reduceMotion = useReducedMotion();
   const now = useNow(sampleNow);
   // What the brand is looking at lives in the web address: Back, reload and shared links keep it.
   const [status, setStatus] = useQueryState("status", parseAsStringLiteral(STATUSES).withDefault("pending"));
-  const [campaign, setCampaign] = useQueryState("campaign", parseAsString.withDefault("all"));
+  const [pickedCampaign, setCampaign] = useQueryState("campaign", parseAsString.withDefault("all"));
+  const campaign = lockedCampaign ?? pickedCampaign;
   const [query, setQuery] = useQueryState("q", parseAsString.withDefault(""));
   const [sort, setSort] = useQueryState("sort", parseAsStringLiteral(SORTS).withDefault("time"));
   const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOWS).withDefault("all"));
@@ -319,6 +323,7 @@ export function ReviewView({
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 @3xl/review:flex-row @3xl/review:items-center">
+          {!lockedCampaign && (
           <Select value={campaign} onValueChange={setCampaign}>
             <SelectTrigger aria-label="Campaign" className="w-full min-w-0 rounded-full @3xl/review:w-64">
               {/* Long campaign names end in "…" instead of running under the arrow. */}
@@ -338,6 +343,7 @@ export function ReviewView({
               ))}
             </SelectContent>
           </Select>
+          )}
           <Tabs
             value={status}
             onValueChange={(v) => {

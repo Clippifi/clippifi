@@ -124,3 +124,25 @@ export function LinkList({
     </div>
   );
 }
+
+/** One saved link, read-only: the service's logo and its name (or the brand's label, or the site). */
+export function LinkBadge({ url, label }: LinkItem) {
+  const service = linkService(url);
+  const host = parseWebUrl(url)?.hostname.replace(/^www\./, "") ?? url;
+  const name = label.trim() || (service ? SERVICE_NAME[service] : host);
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-muted pr-3.5 pl-2.5 text-small font-medium transition-colors hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_7%)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
+      {service ? (
+        createElement(ServiceIcons[service], { className: cn("size-4.5 shrink-0", TINT[service]) })
+      ) : (
+        <LinkIcon className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className="truncate">{name}</span>
+    </a>
+  );
+}
