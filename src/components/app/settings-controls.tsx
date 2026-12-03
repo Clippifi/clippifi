@@ -7,7 +7,6 @@ import { LogOut, Monitor, Moon, Sun } from "@/components/icons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import { clearSavedState } from "@/lib/saved-state";
 
 const themes = [
   { value: "system", label: "System", icon: Monitor },
@@ -48,7 +47,6 @@ export function SignOutButton() {
       variant="secondary"
       onClick={async () => {
         await authClient.signOut();
-    clearSavedState();
         router.push("/login");
         router.refresh();
       }}

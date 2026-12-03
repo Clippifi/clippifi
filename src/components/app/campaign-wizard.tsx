@@ -205,7 +205,7 @@ function Wizard({
   return (
     <div className="@container/wizard flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 border-b border-hairline bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-15 max-w-[1180px] items-center justify-between gap-3 px-4 md:px-8">
+        <div className="flex h-15 items-center justify-between gap-3 px-4 md:px-6">
           <button
             type="button"
             onClick={back}
@@ -304,7 +304,7 @@ function Wizard({
 
       {/* Fixed actions. Phones: the reason and Continue only, hidden while the keyboard is open. */}
       <footer className={cn("fixed inset-x-0 bottom-0 z-20 bg-card shadow-[0_-1px_0_var(--hairline)]", keyboardOpen && "max-md:hidden")}>
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:h-[68px] md:flex-row md:items-center md:justify-between md:px-8 md:py-0">
+        <div className="flex flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:h-[68px] md:flex-row md:items-center md:justify-between md:px-6 md:py-0">
           {/* The reason's line is always there, so it never pushes the bar up when it appears. */}
           <p aria-live="polite" className="flex min-h-5 items-center gap-2 text-small text-muted-foreground">
             {reason && (
