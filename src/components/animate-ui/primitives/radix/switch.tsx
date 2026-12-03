@@ -29,6 +29,11 @@ type SwitchProps = Omit<
 > &
   HTMLMotionProps<'button'>;
 
+// Radix's Root (asChild) takes the switch's own options; the button gets only DOM props, so
+// React doesn't warn about unknown ones like onCheckedChange. (Local fix to the animate-ui copy.)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const buttonProps = ({ checked, defaultChecked, onCheckedChange, ...rest }: SwitchProps) => rest;
+
 function Switch(props: SwitchProps) {
   const [isPressed, setIsPressed] = React.useState(false);
   const [isChecked, setIsChecked] = useControlledState({
@@ -49,7 +54,7 @@ function Switch(props: SwitchProps) {
           onTapStart={() => setIsPressed(true)}
           onTapCancel={() => setIsPressed(false)}
           onTap={() => setIsPressed(false)}
-          {...props}
+          {...buttonProps(props)}
         />
       </SwitchPrimitives.Root>
     </SwitchProvider>
