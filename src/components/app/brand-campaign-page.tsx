@@ -12,7 +12,7 @@ import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { ReviewView } from "@/components/app/review-view";
 import { TypeIcon, typesLabel } from "@/components/app/types-picker";
-import { AlertCircle, ArrowLeft, ChevronRight, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
+import { AlertCircle, ArrowLeft, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -272,7 +272,6 @@ function Notice({ text, action, onAction, tone = "warning" }: { text: string; ac
       {action && onAction && (
         <Button size="sm" variant="secondary" onClick={onAction} className="bg-card">
           {action}
-          <ChevronRight className="size-3.5" />
         </Button>
       )}
     </div>
