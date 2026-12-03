@@ -2,6 +2,19 @@
 
 ## Campaigns
 
+### Content approval (review drafts before posting)
+
+**What:** A campaign setting where creators send their video for the brand to check before it goes live; the brand approves or asks for changes, then the creator posts and submits the link.
+**Why:** Requested 2026-12-03 (reference 70). Mostly for UGC: brands want to see the take before it's public.
+**Context:** Needs a creator-side "send draft" flow and a brand-side draft review, not just a wizard switch, so it's its own feature. Already in the feature backlog for D4 design.
+**Effort:** M (human) / M (CC) · **Priority:** P2 · **Depends on:** file storage (E2) for draft videos.
+
+### Creator type and ideal-creator description
+
+**What:** Let brands tick the creators they want (Clipper, UGC, Editor, Influencer) and describe their ideal creator (reference 47).
+**Why:** Better matching on Discover. The user wasn't sure it's needed yet (2026-12-03).
+**Effort:** S (human) / S (CC) · **Priority:** P3 · **Depends on:** creator profiles saying what kind of creator they are.
+
 ### Per-post campaign type
 
 **What:** Add a "per post" campaign type that pays a fixed amount for each approved post (optional minimum views), alongside CPM.
@@ -121,6 +134,13 @@ Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample 
 **What:** The sign-in line names the Creator and Brand Terms together, with no record of which was accepted. Record Brand Terms acceptance (version and time) when an account first enters brand mode, or at Fund at the latest, and block funding until it exists.
 **Why:** Brands move money under the Brand Terms; we need proof they agreed.
 **Effort:** S (human) / S (CC) · **Priority:** P1 before brands can fund · **Depends on:** D4.3 Fund.
+
+### File uploads in the campaign wizard
+
+**What:** Upload rows for videos (MP4, MOV, up to 200 MB), images (PNG, JPG, up to 25 MB) and brand assets (PDF, ZIP, AI, PSD, up to 100 MB), next to the link lists, and the thumbnail stored as a file instead of on the device.
+**Why:** Brands often have files, not links (user, 2026-12-03). Waits for storage so files don't vanish on reload.
+**Context:** Same look as the link list rows (`src/components/app/link-list.tsx`); upload with the Origin `use-file-upload` hook already installed; store in Vercel Blob (private).
+**Effort:** M (human) / S (CC) · **Priority:** P1 · **Depends on:** E2 file storage.
 
 ### Store campaign drafts in the database
 
