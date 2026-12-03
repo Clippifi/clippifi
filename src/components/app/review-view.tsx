@@ -310,6 +310,8 @@ export function ReviewView({
   return (
     <div className="@container/review flex flex-col gap-5">
       {/* Clips today; drafts (videos approved before posting) come after the money loop. */}
+      {/* Inside a campaign page the page's own tabs are already on top: no second underline row. */}
+      {!lockedCampaign && (
       <Tabs value="clips" className="gap-0">
         <TabsList aria-label="Submissions">
           <TabsTrigger value="clips">
@@ -320,6 +322,7 @@ export function ReviewView({
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      )}
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 @3xl/review:flex-row @3xl/review:items-center">
