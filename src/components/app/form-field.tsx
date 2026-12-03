@@ -9,14 +9,17 @@ export const textareaClass = "rounded-inner border-hairline bg-transparent px-3.
 // (the `error` prop is passed, even as undefined) keeps a line for it from the start, so an
 // error appearing never pushes the form down.
 export function FormField(props: FormFieldProps) {
-  const { label, htmlFor, hint, help, error, className, children } = props;
+  const { label, htmlFor, hint, info, help, error, className, children } = props;
   const canError = "error" in props;
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-small font-semibold">
-          {label}
-        </label>
+        <span className="flex items-center gap-1.5">
+          <label htmlFor={htmlFor} className="text-small font-semibold">
+            {label}
+          </label>
+          {info}
+        </span>
         {hint && <span className="text-caption text-muted-foreground">{hint}</span>}
       </div>
       {children}
@@ -37,6 +40,8 @@ type FormFieldProps = {
   label: string;
   htmlFor?: string;
   hint?: string;
+  /** A "?" explaining the field (InfoTip), shown beside the label. */
+  info?: React.ReactNode;
   help?: React.ReactNode;
   error?: string;
   className?: string;

@@ -11,6 +11,7 @@ import { CategoryIcon, CategoryPicker } from "@/components/app/category-picker";
 import { fieldClass, FormField, textareaClass } from "@/components/app/form-field";
 import { Notice } from "@/components/app/notice";
 import { SoundCheck } from "@/components/app/sound-check";
+import { InfoTip } from "@/components/app/info-tip";
 import { LinkList } from "@/components/app/link-list";
 import { ThumbnailField } from "@/components/app/thumbnail-field";
 import { TypeIcon, TypesPicker, typesLabel } from "@/components/app/types-picker";
@@ -613,7 +614,14 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
           </FormField>
         </div>
         {creatorCap ? (
-          <FormField label="Most one creator earns" htmlFor={id("maxPerCreator")} hint="Optional" error={errors.maxPerCreator} help="Spreads the budget across more creators.">
+          <FormField
+            label="Most one creator earns"
+            info={
+              <InfoTip label="Most one creator earns">
+                The most one person can earn from all their clips together. With $250, a creator stops earning once their clips add up to $250. Spreads the budget across more creators.
+              </InfoTip>
+            }
+            htmlFor={id("maxPerCreator")} hint="Optional" error={errors.maxPerCreator}>
             <MoneyInput field="maxPerCreator" draft={draft} set={set} errors={errors} placeholder="500" />
           </FormField>
         ) : (
@@ -622,7 +630,9 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             Limit what one creator can earn
           </button>
         )}
-        <FormField label="Max posts per creator" htmlFor={id("maxPosts")} hint="Optional" error={errors.maxPosts}>
+        <FormField
+          label="Max posts per creator"
+          htmlFor={id("maxPosts")} hint="Optional" error={errors.maxPosts}>
           <div className="relative">
             <Input
               id={id("maxPosts")}
