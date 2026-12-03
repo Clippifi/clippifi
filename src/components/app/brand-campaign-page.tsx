@@ -234,6 +234,9 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
         description="New clips stop. Views still count, paid when you resume."
         footer={
           <>
+            <Button variant="secondary" onClick={() => setDialog(null)}>
+              Cancel
+            </Button>
             <Button
               onClick={() => {
                 setState("paused");
@@ -242,9 +245,6 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
               }}
             >
               Pause
-            </Button>
-            <Button variant="secondary" onClick={() => setDialog(null)}>
-              Cancel
             </Button>
           </>
         }
@@ -389,11 +389,11 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
       title="End and refund"
       footer={
         <>
-          <Button variant="destructive" onClick={() => onConfirm(refundCents)}>
-            End and refund
-          </Button>
           <Button variant="secondary" onClick={onClose}>
             Cancel
+          </Button>
+          <Button variant="destructive" onClick={() => onConfirm(refundCents)}>
+            End and refund
           </Button>
         </>
       }
