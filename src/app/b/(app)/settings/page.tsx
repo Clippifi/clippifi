@@ -3,6 +3,7 @@ import { BrandProfileForm } from "@/components/app/brand-profile-form";
 import { IconTile } from "@/components/app/icon-tile";
 import { PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
+import { ThemeChooser } from "@/components/app/settings-controls";
 import { Bank } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { sampleBrand } from "@/lib/sample-brand";
@@ -49,6 +50,15 @@ export default function BrandSettingsPage() {
             {/* SAMPLE: the partner's check opens with real payments (E2). */}
             {sampleBrand.businessVerified ? <Badge variant="success">Verified</Badge> : <Badge variant="warning">To do</Badge>}
           </div>
+        </section>
+
+        {/* One setting for the whole account: the same choice as in creator Settings. */}
+        <section className="flex flex-col gap-3 rounded-card bg-card p-5">
+          <div>
+            <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Appearance</h2>
+            <p className="text-small text-muted-foreground">Follow your device, or pick light or dark. Same as in creator mode.</p>
+          </div>
+          <ThemeChooser />
         </section>
       </div>
     </>

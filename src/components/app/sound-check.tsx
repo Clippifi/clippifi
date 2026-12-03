@@ -42,7 +42,7 @@ export function SoundCheck({ url }: { url: string }) {
         </>
       ) : found.kind === "sound" ? (
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-thumb bg-foreground text-brand-400">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-thumb bg-foreground text-brand-400 dark:bg-brand dark:text-brand-foreground">
             <Music className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
