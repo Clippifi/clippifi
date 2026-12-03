@@ -58,13 +58,15 @@ import type {
 } from "@/lib/sample-brand";
 import { cn } from "@/lib/utils";
 
+// Placeholders are the exact size of what loads into them, so nothing jumps when it arrives:
+// Home only uses the small trend line (h-8, lg:h-10) and the 24/28 ring.
 const TrendChart = dynamic(() => import("@/components/app/trend-chart"), {
   ssr: false,
-  loading: () => <Skeleton className="h-60 w-full rounded-inner" />,
+  loading: () => <Skeleton className="h-8 w-full rounded-thumb lg:h-10" />,
 });
 const ScoreRing = dynamic(() => import("@/components/app/score-ring"), {
   ssr: false,
-  loading: () => <Skeleton className="size-28 rounded-full" />,
+  loading: () => <Skeleton className="size-24 rounded-full sm:size-28" />,
 });
 
 const RANGES: {

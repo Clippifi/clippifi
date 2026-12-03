@@ -69,6 +69,13 @@
 
 ## Design
 
+### Loading skeletons across the app
+
+**What:** A dedicated pass adding loading skeletons to every screen: shapes that match the real content's size and layout exactly, so nothing jumps when data arrives.
+**Why:** User, 2026-12-03: the brand Home chart placeholder was far taller than the chart and shrank on load. Fixed there; the rest of the app needs the same care.
+**Context:** Do it once real data loads from the engine (load times become real). Rule: a skeleton is the same box as what replaces it; measure loading vs loaded heights in the browser check.
+**Effort:** M (human) / S (CC) · **Priority:** P2 · **Depends on:** E2 data on the main screens.
+
 ### Bigger tap areas for tab controls on phones
 
 **What:** Raise segmented tabs (My clips filters, Earnings tabs, calculator platform tabs) to at least 36px with a 44px tap area on phones, and enlarge the 32px back and copy-link pills on the campaign page.
