@@ -305,7 +305,8 @@ function Wizard({
       {/* Fixed actions. Phones: the reason and Continue only, hidden while the keyboard is open. */}
       <footer className={cn("fixed inset-x-0 bottom-0 z-20 bg-card shadow-[0_-1px_0_var(--hairline)]", keyboardOpen && "max-md:hidden")}>
         <div className="mx-auto flex max-w-[1180px] flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:h-[68px] md:flex-row md:items-center md:justify-between md:px-8 md:py-0">
-          <p aria-live="polite" className={cn("flex min-h-5 items-center gap-2 text-small text-muted-foreground max-md:justify-center", !reason && "max-md:hidden")}>
+          {/* The reason's line is always there, so it never pushes the bar up when it appears. */}
+          <p aria-live="polite" className="flex min-h-5 items-center gap-2 text-small text-muted-foreground">
             {reason && (
               <>
                 <AlertCircle className="size-4 shrink-0 text-warning" />
@@ -313,13 +314,13 @@ function Wizard({
               </>
             )}
           </p>
-          <div className="flex gap-2.5">
+          <div className="flex justify-end gap-2.5">
             {index > 0 && (
               <Button type="button" variant="secondary" onClick={back} className="max-md:hidden">
                 Back
               </Button>
             )}
-            <Button type="button" variant="secondary" onClick={saveAndExit} className="max-md:hidden">
+            <Button type="button" variant="secondary" onClick={saveAndExit}>
               Save as draft
             </Button>
             {/* Grey until the step's must-haves are filled; still tappable, to say what's missing
@@ -329,7 +330,7 @@ function Wizard({
               form="campaign-wizard"
               variant={step === "review" ? "brand" : "default"}
               aria-disabled={blocked}
-              className={cn("max-md:h-12 max-md:flex-1", blocked && "opacity-45")}
+              className={cn(blocked && "opacity-45")}
             >
               {primary}
             </Button>
