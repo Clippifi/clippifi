@@ -19,9 +19,18 @@ export function parseDrafts(raw: string | null | undefined): Record<string, Save
     const all = JSON.parse(raw) as Record<string, SavedDraft>;
     // Drafts saved before campaigns could have several types held one `type`.
     for (const s of Object.values(all)) {
-      const old = s.draft as CampaignDraft & { type?: CampaignType };
+      const old = s.draft as CampaignDraft & { type?: CampaignType; minViews?: string };
       if (!Array.isArray(old.types)) old.types = old.type ? [old.type] : [];
       delete old.type;
+      // Older drafts kept links as text, one per line, and a minimum in views.
+      if (typeof old.sourceLinks === "string") old.sourceLinks = toLinks(old.sourceLinks);
+      if (typeof old.referenceLinks === "string") old.referenceLinks = toLinks(old.referenceLinks);
+      if (old.minPayout === undefined && old.minViews !== undefined) {
+        const rate = parseAmountCents(old.rate ?? "") ?? 0;
+        const views = parseViews(old.minViews) ?? 0;
+        old.minPayout = (Math.ceil((rate * views) / 1000) / 100).toFixed(2);
+      }
+      delete old.minViews;
     }
     return all;
   } catch {
@@ -58,7 +67,16 @@ export const RULES_MAX = 10;
 /** Rates per 1,000 views a brand can set: $0.10 to $50. */
 export const MIN_RATE_CENTS = 10;
 export const MAX_RATE_CENTS = 5_000;
-export const MAX_MIN_VIEWS = 1_000_000;
+/** A clip must reach its min payout within this many views, so no brand can set a minimum
+ * nobody reaches (PRODUCT.md 2026-12-03). */
+export const MIN_PAYOUT_MAX_VIEWS = 100_000;
+export const MAX_POSTS_LIMIT = 100;
+
+/** A link the brand gave creators, with a name for links we don't recognise. */
+export type LinkItem = { url: string; label: string };
+const toLinks = (text: string): LinkItem[] => lines(text).map((url) => ({ url, label: "" }));
+/** The links that have something typed in. */
+export const filledLinks = (links: LinkItem[]) => links.filter((l) => l.url.trim() !== "");
 
 export const BANNER_PRESETS = [
   { from: "#2b1d4f", to: "#6b4fd8" },
@@ -74,17 +92,18 @@ export type CampaignDraft = {
   types: CampaignType[]; // what creators make, one or more
   category: string;
   brief: string;
-  sourceLinks: string; // one per line
+  sourceLinks: LinkItem[]; // Clipping: the videos creators cut from
   banner: number; // index into BANNER_PRESETS: the colours shown when there's no thumbnail
-  thumbnail: string; // 16:9 JPEG data URL, "" = none (kept on the device until E2 stores files)
+  thumbnail: string; // 16:9 JPEG data URL, required (kept on the device until E2 stores files)
   rules: string; // one per line
   tag: string;
   soundUrl: string;
-  referenceLinks: string; // one per line
+  referenceLinks: LinkItem[]; // at least one: docs, drives, examples
   rate: string; // dollars per 1,000 views
-  minViews: string;
+  minPayout: string; // dollars: a clip earns nothing until its views are worth this
   maxPerClip: string; // dollars
   maxPerCreator: string; // dollars, empty = no limit
+  maxPosts: string; // clips one creator can submit, empty = no limit
   productInfo: string; // UGC: what creators should show about the product
   logoUrl: string; // Logo: a link to the logo file
   linkInBio: boolean; // creators add the brand's link to their bio (checked at review)
@@ -97,17 +116,18 @@ export const EMPTY_DRAFT: CampaignDraft = {
   types: [],
   category: "",
   brief: "",
-  sourceLinks: "",
+  sourceLinks: [],
   banner: 0,
   thumbnail: "",
   rules: "",
   tag: "",
   soundUrl: "",
-  referenceLinks: "",
+  referenceLinks: [],
   rate: "1.50",
-  minViews: "1000",
+  minPayout: "5",
   maxPerClip: "100",
   maxPerCreator: "",
+  maxPosts: "",
   productInfo: "",
   logoUrl: "",
   linkInBio: false,
@@ -154,9 +174,10 @@ export const FIELD_STEP: Record<keyof CampaignDraft, DraftStep> = {
   soundUrl: "brief",
   referenceLinks: "brief",
   rate: "earn",
-  minViews: "earn",
+  minPayout: "earn",
   maxPerClip: "earn",
   maxPerCreator: "earn",
+  maxPosts: "earn",
   startDate: "earn",
   endDate: "earn",
 };
@@ -210,10 +231,17 @@ export function parseViews(text: string): number | null {
 export function draftTerms(d: CampaignDraft) {
   return {
     rateCents: parseAmountCents(d.rate),
-    minViews: parseViews(d.minViews),
+    minPayoutCents: d.minPayout.trim() === "" ? 0 : parseAmountCents(d.minPayout),
     maxPerClipCents: parseAmountCents(d.maxPerClip),
     maxPerCreatorCents: d.maxPerCreator.trim() === "" ? null : parseAmountCents(d.maxPerCreator),
+    maxPosts: d.maxPosts.trim() === "" ? null : parseViews(d.maxPosts),
   };
+}
+
+/** The views a clip needs to be worth `cents` at a rate (rounded up). */
+export function viewsFor(cents: number, rateCents: number): number {
+  if (rateCents <= 0) return 0;
+  return Math.ceil((cents * 1000) / rateCents);
 }
 
 /** Roughly how many verified views a budget buys at a rate (before any clip hits its cap). */
@@ -222,10 +250,6 @@ export function estimateViews(budgetCents: number, rateCents: number): number {
   return Math.floor((budgetCents * 1000) / rateCents);
 }
 
-/** What a clip has earned when it reaches the minimum views (the minimum payout). */
-export function minPayoutCentsFor(rateCents: number, minViews: number): number {
-  return Math.ceil((rateCents * minViews) / 1000);
-}
 
 export type DraftErrors = Partial<Record<keyof CampaignDraft, string>>;
 
@@ -244,22 +268,24 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
   if (check("basics")) {
     if (d.name.trim().length < 3) e.name = "Add a name (3+ characters).";
     if (d.types.length === 0) e.types = "Pick what creators make.";
+    if (d.thumbnail === "") e.thumbnail = "Add a thumbnail.";
     if (d.category === "") e.category = "Choose a category.";
   }
 
   if (check("brief")) {
     if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (${BRIEF_MIN}+ characters).`;
     const required = requiredFields(d);
-    if (required.includes("sourceLinks") && lines(d.sourceLinks).length === 0) e.sourceLinks = "Add a link to your videos.";
+    if (required.includes("sourceLinks") && filledLinks(d.sourceLinks).length === 0) e.sourceLinks = "Add a link to your videos.";
     if (required.includes("productInfo") && d.productInfo.trim().length < 10) e.productInfo = "Say what to show about the product.";
     if (required.includes("soundUrl") && d.soundUrl.trim() === "") e.soundUrl = "Paste the TikTok sound creators must use.";
     if (required.includes("logoUrl") && d.logoUrl.trim() === "") e.logoUrl = "Add a link to your logo.";
-    if (!e.sourceLinks && lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line must be a web link.";
+    if (!e.sourceLinks && filledLinks(d.sourceLinks).some((l) => !isUrl(l.url.trim()))) e.sourceLinks = "Each link must start with https://";
     if (!e.logoUrl && d.logoUrl.trim() !== "" && !isUrl(d.logoUrl.trim())) e.logoUrl = "Paste a web link to the file.";
     if (lines(d.rules).length > RULES_MAX) e.rules = `Keep it to ${RULES_MAX} rules or fewer.`;
     if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag.";
     if (!e.soundUrl && d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
-    if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line must be a web link.";
+    if (filledLinks(d.referenceLinks).length === 0) e.referenceLinks = "Add at least one link for creators.";
+    else if (filledLinks(d.referenceLinks).some((l) => !isUrl(l.url.trim()))) e.referenceLinks = "Each link must start with https://";
   }
 
   if (check("earn")) {
@@ -267,12 +293,16 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
     if (t.rateCents === null) e.rate = "Enter a rate like 1.50.";
     else if (t.rateCents < MIN_RATE_CENTS || t.rateCents > MAX_RATE_CENTS) e.rate = "Pick a rate from $0.10 to $50.";
 
-    if (t.minViews === null) e.minViews = "Enter a whole number, like 1000.";
-    else if (t.minViews > MAX_MIN_VIEWS) e.minViews = "Keep it at 1,000,000 views or fewer.";
-
     if (t.maxPerClipCents === null) e.maxPerClip = "Enter an amount like 100.";
-    else if (t.rateCents !== null && t.minViews !== null && t.maxPerClipCents <= minPayoutCentsFor(t.rateCents, t.minViews))
-      e.maxPerClip = "Make it more than the minimum views pay.";
+
+    if (t.minPayoutCents === null) e.minPayout = "Enter an amount like 5, or 0.";
+    else if (t.maxPerClipCents !== null && t.minPayoutCents >= t.maxPerClipCents) e.minPayout = "Make it less than the max payout.";
+    else if (t.rateCents !== null && t.rateCents > 0 && viewsFor(t.minPayoutCents, t.rateCents) > MIN_PAYOUT_MAX_VIEWS)
+      e.minPayout = "That needs over 100K views. Lower it.";
+
+    if (t.maxPosts !== null || d.maxPosts.trim() !== "") {
+      if (t.maxPosts === null || t.maxPosts < 1 || t.maxPosts > MAX_POSTS_LIMIT) e.maxPosts = `Enter 1 to ${MAX_POSTS_LIMIT}, or leave it empty.`;
+    }
 
     if (d.maxPerCreator.trim() !== "") {
       if (t.maxPerCreatorCents === null) e.maxPerCreator = "Enter an amount, or leave it empty.";
@@ -302,7 +332,7 @@ export function previewCampaign(d: CampaignDraft, brand: Campaign["brand"], now:
     rates: {
       tiktok: {
         rateCents,
-        minPayoutCents: minPayoutCentsFor(rateCents, t.minViews ?? 0),
+        minPayoutCents: t.minPayoutCents ?? 0,
         maxPerClipCents: t.maxPerClipCents ?? 0,
       },
     },
@@ -314,7 +344,7 @@ export function previewCampaign(d: CampaignDraft, brand: Campaign["brand"], now:
     fastReview: false,
     banner: draftBanner(d),
     rules: [...lines(d.rules), ...(d.linkInBio ? ["Add our link to your bio while the clip is up"] : [])],
-    referenceFiles: lines(d.referenceLinks).length,
+    referenceFiles: filledLinks(d.referenceLinks).length,
     joined: false,
   };
 }

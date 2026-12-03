@@ -11,6 +11,7 @@ import { CategoryIcon, CategoryPicker } from "@/components/app/category-picker";
 import { fieldClass, FormField, textareaClass } from "@/components/app/form-field";
 import { Notice } from "@/components/app/notice";
 import { SoundCheck } from "@/components/app/sound-check";
+import { LinkList } from "@/components/app/link-list";
 import { ThumbnailField } from "@/components/app/thumbnail-field";
 import { TypeIcon, TypesPicker, typesLabel } from "@/components/app/types-picker";
 import { Switch } from "@/components/animate-ui/components/radix/switch";
@@ -33,7 +34,7 @@ import {
   latestDraft,
   lines,
   markFreshDraft,
-  minPayoutCentsFor,
+  filledLinks,
   NAME_MAX,
   parseDrafts,
   previewCampaign,
@@ -41,6 +42,7 @@ import {
   requiredFields,
   RULES_MAX,
   savedStep,
+  viewsFor,
   storageWorks,
   storeDraft,
   type CampaignDraft,
@@ -48,8 +50,8 @@ import {
   type DraftStep,
   type SavedDraft,
 } from "@/lib/campaign-draft";
-import { takeHomeCents, viewsToCap } from "@/lib/campaign-math";
-import { formatCompact, formatCount, formatRate, formatUSD } from "@/lib/format";
+import { takeHomeCents } from "@/lib/campaign-math";
+import { formatCompact, formatRate, formatUSD } from "@/lib/format";
 import type { Campaign, CampaignType } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
@@ -418,8 +420,8 @@ function BasicsStep({ draft, set, errors }: StepProps) {
         </div>
       </Section>
 
-      <Section title="Thumbnail" hint="Optional">
-        <ThumbnailField id={id("thumbnail")} value={draft.thumbnail} onChange={set("thumbnail")} />
+      <Section title="Thumbnail">
+        <ThumbnailField id={id("thumbnail")} value={draft.thumbnail} onChange={set("thumbnail")} error={errors.thumbnail} />
       </Section>
     </>
   );
@@ -445,16 +447,8 @@ function BriefStep({ draft, set, errors }: StepProps) {
 
         {/* The field each picked type needs (wizard plan, decision 3). */}
         {required.includes("sourceLinks") && (
-          <FormField label="Your videos" htmlFor={id("sourceLinks")} help="Drive, Dropbox or YouTube links, one per line." error={errors.sourceLinks}>
-            <Textarea
-              id={id("sourceLinks")}
-              rows={2}
-              placeholder="https://drive.google.com/…"
-              value={draft.sourceLinks}
-              onChange={(e) => set("sourceLinks")(e.target.value)}
-              className={textareaClass}
-              {...invalid(errors, "sourceLinks")}
-            />
+          <FormField label="Your videos" htmlFor={id("sourceLinks")} error={errors.sourceLinks}>
+            <LinkList id={id("sourceLinks")} value={draft.sourceLinks} onChange={set("sourceLinks")} placeholder="https://drive.google.com/…" invalid={invalid(errors, "sourceLinks")} />
           </FormField>
         )}
         {required.includes("productInfo") && (
@@ -548,16 +542,11 @@ function BriefStep({ draft, set, errors }: StepProps) {
           Ask creators to add a link in bio
           <Switch checked={draft.linkInBio} onCheckedChange={set("linkInBio")} aria-label="Ask creators to add a link in bio" />
         </label>
-        <FormField label="Reference links" htmlFor={id("referenceLinks")} hint="Optional" error={errors.referenceLinks}>
-          <Textarea
-            id={id("referenceLinks")}
-            rows={2}
-            placeholder="https://notion.so/…"
-            value={draft.referenceLinks}
-            onChange={(e) => set("referenceLinks")(e.target.value)}
-            className={textareaClass}
-            {...invalid(errors, "referenceLinks")}
-          />
+      </Section>
+
+      <Section title="Reference links">
+        <FormField label="Docs, drives, examples" htmlFor={id("referenceLinks")} error={errors.referenceLinks}>
+          <LinkList id={id("referenceLinks")} value={draft.referenceLinks} onChange={set("referenceLinks")} placeholder="https://notion.so/…" invalid={invalid(errors, "referenceLinks")} />
         </FormField>
       </Section>
     </>
@@ -586,47 +575,39 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
   const [creatorCap, setCreatorCap] = useState(draft.maxPerCreator.trim() !== "");
   const t = draftTerms(draft);
   const rate = t.rateCents ?? 0;
-  const atMinimum = t.minViews === null ? null : minPayoutCentsFor(rate, t.minViews);
-  const capViews =
-    t.maxPerClipCents === null || rate === 0 ? null : viewsToCap({ rateCents: rate, minPayoutCents: atMinimum ?? 0, maxPerClipCents: t.maxPerClipCents });
+  const minViews = t.minPayoutCents === null || rate === 0 ? null : viewsFor(t.minPayoutCents, rate);
+  const capViews = t.maxPerClipCents === null || rate === 0 ? null : viewsFor(t.maxPerClipCents, rate);
 
   return (
     <>
       <Section>
-        <FormField
-          label="Rate per 1,000 views"
-          htmlFor={id("rate")}
-          error={errors.rate}
-          help={t.rateCents !== null && (
-            <>
-              Creators see <span className="font-semibold text-success">{formatRate(takeHomeCents(t.rateCents), "short")}</span> after our 10%.
-            </>
-          )}
-        >
-          <MoneyInput field="rate" draft={draft} set={set} errors={errors} placeholder="1.50" />
-        </FormField>
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Rate, Min payout, Max payout: every money field in dollars (PRODUCT.md 2026-12-03). */}
+        <div className="grid gap-4 @2xl/wizard:grid-cols-3">
           <FormField
-            label="Minimum views"
-            htmlFor={id("minViews")}
-            error={errors.minViews}
-            help={atMinimum !== null && rate > 0 ? `A clip earns from here, ${formatUSD(atMinimum)} at that point.` : "A clip earns from here."}
+            label="Rate per 1,000 views"
+            htmlFor={id("rate")}
+            error={errors.rate}
+            help={t.rateCents !== null && (
+              <>
+                Creators get <span className="font-semibold text-success">{formatRate(takeHomeCents(t.rateCents), "short")}</span>
+              </>
+            )}
           >
-            <Input
-              id={id("minViews")}
-              inputMode="numeric"
-              autoComplete="off"
-              value={draft.minViews}
-              onChange={(e) => set("minViews")(e.target.value)}
-              className={cn(fieldClass, "tabular-nums")}
-              {...invalid(errors, "minViews")}
-            />
+            <MoneyInput field="rate" draft={draft} set={set} errors={errors} placeholder="1.50" />
           </FormField>
           <FormField
-            label="Most one clip earns"
+            label="Min payout"
+            htmlFor={id("minPayout")}
+            error={errors.minPayout}
+            help={minViews === null ? "Clips earn from here." : minViews === 0 ? "Every view pays." : `About ${formatCompact(minViews)} views`}
+          >
+            <MoneyInput field="minPayout" draft={draft} set={set} errors={errors} placeholder="5" />
+          </FormField>
+          <FormField
+            label="Max payout"
             htmlFor={id("maxPerClip")}
             error={errors.maxPerClip}
-            help={capViews !== null ? `About ${formatCompact(capViews)} views. Views after it are free.` : "Views after it are free."}
+            help={capViews !== null ? `About ${formatCompact(capViews)} views` : "Most one clip earns."}
           >
             <MoneyInput field="maxPerClip" draft={draft} set={set} errors={errors} placeholder="100" />
           </FormField>
@@ -641,6 +622,21 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             Limit what one creator can earn
           </button>
         )}
+        <FormField label="Max posts per creator" htmlFor={id("maxPosts")} hint="Optional" error={errors.maxPosts}>
+          <div className="relative">
+            <Input
+              id={id("maxPosts")}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="No limit"
+              value={draft.maxPosts}
+              onChange={(e) => set("maxPosts")(e.target.value)}
+              className={cn(fieldClass, "pr-16 tabular-nums")}
+              {...invalid(errors, "maxPosts")}
+            />
+            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-body text-muted-foreground">posts</span>
+          </div>
+        </FormField>
       </Section>
 
       <Section>
@@ -669,7 +665,8 @@ const REQUIRED_LABEL = { sourceLinks: "Your videos", productInfo: "What to show"
 
 function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Campaign["brand"]; onEdit: (s: DraftStep) => void }) {
   const t = draftTerms(draft);
-  const links = lines(draft.sourceLinks).length;
+  const links = filledLinks(draft.sourceLinks).length;
+  const refs = filledLinks(draft.referenceLinks).length;
   const rows: { label: string; value: string; step: DraftStep }[] = [
     { label: "Creators make", value: [typesLabel(draft.types), draft.category].filter(Boolean).join(" · "), step: "basics" },
     { label: "Thumbnail", value: draft.thumbnail ? "Added" : "None, colours instead", step: "basics" },
@@ -679,10 +676,11 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
       value: f === "sourceLinks" ? `${links} link${links === 1 ? "" : "s"}` : draft[f].trim() || "—",
       step: "brief" as const,
     })),
+    { label: "Reference links", value: `${refs} link${refs === 1 ? "" : "s"}`, step: "brief" },
     { label: "Rules", value: [`${lines(draft.rules).length} rule${lines(draft.rules).length === 1 ? "" : "s"}`, draft.tag.trim() && `tag ${draft.tag.trim()}`, draft.linkInBio && "link in bio"].filter(Boolean).join(" · "), step: "brief" },
     {
       label: "Rate",
-      value: [t.rateCents === null ? "—" : formatRate(t.rateCents), t.minViews !== null && `from ${formatCount(t.minViews)} views`, t.maxPerClipCents !== null && `up to ${formatUSD(t.maxPerClipCents)} a clip`]
+      value: [t.rateCents === null ? "—" : formatRate(t.rateCents), t.minPayoutCents !== null && t.minPayoutCents > 0 && `from ${formatUSD(t.minPayoutCents)}`, t.maxPerClipCents !== null && `up to ${formatUSD(t.maxPerClipCents)} a clip`, t.maxPosts !== null && `${t.maxPosts} post${t.maxPosts === 1 ? "" : "s"} each`]
         .filter(Boolean)
         .join(" · "),
       step: "earn",

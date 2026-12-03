@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { campaignRates } from "@/lib/campaign-math";
-import { draftErrors, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, minPayoutCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
+import { draftErrors, viewsFor, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
 
 const TODAY = "2026-11-24";
 const good: CampaignDraft = {
@@ -12,21 +12,22 @@ const good: CampaignDraft = {
   rules: "Captions on\nTag @studionine",
   tag: "@studionine",
   soundUrl: "https://www.tiktok.com/music/original-sound-123",
-  referenceLinks: "https://drive.google.com/folder/abc",
-  sourceLinks: "https://drive.google.com/folder/videos",
+  thumbnail: "data:image/jpeg;base64,AA",
+  referenceLinks: [{ url: "https://drive.google.com/folder/abc", label: "" }],
+  sourceLinks: [{ url: "https://drive.google.com/folder/videos", label: "" }],
 };
 
 describe("campaign draft", () => {
   it("reads the typed money terms", () => {
-    expect(draftTerms(good)).toEqual({ rateCents: 150, minViews: 1000, maxPerClipCents: 10_000, maxPerCreatorCents: null });
-    expect(draftTerms({ ...good, rate: "abc", minViews: "1,000" })).toMatchObject({ rateCents: null, minViews: 1000 });
+    expect(draftTerms(good)).toEqual({ rateCents: 150, minPayoutCents: 500, maxPerClipCents: 10_000, maxPerCreatorCents: null, maxPosts: null });
+    expect(draftTerms({ ...good, rate: "abc", minPayout: "", maxPosts: "3" })).toMatchObject({ rateCents: null, minPayoutCents: 0, maxPosts: 3 });
   });
 
   it("estimates the views a budget buys and the payout at the minimum", () => {
     expect(estimateViews(100_000, 150)).toBe(666_666);
     expect(estimateViews(100_000, 0)).toBe(0);
-    expect(minPayoutCentsFor(150, 1000)).toBe(150);
-    expect(minPayoutCentsFor(155, 999)).toBe(155); // rounds up to whole cents
+    expect(viewsFor(500, 150)).toBe(3334); // $5 at $1.50/1K, rounded up
+    expect(viewsFor(500, 0)).toBe(0);
   });
 
   it("passes a complete draft on every step", () => {
@@ -34,14 +35,14 @@ describe("campaign draft", () => {
   });
 
   it("only checks the step being left, except Review, which checks everything", () => {
-    expect(Object.keys(draftErrors(EMPTY_DRAFT, "basics", TODAY)).sort()).toEqual(["category", "name", "types"]);
-    expect(Object.keys(draftErrors(EMPTY_DRAFT, "brief", TODAY)).sort()).toEqual(["brief"]);
+    expect(Object.keys(draftErrors(EMPTY_DRAFT, "basics", TODAY)).sort()).toEqual(["category", "name", "thumbnail", "types"]);
+    expect(Object.keys(draftErrors(EMPTY_DRAFT, "brief", TODAY)).sort()).toEqual(["brief", "referenceLinks"]);
     expect(draftErrors(EMPTY_DRAFT, "earn", TODAY)).toEqual({});
     expect(Object.keys(draftErrors(EMPTY_DRAFT, "review", TODAY))).toContain("name");
   });
 
   it("asks for the field each picked type needs", () => {
-    const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, sourceLinks: "", ...patch }, "brief", TODAY);
+    const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, sourceLinks: [], ...patch }, "brief", TODAY);
     expect(errs({ types: ["clipping"] }).sourceLinks).toMatch(/videos/);
     expect(errs({ types: ["ugc"] }).productInfo).toBeDefined();
     expect(errs({ types: ["ugc"], productInfo: "Show the send money button" }).productInfo).toBeUndefined();
@@ -52,10 +53,15 @@ describe("campaign draft", () => {
     expect(Object.keys(errs({ types: ["clipping", "sound"], soundUrl: "" })).sort()).toEqual(["soundUrl", "sourceLinks"]);
   });
 
-  it("reopens drafts saved with one type as a list", () => {
-    const raw = JSON.stringify({ a: { draft: { ...EMPTY_DRAFT, types: undefined, type: "sound" }, step: "brief", updatedAt: "" } });
-    expect(parseDrafts(raw).a.draft.types).toEqual(["sound"]);
-    expect("type" in parseDrafts(raw).a.draft).toBe(false);
+  it("reopens older drafts: one type, links as text, a minimum in views", () => {
+    const old = { ...EMPTY_DRAFT, types: undefined, type: "sound", sourceLinks: "https://a.com\nhttps://b.com", referenceLinks: "", minPayout: undefined, minViews: "2000", rate: "1.50" };
+    const d = parseDrafts(JSON.stringify({ a: { draft: old, step: "brief", updatedAt: "" } })).a.draft;
+    expect(d.types).toEqual(["sound"]);
+    expect("type" in d).toBe(false);
+    expect(d.sourceLinks).toEqual([{ url: "https://a.com", label: "" }, { url: "https://b.com", label: "" }]);
+    expect(d.referenceLinks).toEqual([]);
+    expect(d.minPayout).toBe("3.00"); // 2,000 views at $1.50/1K
+    expect("minViews" in d).toBe(false);
   });
 
   it("sets Fund's minimum from the caps, and reopens old drafts on step 1", () => {
@@ -68,8 +74,12 @@ describe("campaign draft", () => {
   it("blocks money terms that can't work", () => {
     const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, ...patch }, "earn", TODAY);
     expect(errs({ rate: "0.05" }).rate).toMatch(/\$0\.10 to \$50/);
-    // At $1.50 and 10,000 minimum views a clip has $15 when it starts earning: a $15 cap leaves nothing.
-    expect(errs({ minViews: "10000", maxPerClip: "15" }).maxPerClip).toMatch(/more than the minimum views pay/);
+    expect(errs({ minPayout: "100", maxPerClip: "100" }).minPayout).toMatch(/less than the max payout/);
+    // $200 at $1.50/1K needs 133,334 views: over the 100K cap, so nobody could ever reach it.
+    expect(errs({ minPayout: "200", maxPerClip: "300" }).minPayout).toMatch(/100K/);
+    expect(errs({ minPayout: "0" }).minPayout).toBeUndefined();
+    expect(errs({ maxPosts: "0" }).maxPosts).toBeDefined();
+    expect(errs({ maxPosts: "5" }).maxPosts).toBeUndefined();
     expect(errs({ maxPerCreator: "50" }).maxPerCreator).toMatch(/cap per clip/);
     expect(errs({ startDate: "2026-11-23" }).startDate).toBeDefined();
     expect(errs({ startDate: "2026-12-01", endDate: "2026-12-01" }).endDate).toBeDefined();
@@ -83,14 +93,15 @@ describe("campaign draft", () => {
     expect(errs({ soundUrl: "https://vm.tiktok.com/ZMabc/" }).soundUrl).toBeUndefined();
     expect(errs({ soundUrl: "https://m.tiktok.com/music/x-1" }).soundUrl).toBeUndefined();
     expect(errs({ soundUrl: "https://tiktok.com.evil.io/music" }).soundUrl).toBeDefined();
-    expect(errs({ referenceLinks: "drive folder" }).referenceLinks).toBeDefined();
+    expect(errs({ referenceLinks: [{ url: "drive folder", label: "" }] }).referenceLinks).toBeDefined();
+    expect(errs({ referenceLinks: [] }).referenceLinks).toMatch(/at least one/);
     expect(errs({ rules: Array.from({ length: 11 }, (_, i) => `Rule ${i}`).join("\n") }).rules).toBeDefined();
   });
 
   it("previews the draft as creators see it: TikTok only, take-home rates", () => {
     const c = previewCampaign(good, { name: "Studio Nine", verified: true, hue: 262 }, new Date(TODAY));
     expect(c.platforms).toEqual(["tiktok"]);
-    expect(campaignRates(c)).toEqual([{ platform: "tiktok", rate: { rateCents: 135, minPayoutCents: 135, maxPerClipCents: 9000 } }]);
+    expect(campaignRates(c)).toEqual([{ platform: "tiktok", rate: { rateCents: 135, minPayoutCents: 450, maxPerClipCents: 9000 } }]);
     expect(c.rules).toEqual(["Captions on", "Tag @studionine"]);
     expect(c.maxPerCreatorCents).toBe(0); // no per-creator limit set; the budget is chosen at Fund
   });

@@ -86,6 +86,20 @@ import {
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
   Trash as TrashIcon,
+  DropboxLogo,
+  FigmaLogo,
+  GoogleDriveLogo,
+  GoogleLogo,
+  GooglePhotosLogo,
+  InstagramLogo,
+  LinktreeLogo,
+  MicrosoftExcelLogo,
+  MicrosoftPowerpointLogo,
+  MicrosoftWordLogo,
+  NotionLogo,
+  TiktokLogo,
+  XLogo,
+  YoutubeLogo,
 } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
@@ -230,3 +244,23 @@ export const PaintBrush = make(PaintBrushIcon, "PaintBrush");
 export const ShoppingBag = make(ShoppingBagIcon, "ShoppingBag");
 export const Ticket = make(TicketIcon, "Ticket");
 export const UserCircle = make(UserCircleIcon, "UserCircle");
+
+// Services a link can point to (the link list shows the logo). Filled, like every icon here.
+export const ServiceIcons = {
+  drive: make(GoogleDriveLogo, "GoogleDrive"),
+  docs: make(GoogleLogo, "GoogleDocs"),
+  sheets: make(GoogleLogo, "GoogleSheets"),
+  slides: make(GoogleLogo, "GoogleSlides"),
+  photos: make(GooglePhotosLogo, "GooglePhotos"),
+  notion: make(NotionLogo, "Notion"),
+  dropbox: make(DropboxLogo, "Dropbox"),
+  youtube: make(YoutubeLogo, "YouTube"),
+  tiktok: make(TiktokLogo, "TikTok"),
+  instagram: make(InstagramLogo, "Instagram"),
+  x: make(XLogo, "X"),
+  figma: make(FigmaLogo, "Figma"),
+  word: make(MicrosoftWordLogo, "Word"),
+  excel: make(MicrosoftExcelLogo, "Excel"),
+  powerpoint: make(MicrosoftPowerpointLogo, "PowerPoint"),
+  linktree: make(LinktreeLogo, "Linktree"),
+} as const;

@@ -39,7 +39,7 @@ async function cropToDataUrl(src: string, area: Area): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-export function ThumbnailField({ id, value, onChange }: { id: string; value: string; onChange: (dataUrl: string) => void }) {
+export function ThumbnailField({ id, value, onChange, error: required }: { id: string; value: string; onChange: (dataUrl: string) => void; error?: string }) {
   // The picture being cropped: a new file, or the saved thumbnail when re-cropping.
   const [source, setSource] = useState<string | null>(null);
   const [area, setArea] = useState<Area | null>(null);
@@ -69,7 +69,7 @@ export function ThumbnailField({ id, value, onChange }: { id: string; value: str
       setSource(url);
     },
   });
-  const message = error ?? (errors.length > 0 ? "Use a PNG, JPG or WebP under 10 MB." : null);
+  const message = error ?? (errors.length > 0 ? "Use a PNG, JPG or WebP under 10 MB." : null) ?? required ?? null;
 
   const close = () => {
     setSource(null);
@@ -121,9 +121,11 @@ export function ThumbnailField({ id, value, onChange }: { id: string; value: str
           onClick={openFileDialog}
           {...dropProps}
           aria-describedby={message ? `${id}-error` : undefined}
+          data-invalid={required ? true : undefined}
           className={cn(
             "flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-inner bg-muted px-6 text-center outline-none transition-colors",
             "hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)] focus-visible:ring-3 focus-visible:ring-ring/50",
+            "data-invalid:shadow-[inset_0_0_0_1.5px_var(--destructive)]",
             "data-dragging:bg-brand-100 data-dragging:shadow-[inset_0_0_0_2px_var(--foreground)]",
           )}
         >
