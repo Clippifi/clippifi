@@ -22,9 +22,9 @@ const PLATFORM_ICON = { tiktok: TikTokIcon, instagram: InstagramIcon, youtube: Y
 
 const FILTERS = [
   { value: "all", label: "All", statuses: null },
-  { value: "action", label: "Needs you", statuses: ["clip_not_found", "reconnect_tiktok"] },
+  { value: "action", label: "To fix", statuses: ["clip_not_found", "reconnect_tiktok"] },
   { value: "earning", label: "Earning", statuses: ["earning"] },
-  { value: "review", label: "In review", statuses: ["in_review", "under_review"] },
+  { value: "review", label: "Review", statuses: ["in_review", "under_review"] },
   { value: "ended", label: "Ended", statuses: ["finished", "rejected", "removed_early"] },
 ] as const satisfies readonly { value: string; label: string; statuses: readonly ClipStatus[] | null }[];
 

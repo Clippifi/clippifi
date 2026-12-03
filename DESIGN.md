@@ -191,6 +191,10 @@ come from `platform-icons.tsx` and sit on their brand-coloured tiles.
     views, formats or states of the exact same content. Secondary level, inside underline tabs.
   - Never use either to go to a different page or an unrelated section.
   Show counts with `<span data-count>3</span>`.
+  On phones a segmented row must fit the screen: 13px text, 32px tall, 8px a side (14px
+  from `sm`). Keep labels to one short word where you can ("To fix", not "Needs you");
+  four or five short tabs fit a 375px phone. A row that still can't fit scrolls inside its
+  own lane with an edge fade; it never runs past the page.
 - **Switch** (`animate-ui/components/radix/switch`) for settings toggles.
 - **Badge** (`ui/badge`): chips. Variants `secondary` (default), `brand`, `success`,
   `warning`, `destructive`, `info`. Always a word, never colour alone.
