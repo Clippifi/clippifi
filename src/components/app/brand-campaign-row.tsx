@@ -86,7 +86,7 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
                 </Button>
                 {local.fund && (
                   <Button variant="brand" asChild className="shrink-0">
-                    <Link href={local.fund}>Fund</Link>
+                    <Link href={local.fund}>Fund campaign</Link>
                   </Button>
                 )}
               </div>
