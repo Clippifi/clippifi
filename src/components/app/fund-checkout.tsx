@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { TikTokIcon } from "@/components/app/platform-icons";
-import { ArrowLeft, CheckCircle, Lock, Spinner, Timer, Warning } from "@/components/icons";
+import { CheckCircle, Lock, Spinner, Timer, Warning } from "@/components/icons";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
 import { draftBanner, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
@@ -58,19 +58,25 @@ function draftCampaign(raw: string | null | undefined, draftId: string | undefin
 // Fund (D4.3): the receipt around the payment gateway's window. Always amount-first, for a first
 // funding and a top-up alike (docs/designs/fund.md). We send budget + our 10% fee; the gateway
 // adds its real processing fee for the method the brand picks, so ours is only an estimate.
+// Shown in a centred popup (FundDialog) over the page it was opened from (design review 1C/7A).
 export function FundCheckout({
   campaign: given,
   mode,
   demo,
   draftId,
+  onClose,
+  onDone,
 }: {
   campaign: FundCampaign | null;
   mode: "fund" | "add";
   demo?: FundStatus;
   /** A campaign straight from the wizard: its draft's id (?draft=). */
   draftId?: string;
+  /** Close the popup without paying. */
+  onClose: () => void;
+  /** After paying, or when there's nothing left to do here. */
+  onDone: () => void;
 }) {
-  const router = useRouter();
   const id = useId();
   // Straight from the wizard: the draft waits in this tab (campaign-wizard.tsx → fund()).
   // undefined while rendering on the server, null when there is none.
@@ -85,6 +91,15 @@ export function FundCheckout({
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // A funded campaign is no longer a draft, so the next New campaign starts empty. Forgotten when
+  // the popup closes after paying (Done, Esc or Back), not at once: the receipt still reads it.
+  const paidDraft = status === "paid" && !given && draftId ? draftId : null;
+  useEffect(() => {
+    if (!paidDraft) return;
+    return () => {
+      storeDraft(paidDraft, null);
+    };
+  }, [paidDraft]);
 
   const addCents = parseAmountCents(amount);
   const minCents = fromDraft?.minCents ?? MIN_CAMPAIGN_BUDGET_CENTS;
@@ -102,7 +117,6 @@ export function FundCheckout({
   const totalCents = budgetCents + feeCents + processingCents;
   const views = campaign && campaign.rateCents > 0 ? estimateViews(budgetCents, campaign.rateCents) : null;
   const busy = status === "opening" || status === "confirming";
-  const backHref = "/b/campaigns";
 
   function pay() {
     if (error || busy) return;
@@ -117,42 +131,35 @@ export function FundCheckout({
           return;
         }
         setStatus("confirming");
-        timers.current.push(
-          setTimeout(() => {
-            setStatus("paid");
-            // A funded campaign is no longer a draft: the next New campaign starts empty.
-            if (campaign?.id === "new") {
-              if (draftId) storeDraft(draftId, null);
-            }
-          }, 1500),
-        );
+        timers.current.push(setTimeout(() => setStatus("paid"), 1500));
       }, 900),
     );
   }
 
   if (missing) {
     return (
-      <Frame back={backHref} title="Fund campaign">
-        <div className="flex flex-col items-center gap-3 rounded-card bg-card p-8 text-center">
-          <h2 className="text-subhead font-semibold">Nothing to fund yet</h2>
-          <p className="text-small text-muted-foreground">Set up your campaign first, then fund it from the last step.</p>
+      <Frame title="Fund campaign">
+        <div className="flex flex-col items-center gap-3 p-8 text-center">
+          <p className="text-subhead font-semibold">Nothing to fund yet</p>
           <Button asChild variant="secondary">
-            <Link href="/b/campaigns/new">New campaign</Link>
+            <Link href="/b/campaigns/new" onClick={onClose}>
+              New campaign
+            </Link>
           </Button>
         </div>
       </Frame>
     );
   }
 
-  if (!campaign) return <Frame back={backHref} title="Fund campaign">{null}</Frame>;
+  if (!campaign) return <Frame title="Fund campaign">{null}</Frame>;
 
   const title = mode === "add" ? "Add budget" : "Fund campaign";
 
   if (status === "paid" || status === "pending") {
     const paid = status === "paid";
     return (
-      <Frame back={backHref} title={title}>
-        <section aria-live="polite" className="flex flex-col items-center gap-4 rounded-card bg-card px-6 py-10 text-center">
+      <Frame title={title}>
+        <section aria-live="polite" className="flex flex-col items-center gap-4 px-6 py-8 text-center">
           <span className={cn("flex size-14 items-center justify-center rounded-full [&_svg]:size-7", paid ? "bg-brand" : "bg-muted")}>
             {paid ? <CheckCircle /> : <Timer />}
           </span>
@@ -167,8 +174,8 @@ export function FundCheckout({
           ) : (
             <p className="max-w-80 text-small text-muted-foreground">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>
           )}
-          <Button asChild variant={paid ? "default" : "secondary"} className="mt-2">
-            <Link href={backHref}>{paid ? "Go to Campaigns" : "Back to Campaigns"}</Link>
+          <Button variant={paid ? "default" : "secondary"} className="mt-2" onClick={onDone}>
+            Done
           </Button>
           {paid && <p className="text-caption text-muted-foreground">Your receipt is on its way by email.</p>}
         </section>
@@ -177,9 +184,9 @@ export function FundCheckout({
   }
 
   return (
-    <Frame back={backHref} title={title} onBack={campaign.id === "new" ? () => router.back() : undefined}>
-      <div className="flex flex-col overflow-hidden rounded-card bg-card">
-        <div className="flex items-center gap-3 border-b border-hairline px-5 py-3.5">
+    <Frame title={title}>
+      <div className="flex flex-col">
+        <div className="flex items-center gap-3 border-y border-hairline px-5 py-3.5">
           <CampaignBanner banner={campaign.banner} className="aspect-auto h-9 w-16 shrink-0 rounded-thumb" />
           <span className="min-w-0">
             <span className="block truncate text-small font-semibold">{campaign.title}</span>
@@ -254,7 +261,7 @@ export function FundCheckout({
       </div>
 
       {failed && (
-        <div role="alert" className="flex gap-3 rounded-card bg-destructive-muted p-4 text-small">
+        <div role="alert" className="mx-5 mb-4 flex gap-3 rounded-inner bg-destructive-muted p-4 text-small">
           <Warning className="mt-0.5 size-4 shrink-0 text-destructive" />
           <span>
             <span className="block font-semibold">Your payment didn&apos;t go through</span>
@@ -263,8 +270,8 @@ export function FundCheckout({
         </div>
       )}
 
-      {/* Phones: pinned to the bottom so the button never scrolls away (decision 9). */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 bg-background/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgb(0_0_0/0.06)] backdrop-blur md:static md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+      {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9). */}
+      <div className="sticky bottom-0 z-10 flex flex-col items-center gap-2 bg-popover px-5 pt-3 pb-5">
         {/* Funding is a core money action: brand yellow (DESIGN.md → Buttons). */}
         <Button variant="brand" size="lg" className="w-full" onClick={pay} disabled={Boolean(error) || busy} aria-describedby={error ? `${id}-amount-hint` : undefined}>
           {busy ? <Spinner className="animate-spin" /> : <Lock />}
@@ -282,31 +289,17 @@ export function FundCheckout({
   );
 }
 
-// The focused checkout frame: a top bar with the way back, one centred column.
-function Frame({ back, onBack, title, children }: { back: string; onBack?: () => void; title: string; children: React.ReactNode }) {
-  const backClass = "tap-target flex items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground";
+// The popup's frame: our mark and the title on top (the dialog adds the close button), then the
+// content. The dialog itself scrolls on short screens.
+function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <header className="flex h-16 items-center justify-between border-b border-hairline px-4 md:px-8">
-        {onBack ? (
-          <button type="button" onClick={onBack} className={backClass}>
-            <ArrowLeft className="size-4" />
-            Back
-          </button>
-        ) : (
-          <Link href={back} className={backClass}>
-            <ArrowLeft className="size-4" />
-            Back
-          </Link>
-        )}
-        {/* Where you are: the page name, with our mark so the frame still reads as Clippifi. */}
-        <span className="flex min-w-0 items-center gap-2">
-          <Logo className="size-5" />
-          <h1 className="truncate text-body font-semibold">{title}</h1>
-        </span>
-        <span className="w-14" aria-hidden />
-      </header>
-      <main className="mx-auto flex w-full max-w-[460px] flex-col gap-4 px-4 pt-6 pb-40 md:pt-10 md:pb-10">{children}</main>
+      <div className="flex items-center gap-2 px-5 pt-5 pb-4">
+        <Logo className="size-5" />
+        <DialogTitle className="text-body font-semibold">{title}</DialogTitle>
+        <DialogDescription className="sr-only">Choose the amount, then pay securely.</DialogDescription>
+      </div>
+      {children}
     </>
   );
 }

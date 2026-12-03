@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandCampaignRow, type LocalDraftLinks } from "@/components/app/brand-campaign-row";
+import { fundQuery } from "@/hooks/use-query-href";
 import { EmptyState } from "@/components/app/empty-state";
 import { Megaphone, Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ function localDrafts(raw: string | null, brand: Campaign["brand"]): { item: Bran
         item: { campaign, status: "draft" as const, clips: 0, views: 0 },
         links: {
           edit: `/b/campaigns/new?draft=${encodeURIComponent(id)}`,
-          fund: ready ? `/b/campaigns/new/fund?draft=${encodeURIComponent(id)}` : null,
+          fund: ready ? fundQuery("new", id) : null,
         },
       };
     });

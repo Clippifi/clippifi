@@ -68,14 +68,14 @@ export default function BrandHomePage() {
         icon: "draft" as const,
         title: "Fund your draft",
         detail: `${c.campaign.title} · ${formatUSDCompact(c.campaign.budgetCents)}`,
-        href: `/b/campaigns/${c.campaign.id}/fund`,
+        href: `?fund=${c.campaign.id}`,
       })),
     ...lowBudget.map((c) => ({
       id: `low-${c.campaign.id}`,
       icon: "budget" as const,
       title: "Budget running low",
       detail: `${c.campaign.title} · under 20% left`,
-      href: `/b/campaigns/${c.campaign.id}/fund`,
+      href: `?fund=${c.campaign.id}`,
     })),
   ];
 

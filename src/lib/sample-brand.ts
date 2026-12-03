@@ -323,7 +323,7 @@ export function liveBudgets(now = SAMPLE_NOW) {
     waitingCents,
     leftCents,
     runwayDays: runwayDays(leftCents, lastSevenDays),
-    addBudgetHref: lives.length === 1 ? `/b/campaigns/${lives[0].campaign.id}/fund` : "/b/campaigns",
+    addBudgetHref: lives.length === 1 ? `?fund=${lives[0].campaign.id}` : "/b/campaigns",
   };
 }
 export type LiveBudgets = ReturnType<typeof liveBudgets>;

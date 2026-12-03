@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { BudgetMeter } from "@/components/app/budget-meter";
+import { useQueryHref } from "@/hooks/use-query-href";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { PlatformIcons } from "@/components/app/platform-icons";
 import { Clapperboard, Eye, User } from "@/components/icons";
@@ -25,6 +28,7 @@ const PLATFORM_NAME = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouT
 export type LocalDraftLinks = { edit: string; fund: string | null };
 
 export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCampaign; toReview?: number; local?: LocalDraftLinks }) {
+  const withQuery = useQueryHref();
   const { campaign, status, clips, views } = item;
   const href = local ? local.edit : `/b/campaigns/${campaign.id}`;
   const rates = brandRates(campaign);
@@ -88,12 +92,12 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
                 </Button>
                 {local.fund && (
                   <Button variant="brand" asChild className="flex-1 @[34rem]:flex-none">
-                    <Link href={local.fund}>Fund campaign</Link>
+                    <Link href={withQuery(local.fund)}>Fund campaign</Link>
                   </Button>
                 )}
               </div>
             ) : (
-              <NextStep status={status} toReview={toReview} href={href} />
+              <NextStep status={status} toReview={toReview} href={href} campaignId={campaign.id} />
             )}
           </div>
         </div>
@@ -113,18 +117,19 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
   );
 }
 
-export function NextStep({ status, toReview, href }: { status: BrandCampaignStatus; toReview: number; href: string }) {
+export function NextStep({ status, toReview, href, campaignId }: { status: BrandCampaignStatus; toReview: number; href: string; campaignId: string }) {
+  const withQuery = useQueryHref();
   if (status === "draft") {
     return (
       <Button variant="brand" asChild className="shrink-0">
-        <Link href={`${href}/fund`}>Fund campaign</Link>
+        <Link href={withQuery(`?fund=${campaignId}`)}>Fund campaign</Link>
       </Button>
     );
   }
   if (status === "awaiting_payment") {
     return (
       <Button variant="secondary" asChild className="shrink-0">
-        <Link href={`${href}/fund`}>Check payment</Link>
+        <Link href={withQuery(`?fund=${campaignId}`)}>Check payment</Link>
       </Button>
     );
   }

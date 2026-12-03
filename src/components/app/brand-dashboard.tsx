@@ -5,6 +5,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { STATUS } from "@/components/app/brand-campaign-row";
+import { useQueryHref } from "@/hooks/use-query-href";
 import { IconTile } from "@/components/app/icon-tile";
 import { InfoTip } from "@/components/app/info-tip";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
@@ -155,6 +156,7 @@ export function BrandDashboard({
   needs: NeedItem[];
   campaigns: CampaignLine[];
 }) {
+  const withQuery = useQueryHref();
   const [range, setRange] = useQueryState("range", parseAsStringLiteral(["7d", "30d", "all"] as const).withDefault("30d"));
   const r = RANGES.find((x) => x.value === range)!;
   const p = ranges[range];
@@ -421,7 +423,7 @@ export function BrandDashboard({
             const Icon = NEED_ICON[n.icon];
             return (
               <Item key={n.id} variant="muted" size="sm" asChild>
-                <Link href={n.href}>
+                <Link href={withQuery(n.href)}>
                   <ItemMedia>
                     <Icon className="size-5" />
                   </ItemMedia>
@@ -543,6 +545,7 @@ export function BrandDashboard({
 // is, how long the rest lasts, and the second sale (Add budget). Amounts are what the brand pays,
 // our fee included, like every other money figure on Home (paid out + owed = Spent).
 function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
+  const withQuery = useQueryHref();
   if (b.budgetCents === 0) return null;
   const used = b.budgetCents - b.leftCents;
   const usedPercent = Math.round((used / b.budgetCents) * 100);
@@ -621,7 +624,7 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
         </p>
         {/* Adding budget is funding: brand yellow (DESIGN.md → Buttons). */}
         <Button variant="brand" asChild className="shrink-0">
-          <Link href={b.addBudgetHref}>
+          <Link href={withQuery(b.addBudgetHref)}>
             <Plus />
             Add budget
           </Link>

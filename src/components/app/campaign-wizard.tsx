@@ -203,7 +203,8 @@ function Wizard({
 
   function fund() {
     storeDraft(draftId, { draft, step: "review", updatedAt: new Date().toISOString() });
-    router.push(`/b/campaigns/new/fund?draft=${encodeURIComponent(draftId)}`);
+    // Fund opens as a popup over the wizard's Review (FundDialog reads ?fund=new&draft=).
+    router.push(`/b/campaigns/new?draft=${encodeURIComponent(draftId)}&fund=new`, { scroll: false });
   }
 
   const primary = step === "review" ? "Continue to fund" : fromReview ? "Back to review" : "Continue";
