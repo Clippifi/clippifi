@@ -45,7 +45,7 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
   return (
     <div className="flex flex-col gap-5">
       {needYou > 0 && filter !== "action" && (
-        <Notice tone="warning" title={`${needYou} clip${needYou === 1 ? " needs" : "s need"} you`}>
+        <Notice tone="warning" title={`${needYou} clip${needYou === 1 ? "" : "s"} to fix`}>
           Fix {needYou === 1 ? "it" : "them"} to keep earning.{" "}
           <button type="button" onClick={() => setFilter("action")} className="tap-target font-semibold text-foreground underline underline-offset-4">
             Show me
