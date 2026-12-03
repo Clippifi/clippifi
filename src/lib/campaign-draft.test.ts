@@ -67,9 +67,9 @@ describe("campaign draft", () => {
 
   it("blocks money terms that can't work", () => {
     const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, ...patch }, "earn", TODAY);
-    expect(errs({ rate: "0.05" }).rate).toMatch(/between/);
+    expect(errs({ rate: "0.05" }).rate).toMatch(/\$0\.10 to \$50/);
     // At $1.50 and 10,000 minimum views a clip has $15 when it starts earning: a $15 cap leaves nothing.
-    expect(errs({ minViews: "10000", maxPerClip: "15" }).maxPerClip).toMatch(/above what a clip earns/);
+    expect(errs({ minViews: "10000", maxPerClip: "15" }).maxPerClip).toMatch(/more than the minimum views pay/);
     expect(errs({ maxPerCreator: "50" }).maxPerCreator).toMatch(/cap per clip/);
     expect(errs({ startDate: "2026-11-23" }).startDate).toBeDefined();
     expect(errs({ startDate: "2026-12-01", endDate: "2026-12-01" }).endDate).toBeDefined();

@@ -242,41 +242,41 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
   const check = (s: DraftStep) => step === s || step === "review";
 
   if (check("basics")) {
-    if (d.name.trim().length < 3) e.name = "Add a campaign name (at least 3 characters).";
+    if (d.name.trim().length < 3) e.name = "Add a name (3+ characters).";
     if (d.types.length === 0) e.types = "Pick what creators make.";
     if (d.category === "") e.category = "Choose a category.";
   }
 
   if (check("brief")) {
-    if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (at least ${BRIEF_MIN} characters).`;
+    if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (${BRIEF_MIN}+ characters).`;
     const required = requiredFields(d);
-    if (required.includes("sourceLinks") && lines(d.sourceLinks).length === 0) e.sourceLinks = "Add a link to the videos creators cut from.";
-    if (required.includes("productInfo") && d.productInfo.trim().length < 10) e.productInfo = "Say what creators should show about the product.";
+    if (required.includes("sourceLinks") && lines(d.sourceLinks).length === 0) e.sourceLinks = "Add a link to your videos.";
+    if (required.includes("productInfo") && d.productInfo.trim().length < 10) e.productInfo = "Say what to show about the product.";
     if (required.includes("soundUrl") && d.soundUrl.trim() === "") e.soundUrl = "Paste the TikTok sound creators must use.";
     if (required.includes("logoUrl") && d.logoUrl.trim() === "") e.logoUrl = "Add a link to your logo.";
-    if (!e.sourceLinks && lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line should be a web link, like https://drive.google.com/…";
-    if (!e.logoUrl && d.logoUrl.trim() !== "" && !isUrl(d.logoUrl.trim())) e.logoUrl = "Paste a web link, like https://drive.google.com/…";
+    if (!e.sourceLinks && lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line must be a web link.";
+    if (!e.logoUrl && d.logoUrl.trim() !== "" && !isUrl(d.logoUrl.trim())) e.logoUrl = "Paste a web link to the file.";
     if (lines(d.rules).length > RULES_MAX) e.rules = `Keep it to ${RULES_MAX} rules or fewer.`;
-    if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag, like @yourbrand.";
+    if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag.";
     if (!e.soundUrl && d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
-    if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line should be a web link, like https://notion.so/…";
+    if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line must be a web link.";
   }
 
   if (check("earn")) {
     const t = draftTerms(d);
     if (t.rateCents === null) e.rate = "Enter a rate like 1.50.";
-    else if (t.rateCents < MIN_RATE_CENTS || t.rateCents > MAX_RATE_CENTS) e.rate = "Pick a rate between $0.10 and $50 per 1,000 views.";
+    else if (t.rateCents < MIN_RATE_CENTS || t.rateCents > MAX_RATE_CENTS) e.rate = "Pick a rate from $0.10 to $50.";
 
-    if (t.minViews === null) e.minViews = "Enter a whole number of views, like 1000.";
-    else if (t.minViews > MAX_MIN_VIEWS) e.minViews = "Keep the minimum at 1,000,000 views or fewer.";
+    if (t.minViews === null) e.minViews = "Enter a whole number, like 1000.";
+    else if (t.minViews > MAX_MIN_VIEWS) e.minViews = "Keep it at 1,000,000 views or fewer.";
 
     if (t.maxPerClipCents === null) e.maxPerClip = "Enter an amount like 100.";
     else if (t.rateCents !== null && t.minViews !== null && t.maxPerClipCents <= minPayoutCentsFor(t.rateCents, t.minViews))
-      e.maxPerClip = "Set it above what a clip earns at the minimum views, or no clip can earn past it.";
+      e.maxPerClip = "Make it more than the minimum views pay.";
 
     if (d.maxPerCreator.trim() !== "") {
-      if (t.maxPerCreatorCents === null) e.maxPerCreator = "Enter an amount like 500, or leave it empty.";
-      else if (t.maxPerClipCents !== null && t.maxPerCreatorCents < t.maxPerClipCents) e.maxPerCreator = "Set it at least as high as the cap per clip.";
+      if (t.maxPerCreatorCents === null) e.maxPerCreator = "Enter an amount, or leave it empty.";
+      else if (t.maxPerClipCents !== null && t.maxPerCreatorCents < t.maxPerClipCents) e.maxPerCreator = "Make it at least the cap per clip.";
     }
 
     if (d.startDate !== "" && d.startDate < today) e.startDate = "Pick today or a later date.";
