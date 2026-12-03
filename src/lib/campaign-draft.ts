@@ -19,7 +19,9 @@ export function parseDrafts(raw: string | null | undefined): Record<string, Save
     const all = JSON.parse(raw) as Record<string, SavedDraft>;
     // Drafts saved before campaigns could have several types held one `type`.
     for (const s of Object.values(all)) {
-      const old = s.draft as CampaignDraft & { type?: CampaignType; minViews?: string };
+      const old = s.draft as CampaignDraft & { type?: CampaignType; minViews?: string; tag?: string };
+      if (!Array.isArray(old.tags)) old.tags = old.tag?.trim() ? [normalizeTag(old.tag)] : [];
+      delete old.tag;
       if (!Array.isArray(old.types)) old.types = old.type ? [old.type] : [];
       delete old.type;
       // Older drafts kept links as text, one per line, and a minimum in views.
@@ -74,6 +76,15 @@ export const MAX_RATE_CENTS = 5_000;
 export const MIN_PAYOUT_FLOOR_CENTS = 100;
 export const MIN_PAYOUT_CEILING_CENTS = 2_000;
 export const MAX_POSTS_LIMIT = 100;
+export const MAX_TAGS = 10;
+
+/** A tag as creators must type it: no spaces, and a bare word becomes a #hashtag. */
+export function normalizeTag(raw: string): string {
+  const t = raw.trim().replace(/\s+/g, "");
+  return t === "" || t.startsWith("@") || t.startsWith("#") ? t : `#${t}`;
+}
+/** One @handle or #hashtag: letters, numbers, _ and . (TikTok's own rules), 2 to 30 long. */
+export const isTag = (t: string) => /^[@#][\p{L}\p{N}_.]{2,30}$/u.test(t);
 
 /** A link the brand gave creators, with a name for links we don't recognise. */
 export type LinkItem = { url: string; label: string };
@@ -99,7 +110,7 @@ export type CampaignDraft = {
   banner: number; // index into BANNER_PRESETS: the colours shown when there's no thumbnail
   thumbnail: string; // 16:9 JPEG data URL, required (kept on the device until E2 stores files)
   rules: string; // one per line
-  tag: string;
+  tags: string[]; // @handles and #hashtags creators put in the caption
   soundUrl: string;
   referenceLinks: LinkItem[]; // at least one: docs, drives, examples
   rate: string; // dollars per 1,000 views
@@ -123,7 +134,7 @@ export const EMPTY_DRAFT: CampaignDraft = {
   banner: 0,
   thumbnail: "",
   rules: "",
-  tag: "",
+  tags: [],
   soundUrl: "",
   referenceLinks: [],
   rate: "0.75", // pre-fill for Nigerian brands starting out (PRODUCT.md 2026-12-03)
@@ -173,7 +184,7 @@ export const FIELD_STEP: Record<keyof CampaignDraft, DraftStep> = {
   logoUrl: "brief",
   linkInBio: "brief",
   rules: "brief",
-  tag: "brief",
+  tags: "brief",
   soundUrl: "brief",
   referenceLinks: "brief",
   rate: "earn",
@@ -285,7 +296,8 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
     if (!e.sourceLinks && filledLinks(d.sourceLinks).some((l) => !isUrl(l.url.trim()))) e.sourceLinks = "Each link must start with https://";
     if (!e.logoUrl && d.logoUrl.trim() !== "" && !isUrl(d.logoUrl.trim())) e.logoUrl = "Paste a web link to the file.";
     if (lines(d.rules).length > RULES_MAX) e.rules = `Keep it to ${RULES_MAX} rules or fewer.`;
-    if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag.";
+    if (d.tags.some((t) => !isTag(t))) e.tags = "Use @handles or #hashtags: letters and numbers only.";
+    else if (d.tags.length > MAX_TAGS) e.tags = `Keep it to ${MAX_TAGS} tags or fewer.`;
     if (!e.soundUrl && d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
     if (filledLinks(d.referenceLinks).length === 0) e.referenceLinks = "Add at least one link for creators.";
     else if (filledLinks(d.referenceLinks).some((l) => !isUrl(l.url.trim()))) e.referenceLinks = "Each link must start with https://";
@@ -345,7 +357,11 @@ export function previewCampaign(d: CampaignDraft, brand: Campaign["brand"], now:
     launchedAt: now,
     fastReview: false,
     banner: draftBanner(d),
-    rules: [...lines(d.rules), ...(d.linkInBio ? ["Add our link to your bio while the clip is up"] : [])],
+    rules: [
+      ...lines(d.rules),
+      ...(d.tags.length > 0 ? [`Put ${d.tags.join(" ")} in the caption`] : []),
+      ...(d.linkInBio ? ["Add our link to your bio while the clip is up"] : []),
+    ],
     referenceFiles: filledLinks(d.referenceLinks).length,
     joined: false,
   };

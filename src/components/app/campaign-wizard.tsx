@@ -22,6 +22,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TagsInput, TagsInputInput, TagsInputItem, TagsInputList } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   BRIEF_MAX,
@@ -31,6 +32,9 @@ import {
   DRAFT_STEPS,
   EMPTY_DRAFT,
   isEmptyDraft,
+  isTag,
+  MAX_TAGS,
+  normalizeTag,
   isFreshDraft,
   latestDraft,
   lines,
@@ -512,33 +516,21 @@ function BriefStep({ draft, set, errors }: StepProps) {
             {...invalid(errors, "rules")}
           />
         </FormField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Tag in the caption" htmlFor={id("tag")} hint="Optional" error={errors.tag}>
+        <CaptionTags value={draft.tags} onChange={set("tags")} error={errors.tags} />
+        {!required.includes("soundUrl") && (
+          <FormField label="TikTok sound" htmlFor={id("soundUrl")} hint="Optional" error={errors.soundUrl}>
             <Input
-              id={id("tag")}
-              placeholder="@yourbrand"
-              autoCapitalize="none"
-              value={draft.tag}
-              onChange={(e) => set("tag")(e.target.value)}
+              id={id("soundUrl")}
+              inputMode="url"
+              placeholder="https://www.tiktok.com/music/…"
+              value={draft.soundUrl}
+              onChange={(e) => set("soundUrl")(e.target.value)}
               className={fieldClass}
-              {...invalid(errors, "tag")}
+              {...invalid(errors, "soundUrl")}
             />
+            <SoundCheck url={draft.soundUrl} />
           </FormField>
-          {!required.includes("soundUrl") && (
-            <FormField label="TikTok sound" htmlFor={id("soundUrl")} hint="Optional" error={errors.soundUrl}>
-              <Input
-                id={id("soundUrl")}
-                inputMode="url"
-                placeholder="https://www.tiktok.com/music/…"
-                value={draft.soundUrl}
-                onChange={(e) => set("soundUrl")(e.target.value)}
-                className={fieldClass}
-                {...invalid(errors, "soundUrl")}
-              />
-              <SoundCheck url={draft.soundUrl} />
-            </FormField>
-          )}
-        </div>
+        )}
         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-inner bg-muted px-4 py-3 text-body">
           Ask creators to add a link in bio
           <Switch checked={draft.linkInBio} onCheckedChange={set("linkInBio")} aria-label="Ask creators to add a link in bio" />
@@ -551,6 +543,54 @@ function BriefStep({ draft, set, errors }: StepProps) {
         </FormField>
       </Section>
     </>
+  );
+}
+
+// @handles and #hashtags creators put in the caption: chips in one box (Dice UI tags input).
+// Enter, space or comma adds one; a bare word becomes a #hashtag; pasting a list adds them all.
+function CaptionTags({ value, onChange, error }: { value: string[]; onChange: (tags: string[]) => void; error?: string }) {
+  const [rejected, setRejected] = useState<string | null>(null);
+  const message = error ?? (rejected ? `"${rejected}" isn't a tag. Use letters and numbers, like #yourbrand.` : undefined);
+  const commit = (next: string[]) => {
+    setRejected(null);
+    onChange([...new Set(next.map(normalizeTag).filter(Boolean))]);
+  };
+  return (
+    <FormField label="Tags in the caption" htmlFor={id("tags")} hint={`Optional · ${value.length}/${MAX_TAGS}`} error={message}>
+      <TagsInput
+        value={value}
+        onValueChange={commit}
+        onValidate={(t) => isTag(normalizeTag(t))}
+        onInvalid={(t) => setRejected(t)}
+        max={MAX_TAGS}
+        addOnPaste
+        delimiter=" "
+        blurBehavior="add"
+      >
+        <TagsInputList aria-invalid={message ? true : undefined}>
+          {value.map((t) => (
+            <TagsInputItem key={t} value={t}>
+              {t}
+            </TagsInputItem>
+          ))}
+          <TagsInputInput
+            id={id("tags")}
+            autoCapitalize="none"
+            placeholder={value.length === 0 ? "@yourbrand #yourcampaign" : value.length < MAX_TAGS ? "Add a tag" : ""}
+            onKeyDown={(e) => {
+              // Space and comma finish a tag too (tags can't contain them).
+              if (e.key === " " || e.key === ",") {
+                const input = e.currentTarget;
+                if (input.value.trim() !== "") {
+                  e.preventDefault();
+                  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+                }
+              }
+            }}
+          />
+        </TagsInputList>
+      </TagsInput>
+    </FormField>
   );
 }
 
@@ -687,7 +727,7 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
       step: "brief" as const,
     })),
     { label: "Reference links", value: `${refs} link${refs === 1 ? "" : "s"}`, step: "brief" },
-    { label: "Rules", value: [`${lines(draft.rules).length} rule${lines(draft.rules).length === 1 ? "" : "s"}`, draft.tag.trim() && `tag ${draft.tag.trim()}`, draft.linkInBio && "link in bio"].filter(Boolean).join(" · "), step: "brief" },
+    { label: "Rules", value: [`${lines(draft.rules).length} rule${lines(draft.rules).length === 1 ? "" : "s"}`, draft.tags.length > 0 && draft.tags.join(" "), draft.linkInBio && "link in bio"].filter(Boolean).join(" · "), step: "brief" },
     {
       label: "Rate",
       value: [t.rateCents === null ? "—" : formatRate(t.rateCents), t.minPayoutCents !== null && t.minPayoutCents > 0 && `from ${formatUSD(t.minPayoutCents)}`, t.maxPerClipCents !== null && `up to ${formatUSD(t.maxPerClipCents)} a clip`, t.maxPosts !== null && `${t.maxPosts} post${t.maxPosts === 1 ? "" : "s"} each`]

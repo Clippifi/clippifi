@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { campaignRates } from "@/lib/campaign-math";
-import { draftErrors, viewsFor, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
+import { draftErrors, isTag, normalizeTag, viewsFor, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
 
 const TODAY = "2026-11-24";
 const good: CampaignDraft = {
@@ -10,7 +10,7 @@ const good: CampaignDraft = {
   category: "Business",
   brief: "Cut the sharpest 30 to 60 second moments. Hook in the first second.",
   rules: "Captions on\nTag @studionine",
-  tag: "@studionine",
+  tags: ["@studionine", "#founders"],
   soundUrl: "https://www.tiktok.com/music/original-sound-123",
   thumbnail: "data:image/jpeg;base64,AA",
   rate: "1.50",
@@ -67,6 +67,16 @@ describe("campaign draft", () => {
     expect("minViews" in d).toBe(false);
   });
 
+  it("reads tags the way creators must type them", () => {
+    expect(normalizeTag(" founders ")).toBe("#founders");
+    expect(normalizeTag("@studionine")).toBe("@studionine");
+    expect(isTag("#ÀfricaRising")).toBe(true);
+    expect(isTag("#a b")).toBe(false);
+    const old = parseDrafts(JSON.stringify({ a: { draft: { name: "x", tag: "studionine" }, step: "brief", updatedAt: "" } })).a.draft;
+    expect(old.tags).toEqual(["#studionine"]);
+    expect("tag" in old).toBe(false);
+  });
+
   it("fills in fields added after a draft was saved, so no page crashes on it", () => {
     const saved = { name: "Old draft", rate: "1.50", maxPerClip: "100", maxPerCreator: "" }; // no maxPosts, minPayout, links…
     const d = parseDrafts(JSON.stringify({ a: { draft: saved, step: "earn", updatedAt: "" } })).a.draft;
@@ -103,7 +113,10 @@ describe("campaign draft", () => {
 
   it("checks the brief step's links, tag and sound", () => {
     const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, ...patch }, "brief", TODAY);
-    expect(errs({ tag: "studionine" }).tag).toBeDefined();
+    expect(errs({ tags: ["@x"] }).tags).toBeDefined(); // too short
+    expect(errs({ tags: ["#no-dashes"] }).tags).toBeDefined();
+    expect(errs({ tags: Array.from({ length: 11 }, (_, i) => `#tag${i}`) }).tags).toMatch(/10/);
+    expect(errs({ tags: ["@studio.nine", "#ad"] }).tags).toBeUndefined();
     expect(errs({ soundUrl: "https://example.com/sound" }).soundUrl).toBeDefined();
     expect(errs({ soundUrl: "https://vm.tiktok.com/ZMabc/" }).soundUrl).toBeUndefined();
     expect(errs({ soundUrl: "https://m.tiktok.com/music/x-1" }).soundUrl).toBeUndefined();
@@ -117,7 +130,7 @@ describe("campaign draft", () => {
     const c = previewCampaign(good, { name: "Studio Nine", verified: true, hue: 262 }, new Date(TODAY));
     expect(c.platforms).toEqual(["tiktok"]);
     expect(campaignRates(c)).toEqual([{ platform: "tiktok", rate: { rateCents: 135, minPayoutCents: 450, maxPerClipCents: 9000 } }]);
-    expect(c.rules).toEqual(["Captions on", "Tag @studionine"]);
+    expect(c.rules).toEqual(["Captions on", "Tag @studionine", "Put @studionine #founders in the caption"]);
     expect(c.maxPerCreatorCents).toBe(0); // no per-creator limit set; the budget is chosen at Fund
   });
 });
