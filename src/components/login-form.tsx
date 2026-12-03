@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTabState } from "@/hooks/use-tab-state";
+import { clearSavedState } from "@/lib/saved-state";
 import { Spinner } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,8 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
     }
     clearStep();
     clearEmail();
+    // A new sign-in starts clean: nothing another account left in this browser carries over.
+    clearSavedState();
     router.push(AFTER_SIGN_IN);
     router.refresh();
   }

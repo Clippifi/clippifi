@@ -37,6 +37,7 @@ Pin new packages to a release at least two weeks old.
 3. **One accent, on purpose.** Yellow marks Clippifi's core actions only (section 2).
 4. **Say what will happen.** Buttons name the action; empty states say what to do next;
    a disabled button says what's missing.
+   No arrows on action buttons (Continue, Join, Connect): the label says it. Arrows stay only where they are the control (carousel previous/next) or a back link.
 5. **Honest numbers.** Every money figure shows its currency; estimates say "≈".
 
 ## 2. Colour

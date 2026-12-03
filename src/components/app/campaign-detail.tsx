@@ -13,7 +13,7 @@ import { Notice } from "@/components/app/notice";
 import { InstagramIcon, PlatformIcons, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { SampleNotice } from "@/components/app/sample-notice";
-import { ArrowLeft, ArrowRight, Calendar, CheckCircle, File, Link as LinkIcon, Lock, VerifiedBadge, Timer, Upload, User } from "@/components/icons";
+import { ArrowLeft, Calendar, CheckCircle, File, Link as LinkIcon, Lock, VerifiedBadge, Timer, Upload, User } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { bestRateCents, budgetLeftCents, campaignRates, ratesDiffer, takeHomeCents } from "@/lib/campaign-math";
@@ -212,7 +212,11 @@ function StatusRow({ campaign, accepting, joined, now }: { campaign: Campaign; a
             <CheckCircle /> Joined
           </Badge>
         )}
-        <Badge className={chip}>{TYPE_LABEL[campaign.type]}</Badge>
+        {campaign.types.map((t) => (
+          <Badge key={t} className={chip}>
+            {TYPE_LABEL[t]}
+          </Badge>
+        ))}
         <Badge className={chip}>
           <Calendar /> {formatAge(campaign.launchedAt, now)} ago
         </Badge>
@@ -417,7 +421,6 @@ function JoinSheet({
           {tiktokConnected ? (
             <Button variant="brand" onClick={onJoin}>
               Join campaign
-              <ArrowRight />
             </Button>
           ) : (
             <Button variant="brand" asChild>

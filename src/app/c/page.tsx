@@ -8,7 +8,7 @@ import { MoneyHero } from "@/components/app/money-hero";
 import { PlatformIcons, TikTokIcon } from "@/components/app/platform-icons";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
-import { ArrowRight, ChevronRight, Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
+import { ChevronRight, Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatCompact, formatRate, formatUSD, greetingFor, hourIn } from "@/lib/format";
 import { LAUNCH_TIME_ZONE } from "@/lib/site";
@@ -57,7 +57,6 @@ export default async function HomePage() {
           <Button variant="brand" asChild className="w-full sm:w-auto">
             <Link href="/c/connections">
               Connect TikTok
-              <ArrowRight />
             </Link>
           </Button>
         </section>

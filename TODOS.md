@@ -122,11 +122,11 @@ Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample 
 **Why:** Brands move money under the Brand Terms; we need proof they agreed.
 **Effort:** S (human) / S (CC) · **Priority:** P1 before brands can fund · **Depends on:** D4.3 Fund.
 
-### Keep the campaign wizard's draft
+### Store campaign drafts in the database
 
-**What:** The wizard's draft lives only in page state; leaving, reloading or switching mode throws away every step. Keep it in session storage, restore it on open, and warn before leaving with unsaved changes. ("Save as draft" now honestly says drafts aren't stored in the sample.)
-**Why:** A long brief and money terms lost to one wrong tap is a fast way to lose a brand.
-**Effort:** S (human) / S (CC) · **Priority:** P2 · **Depends on:** nothing (engine drafts later, E2).
+**What:** Drafts are kept on the brand's device today (`localStorage`, one entry per `?draft=` id, `src/lib/campaign-draft.ts`). Once the engine adds the drafts table: save each draft as the brand types and on Save as draft, read the Campaigns page's Draft list from the database, and keep the device copy only as a cache for a dropped connection.
+**Why:** Drafts must follow the brand to any phone or laptop (user, 2026-12-02); today they don't leave the device they were started on.
+**Effort:** S (human) / S (CC) · **Priority:** P1 · **Depends on:** E2 drafts table. (The earlier "Keep the wizard's draft" item is done on the device: 2026-12-02.)
 
 ### One source of truth for counts and states both sides see
 

@@ -6,13 +6,12 @@ import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "New campaign — Clippifi" };
 
+// Full screen (the focus frame, like Fund): the wizard brings its own top and bottom bars.
 export default function NewCampaignPage() {
   return (
-    <div className="mx-auto w-full max-w-[1100px]">
-      <CampaignWizard
-        brand={{ name: sampleBrand.name, verified: sampleBrand.verified, hue: sampleBrand.hue }}
-        today={dayIn(LAUNCH_TIME_ZONE)}
-      />
-    </div>
+    <CampaignWizard
+      brand={{ name: sampleBrand.name, verified: sampleBrand.verified, hue: sampleBrand.hue }}
+      today={dayIn(LAUNCH_TIME_ZONE)}
+    />
   );
 }

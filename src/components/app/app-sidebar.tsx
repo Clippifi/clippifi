@@ -33,6 +33,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
+import { clearSavedState } from "@/lib/saved-state";
 
 
 type SidebarUser = { name: string; email: string; image?: string | null };
@@ -62,6 +63,7 @@ export function AppSidebar({
 
   async function signOut() {
     await authClient.signOut();
+    clearSavedState();
     router.push("/login");
     router.refresh();
   }

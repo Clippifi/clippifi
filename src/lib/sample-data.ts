@@ -21,7 +21,8 @@ export type Campaign = {
   brand: { name: string; verified: boolean; hue: number };
   title: string;
   brief: string;
-  type: CampaignType;
+  /** What creators make; a campaign can be more than one (PRODUCT.md 2026-12-02). */
+  types: CampaignType[];
   platforms: Platform[];
   state: CampaignState;
   rates: Partial<Record<Platform, PlatformRate>>;
@@ -31,7 +32,8 @@ export type Campaign = {
   maxPerCreatorCents: number;
   launchedAt: Date;
   fastReview: boolean;
-  banner: { from: string; to: string };
+  /** Colours, and the 16:9 thumbnail the brand uploaded (a data URL until E2 stores files). */
+  banner: { from: string; to: string; image?: string };
   rules: string[];
   referenceFiles: number;
   joined: boolean;
@@ -82,7 +84,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Clip the Founders Podcast, season 4",
     brief:
       "Cut the sharpest 30–60 second moments from season 4 of the Founders Podcast. Hook in the first second, captions on, and end on the guest's punchline.",
-    type: "clipping",
+    types: ["clipping"],
     platforms: ["tiktok", "instagram"],
     state: "active",
     rates: {
@@ -106,7 +108,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Lagos sneaker drop: unboxing reactions",
     brief:
       "Film your honest first reaction to the new Kicks Daily drop. Show the box, the shoe and your face. Keep it under 45 seconds.",
-    type: "ugc",
+    types: ["ugc"],
     platforms: ["tiktok"],
     state: "active",
     rates: {
@@ -129,7 +131,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Use the new single 'Midnight Danfo'",
     brief:
       "Post any trend, dance or skit that uses 'Midnight Danfo' as the sound. The track must play for at least 10 seconds.",
-    type: "sound",
+    types: ["sound"],
     platforms: ["tiktok"],
     state: "active",
     rates: {
@@ -152,7 +154,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Study-with-me videos with the Pagewell logo",
     brief:
       "Add the Pagewell watermark to your study, productivity or exam-prep videos. Keep it visible in a corner for the whole clip.",
-    type: "logo",
+    types: ["logo"],
     platforms: ["tiktok", "youtube"],
     state: "submissions_paused",
     rates: {
@@ -176,7 +178,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Jollof Wars: clip the best cook-off moments",
     brief:
       "Clip the funniest and most dramatic moments from the Jollof Wars cook-off stream. Big reactions, burnt pots and the final verdict all work.",
-    type: "clipping",
+    types: ["clipping"],
     platforms: ["tiktok", "instagram", "youtube"],
     state: "active",
     rates: {
@@ -201,7 +203,7 @@ export const sampleCampaigns: Campaign[] = [
     title: "Explain one money tip in 30 seconds",
     brief:
       "Teach one simple money habit (saving, budgeting, avoiding fees) in under 30 seconds, and mention you use Lumen for it. Keep it honest and specific.",
-    type: "ugc",
+    types: ["ugc"],
     platforms: ["tiktok", "instagram"],
     state: "active",
     rates: {
@@ -224,7 +226,7 @@ export const sampleCampaigns: Campaign[] = [
     brand: { name: "Lagoon Sound", verified: false, hue: 300 },
     title: "Dance to the 'Lagoon' hook",
     brief: "Post a dance, transition or lip-sync to the 'Lagoon' hook. Any style, as long as the hook plays.",
-    type: "sound",
+    types: ["sound"],
     platforms: ["tiktok"],
     state: "active",
     rates: {
@@ -246,7 +248,7 @@ export const sampleCampaigns: Campaign[] = [
     brand: { name: "FitPal", verified: true, hue: 95 },
     title: "Workout videos with the FitPal badge",
     brief: "Add the FitPal badge to your workout, gym or home-training videos. Badge visible the whole clip.",
-    type: "logo",
+    types: ["logo"],
     platforms: ["tiktok", "instagram"],
     state: "active",
     rates: {

@@ -27,7 +27,7 @@ export function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
           {campaign.title}
         </h2>
         <p className="text-caption leading-[19px] text-white/80 tabular-nums sm:text-body sm:leading-[22px]">
-          {TYPE_LABEL[campaign.type]} · <span className="font-semibold text-brand">{ratesDiffer(campaign) ? "Up to " : ""}{formatRate(bestRateCents(campaign))}</span> ·{" "}
+          {campaign.types.map((t) => TYPE_LABEL[t]).join(" · ")} · <span className="font-semibold text-brand">{ratesDiffer(campaign) ? "Up to " : ""}{formatRate(bestRateCents(campaign))}</span> ·{" "}
           {formatUSDCompact(campaign.spentCents)} / {formatUSDCompact(campaign.budgetCents)}
         </p>
         <span className="mt-1 inline-flex h-9 w-fit items-center rounded-full bg-white px-4 text-small font-medium sm:h-10 sm:px-5 sm:text-body text-[#252525] transition-transform duration-150 group-active:scale-[0.97]">

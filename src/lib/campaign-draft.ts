@@ -10,12 +10,20 @@ import { parseAmountCents } from "@/lib/withdraw";
 // wizard's address), until the engine stores drafts (E2). "New campaign" always starts empty;
 // Back from checkout returns to the same draft by its id.
 export const DRAFTS_KEY = "clippifi:campaign-drafts";
-export type SavedDraft = { draft: CampaignDraft; step: number; updatedAt: string };
+/** `step` is the step id; drafts saved before the v2 steps hold a number and reopen on step 1. */
+export type SavedDraft = { draft: CampaignDraft; step: DraftStep | number; updatedAt: string };
 
 export function parseDrafts(raw: string | null | undefined): Record<string, SavedDraft> {
   if (!raw) return {};
   try {
-    return JSON.parse(raw) as Record<string, SavedDraft>;
+    const all = JSON.parse(raw) as Record<string, SavedDraft>;
+    // Drafts saved before campaigns could have several types held one `type`.
+    for (const s of Object.values(all)) {
+      const old = s.draft as CampaignDraft & { type?: CampaignType };
+      if (!Array.isArray(old.types)) old.types = old.type ? [old.type] : [];
+      delete old.type;
+    }
+    return all;
   } catch {
     return {};
   }
@@ -29,14 +37,18 @@ export function readDraftsRaw(): string | null {
   }
 }
 
-/** Saves (or, with null, forgets) one draft. Storage blocked: the wizard still works in memory. */
-export function storeDraft(id: string, saved: SavedDraft | null) {
+/** Saves (or, with null, forgets) one draft. False when the browser refused (blocked or full):
+ * the wizard still works in memory. */
+export function storeDraft(id: string, saved: SavedDraft | null): boolean {
   try {
     const all = parseDrafts(localStorage.getItem(DRAFTS_KEY));
     if (saved) all[id] = saved;
     else delete all[id];
     localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const NAME_MAX = 60;
@@ -59,11 +71,12 @@ export const BANNER_PRESETS = [
 
 export type CampaignDraft = {
   name: string;
-  type: CampaignType;
+  types: CampaignType[]; // what creators make, one or more
   category: string;
   brief: string;
   sourceLinks: string; // one per line
-  banner: number; // index into BANNER_PRESETS until image upload exists
+  banner: number; // index into BANNER_PRESETS: the colours shown when there's no thumbnail
+  thumbnail: string; // 16:9 JPEG data URL, "" = none (kept on the device until E2 stores files)
   rules: string; // one per line
   tag: string;
   soundUrl: string;
@@ -72,18 +85,21 @@ export type CampaignDraft = {
   minViews: string;
   maxPerClip: string; // dollars
   maxPerCreator: string; // dollars, empty = no limit
-  budget: string; // dollars
+  productInfo: string; // UGC: what creators should show about the product
+  logoUrl: string; // Logo: a link to the logo file
+  linkInBio: boolean; // creators add the brand's link to their bio (checked at review)
   startDate: string; // yyyy-mm-dd, empty = as soon as funded
   endDate: string; // yyyy-mm-dd, empty = until the budget is spent
 };
 
 export const EMPTY_DRAFT: CampaignDraft = {
   name: "",
-  type: "clipping",
+  types: [],
   category: "",
   brief: "",
   sourceLinks: "",
   banner: 0,
+  thumbnail: "",
   rules: "",
   tag: "",
   soundUrl: "",
@@ -92,7 +108,9 @@ export const EMPTY_DRAFT: CampaignDraft = {
   minViews: "1000",
   maxPerClip: "100",
   maxPerCreator: "",
-  budget: "1000",
+  productInfo: "",
+  logoUrl: "",
+  linkInBio: false,
   startDate: "",
   endDate: "",
 };
@@ -107,35 +125,60 @@ export function latestDraft(all: Record<string, SavedDraft>, except?: string): {
   return found ? { id: found[0], saved: found[1] } : null;
 }
 
-
-export type DraftStep = "brief" | "rules" | "terms" | "preview";
+export type DraftStep = "basics" | "brief" | "earn" | "review";
 export const DRAFT_STEPS: { id: DraftStep; label: string }[] = [
-  { id: "brief", label: "Brief" },
-  { id: "rules", label: "Rules" },
-  { id: "terms", label: "Pay and budget" },
-  { id: "preview", label: "Preview" },
+  { id: "basics", label: "The basics" },
+  { id: "brief", label: "Brief and rules" },
+  { id: "earn", label: "What creators earn" },
+  { id: "review", label: "Review" },
 ];
 
-/** Which step each field is on, so the preview can send the brand back to fix it. */
+/** A saved step back as a step id (old drafts saved an index of a different step list). */
+export const savedStep = (step: DraftStep | number | undefined): DraftStep =>
+  typeof step === "string" && DRAFT_STEPS.some((s) => s.id === step) ? step : "basics";
+
+/** Which step each field is on, so Review can send the brand back to fix it. */
 export const FIELD_STEP: Record<keyof CampaignDraft, DraftStep> = {
-  name: "brief",
-  type: "brief",
-  category: "brief",
+  name: "basics",
+  types: "basics",
+  category: "basics",
+  banner: "basics",
+  thumbnail: "basics",
   brief: "brief",
   sourceLinks: "brief",
-  banner: "brief",
-  rules: "rules",
-  tag: "rules",
-  soundUrl: "rules",
-  referenceLinks: "rules",
-  rate: "terms",
-  minViews: "terms",
-  maxPerClip: "terms",
-  maxPerCreator: "terms",
-  budget: "terms",
-  startDate: "terms",
-  endDate: "terms",
+  productInfo: "brief",
+  logoUrl: "brief",
+  linkInBio: "brief",
+  rules: "brief",
+  tag: "brief",
+  soundUrl: "brief",
+  referenceLinks: "brief",
+  rate: "earn",
+  minViews: "earn",
+  maxPerClip: "earn",
+  maxPerCreator: "earn",
+  startDate: "earn",
+  endDate: "earn",
 };
+
+/** The field each type makes required in step 2 (wizard plan, decision 3). */
+export const TYPE_FIELD = {
+  clipping: "sourceLinks",
+  ugc: "productInfo",
+  sound: "soundUrl",
+  logo: "logoUrl",
+} as const satisfies Record<CampaignType, keyof CampaignDraft>;
+export type TypeField = (typeof TYPE_FIELD)[CampaignType];
+const TYPE_ORDER: CampaignType[] = ["clipping", "ugc", "sound", "logo"];
+
+/** The fields the picked types make required, in the order step 2 shows them. */
+export const requiredFields = (d: CampaignDraft): TypeField[] => TYPE_ORDER.filter((t) => d.types.includes(t)).map((t) => TYPE_FIELD[t]);
+
+/** The campaign's artwork: its thumbnail when there is one, over its colours. */
+export function draftBanner(d: CampaignDraft): Campaign["banner"] {
+  const colours = BANNER_PRESETS[d.banner] ?? BANNER_PRESETS[0];
+  return d.thumbnail ? { ...colours, image: d.thumbnail } : { ...colours };
+}
 
 export const lines = (text: string) =>
   text
@@ -170,7 +213,6 @@ export function draftTerms(d: CampaignDraft) {
     minViews: parseViews(d.minViews),
     maxPerClipCents: parseAmountCents(d.maxPerClip),
     maxPerCreatorCents: d.maxPerCreator.trim() === "" ? null : parseAmountCents(d.maxPerCreator),
-    budgetCents: parseAmountCents(d.budget),
   };
 }
 
@@ -187,26 +229,40 @@ export function minPayoutCentsFor(rateCents: number, minViews: number): number {
 
 export type DraftErrors = Partial<Record<keyof CampaignDraft, string>>;
 
-/** What blocks a step. `today` is yyyy-mm-dd in the launch time zone. */
+/** The smallest budget Fund accepts for this draft: the minimum, and never less than one clip's
+ * or one creator's cap (the budget is chosen at Fund, PRODUCT.md 2026-12-02). */
+export function minBudgetCentsFor(d: CampaignDraft): number {
+  const t = draftTerms(d);
+  return Math.max(MIN_CAMPAIGN_BUDGET_CENTS, t.maxPerClipCents ?? 0, t.maxPerCreatorCents ?? 0);
+}
+
+/** What blocks a step. `today` is yyyy-mm-dd in the launch time zone. Review checks everything. */
 export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): DraftErrors {
   const e: DraftErrors = {};
-  const check = (s: DraftStep) => step === s || step === "preview";
+  const check = (s: DraftStep) => step === s || step === "review";
 
-  if (check("brief")) {
-    if (d.name.trim().length < 3) e.name = "Give the campaign a name (at least 3 characters).";
+  if (check("basics")) {
+    if (d.name.trim().length < 3) e.name = "Add a campaign name (at least 3 characters).";
+    if (d.types.length === 0) e.types = "Pick what creators make.";
     if (d.category === "") e.category = "Choose a category.";
-    if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (at least ${BRIEF_MIN} characters).`;
-    if (lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line should be a web link, like https://drive.google.com/…";
   }
 
-  if (check("rules")) {
+  if (check("brief")) {
+    if (d.brief.trim().length < BRIEF_MIN) e.brief = `Tell creators what to make (at least ${BRIEF_MIN} characters).`;
+    const required = requiredFields(d);
+    if (required.includes("sourceLinks") && lines(d.sourceLinks).length === 0) e.sourceLinks = "Add a link to the videos creators cut from.";
+    if (required.includes("productInfo") && d.productInfo.trim().length < 10) e.productInfo = "Say what creators should show about the product.";
+    if (required.includes("soundUrl") && d.soundUrl.trim() === "") e.soundUrl = "Paste the TikTok sound creators must use.";
+    if (required.includes("logoUrl") && d.logoUrl.trim() === "") e.logoUrl = "Add a link to your logo.";
+    if (!e.sourceLinks && lines(d.sourceLinks).some((l) => !isUrl(l))) e.sourceLinks = "Each line should be a web link, like https://drive.google.com/…";
+    if (!e.logoUrl && d.logoUrl.trim() !== "" && !isUrl(d.logoUrl.trim())) e.logoUrl = "Paste a web link, like https://drive.google.com/…";
     if (lines(d.rules).length > RULES_MAX) e.rules = `Keep it to ${RULES_MAX} rules or fewer.`;
     if (d.tag.trim() !== "" && !/^[@#][\w.]{2,}$/.test(d.tag.trim())) e.tag = "Use one @handle or #hashtag, like @yourbrand.";
-    if (d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
+    if (!e.soundUrl && d.soundUrl.trim() !== "" && !isTikTokUrl(d.soundUrl.trim())) e.soundUrl = "Paste the sound's TikTok link.";
     if (lines(d.referenceLinks).some((l) => !isUrl(l))) e.referenceLinks = "Each line should be a web link, like https://notion.so/…";
   }
 
-  if (check("terms")) {
+  if (check("earn")) {
     const t = draftTerms(d);
     if (t.rateCents === null) e.rate = "Enter a rate like 1.50.";
     else if (t.rateCents < MIN_RATE_CENTS || t.rateCents > MAX_RATE_CENTS) e.rate = "Pick a rate between $0.10 and $50 per 1,000 views.";
@@ -214,18 +270,13 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
     if (t.minViews === null) e.minViews = "Enter a whole number of views, like 1000.";
     else if (t.minViews > MAX_MIN_VIEWS) e.minViews = "Keep the minimum at 1,000,000 views or fewer.";
 
-    if (t.budgetCents === null) e.budget = "Enter a budget like 1000.";
-    else if (t.budgetCents < MIN_CAMPAIGN_BUDGET_CENTS) e.budget = "The minimum budget is $200.";
-
     if (t.maxPerClipCents === null) e.maxPerClip = "Enter an amount like 100.";
     else if (t.rateCents !== null && t.minViews !== null && t.maxPerClipCents <= minPayoutCentsFor(t.rateCents, t.minViews))
       e.maxPerClip = "Set it above what a clip earns at the minimum views, or no clip can earn past it.";
-    else if (t.budgetCents !== null && t.maxPerClipCents > t.budgetCents) e.maxPerClip = "One clip can't earn more than the whole budget.";
 
     if (d.maxPerCreator.trim() !== "") {
       if (t.maxPerCreatorCents === null) e.maxPerCreator = "Enter an amount like 500, or leave it empty.";
       else if (t.maxPerClipCents !== null && t.maxPerCreatorCents < t.maxPerClipCents) e.maxPerCreator = "Set it at least as high as the cap per clip.";
-      else if (t.budgetCents !== null && t.maxPerCreatorCents > t.budgetCents) e.maxPerCreator = "One creator can't earn more than the whole budget.";
     }
 
     if (d.startDate !== "" && d.startDate < today) e.startDate = "Pick today or a later date.";
@@ -245,7 +296,7 @@ export function previewCampaign(d: CampaignDraft, brand: Campaign["brand"], now:
     brand,
     title: d.name.trim() || "Your campaign",
     brief: d.brief.trim(),
-    type: d.type,
+    types: d.types.length > 0 ? TYPE_ORDER.filter((t) => d.types.includes(t)) : ["clipping"],
     platforms: ["tiktok"],
     state: "active",
     rates: {
@@ -255,15 +306,43 @@ export function previewCampaign(d: CampaignDraft, brand: Campaign["brand"], now:
         maxPerClipCents: t.maxPerClipCents ?? 0,
       },
     },
-    budgetCents: t.budgetCents ?? 0,
+    budgetCents: 0, // chosen at Fund
     spentCents: 0,
     creators: 0,
-    maxPerCreatorCents: t.maxPerCreatorCents ?? t.budgetCents ?? 0,
+    maxPerCreatorCents: t.maxPerCreatorCents ?? 0,
     launchedAt: now,
     fastReview: false,
-    banner: BANNER_PRESETS[d.banner] ?? BANNER_PRESETS[0],
-    rules: lines(d.rules),
+    banner: draftBanner(d),
+    rules: [...lines(d.rules), ...(d.linkInBio ? ["Add our link to your bio while the clip is up"] : [])],
     referenceFiles: lines(d.referenceLinks).length,
     joined: false,
   };
+}
+
+/** False when the browser blocks storage (some private windows): the draft then lives only in this page. */
+export function storageWorks(): boolean {
+  try {
+    localStorage.setItem("clippifi:probe", "1");
+    localStorage.removeItem("clippifi:probe");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Ids the wizard made in this tab, so a fresh, still-empty form isn't mistaken for a draft link
+// from another device ("That draft isn't on this device").
+const FRESH_KEY = "clippifi:wizard:fresh";
+export function markFreshDraft(id: string) {
+  try {
+    const ids = JSON.parse(sessionStorage.getItem(FRESH_KEY) ?? "[]") as string[];
+    sessionStorage.setItem(FRESH_KEY, JSON.stringify([...ids.slice(-19), id]));
+  } catch {}
+}
+export function isFreshDraft(id: string): boolean {
+  try {
+    return (JSON.parse(sessionStorage.getItem(FRESH_KEY) ?? "[]") as string[]).includes(id);
+  } catch {
+    return true; // storage blocked: assume it's the form just opened
+  }
 }

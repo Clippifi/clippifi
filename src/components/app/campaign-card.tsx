@@ -67,9 +67,11 @@ function CreatorsAndRate({ campaign, creatorsClassName }: { campaign: Campaign; 
 }
 
 // A campaign as creators see it on Discover and in their lists (DESIGN.md → Campaign card).
-export function CampaignCard({ campaign, now, className }: { campaign: Campaign; now?: Date; className?: string }) {
+/** `noBudget`: a draft's preview (the wizard's Review), before a budget is chosen at Fund: no
+ * budget bar and no "Almost full", which would read as $0. */
+export function CampaignCard({ campaign, now, className, noBudget }: { campaign: Campaign; now?: Date; className?: string; noBudget?: boolean }) {
   const paidFrom = easiestFirstPayoutViews(campaign);
-  const almostFull = isAlmostFull(campaign);
+  const almostFull = !noBudget && isAlmostFull(campaign);
   return (
     <Link
       href={`/c/campaigns/${campaign.id}`}
@@ -109,11 +111,17 @@ export function CampaignCard({ campaign, now, className }: { campaign: Campaign;
         <h3 title={campaign.title} className="truncate text-body leading-[22px] font-semibold tracking-[-0.01em]">
           {campaign.title}
         </h3>
-        <BudgetMeter
-          spentCents={campaign.spentCents}
-          budgetCents={campaign.budgetCents}
-          aside={<CreatorsAndRate campaign={campaign} creatorsClassName="hidden @[280px]:inline-flex" />}
-        />
+        {noBudget ? (
+          <div className="flex justify-end">
+            <CreatorsAndRate campaign={campaign} creatorsClassName="hidden" />
+          </div>
+        ) : (
+          <BudgetMeter
+            spentCents={campaign.spentCents}
+            budgetCents={campaign.budgetCents}
+            aside={<CreatorsAndRate campaign={campaign} creatorsClassName="hidden @[280px]:inline-flex" />}
+          />
+        )}
       </div>
     </Link>
   );
@@ -138,7 +146,7 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
           style={{ backgroundImage: `linear-gradient(135deg, ${campaign.banner.from}, ${campaign.banner.to})` }}
         >
           <span className="w-full bg-linear-to-t from-black/70 to-transparent pt-4 pb-1.5 text-center text-fine font-semibold text-white">
-            {TYPE_LABEL[campaign.type]}
+            {campaign.types.map((t) => TYPE_LABEL[t]).join(" · ")}
           </span>
         </span>
         <div className="flex min-h-24 min-w-0 flex-1 flex-col gap-1">

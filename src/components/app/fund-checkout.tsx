@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { CampaignBanner } from "@/components/app/campaign-banner";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { ArrowLeft, CheckCircle, Lock, Spinner, Timer, Warning } from "@/components/icons";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
-import { BANNER_PRESETS, draftTerms, estimateViews, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
+import { draftBanner, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { parseAmountCents } from "@/lib/withdraw";
@@ -17,7 +18,7 @@ import { parseAmountCents } from "@/lib/withdraw";
 export type FundCampaign = {
   id: string;
   title: string;
-  banner: { from: string; to: string };
+  banner: { from: string; to: string; image?: string };
   rateCents: number;
   /** The budget it has now: 0 for a campaign that has never been funded. */
   budgetCents: number;
@@ -32,7 +33,7 @@ const SLIDER_MAX_DOLLARS = 25_000;
 const dollars = (cents: number) => (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 const noSubscribe = () => () => {};
-function draftCampaign(raw: string | null | undefined, draftId: string | undefined): { campaign: FundCampaign; budgetCents: number | null } | null {
+function draftCampaign(raw: string | null | undefined, draftId: string | undefined): { campaign: FundCampaign; minCents: number } | null {
   const saved = draftId ? parseDrafts(raw)[draftId] : undefined;
   if (!saved) return null;
   try {
@@ -42,11 +43,12 @@ function draftCampaign(raw: string | null | undefined, draftId: string | undefin
       campaign: {
         id: "new",
         title: draft.name.trim() || "Your campaign",
-        banner: BANNER_PRESETS[draft.banner] ?? BANNER_PRESETS[0],
+        banner: draftBanner({ ...EMPTY_DRAFT, ...draft }),
         rateCents: t.rateCents ?? 0,
         budgetCents: 0,
       },
-      budgetCents: t.budgetCents,
+      // The budget is chosen here, never below one clip's or one creator's cap.
+      minCents: minBudgetCentsFor(draft),
     };
   } catch {
     return null;
@@ -77,7 +79,7 @@ export function FundCheckout({
   const campaign = given ?? fromDraft?.campaign ?? null;
   const missing = !given && stored !== undefined && !fromDraft;
   const [typed, setAmount] = useState<string | null>(null);
-  const amount = typed ?? (given && mode === "fund" ? dollars(given.budgetCents) : fromDraft?.budgetCents ? dollars(fromDraft.budgetCents) : "1,000");
+  const amount = typed ?? (given && mode === "fund" ? dollars(given.budgetCents) : "1,000");
   const [status, setStatus] = useState<FundStatus>(demo === "pending" ? "pending" : demo === "paid" ? "paid" : "idle");
   const [failed, setFailed] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -85,8 +87,15 @@ export function FundCheckout({
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const addCents = parseAmountCents(amount);
+  const minCents = fromDraft?.minCents ?? MIN_CAMPAIGN_BUDGET_CENTS;
   const error =
-    addCents === null ? "Enter an amount, like 1,000" : addCents < MIN_CAMPAIGN_BUDGET_CENTS ? `Minimum is ${MIN_LABEL}` : null;
+    addCents === null
+      ? "Enter an amount, like 1,000"
+      : addCents < minCents
+        ? minCents > MIN_CAMPAIGN_BUDGET_CENTS
+          ? `Minimum is ${formatUSD(minCents)}, your cap for one clip or creator`
+          : `Minimum is ${MIN_LABEL}`
+        : null;
   const budgetCents = addCents ?? 0;
   const feeCents = brandFeeCents(budgetCents);
   const processingCents = processingEstimateCents(budgetCents + feeCents);
@@ -171,7 +180,7 @@ export function FundCheckout({
     <Frame back={backHref} title={title} onBack={campaign.id === "new" ? () => router.back() : undefined}>
       <div className="flex flex-col overflow-hidden rounded-card bg-card">
         <div className="flex items-center gap-3 border-b border-hairline px-5 py-3.5">
-          <span aria-hidden className="size-9 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(135deg, ${campaign.banner.from}, ${campaign.banner.to})` }} />
+          <CampaignBanner banner={campaign.banner} className="aspect-auto h-9 w-16 shrink-0 rounded-thumb" />
           <span className="min-w-0">
             <span className="block truncate text-small font-semibold">{campaign.title}</span>
             <span className="flex items-center gap-1 text-caption text-muted-foreground">
@@ -201,16 +210,16 @@ export function FundCheckout({
           </div>
           <Slider
             aria-label={mode === "add" ? "Budget to add" : "Campaign budget"}
-            min={MIN_CAMPAIGN_BUDGET_CENTS / 100}
+            min={minCents / 100}
             max={Math.max(SLIDER_MAX_DOLLARS, budgetCents / 100)}
             step={50}
-            value={[Math.max(MIN_CAMPAIGN_BUDGET_CENTS / 100, budgetCents / 100)]}
+            value={[Math.max(minCents / 100, budgetCents / 100)]}
             onValueChange={([v]) => setAmount(dollars(v * 100))}
             disabled={busy}
             className="mt-3"
           />
           <p id={`${id}-amount-hint`} className={cn("text-caption", error ? "font-medium text-destructive" : "text-muted-foreground")}>
-            {error ?? `Minimum ${MIN_LABEL}${views !== null ? ` · ≈ ${formatCompact(views)} ${mode === "add" ? "more " : ""}views` : ""}`}
+            {error ?? `Minimum ${minCents > MIN_CAMPAIGN_BUDGET_CENTS ? formatUSD(minCents) : MIN_LABEL}${views !== null ? ` · ≈ ${formatCompact(views)} ${mode === "add" ? "more " : ""}views` : ""}`}
           </p>
         </div>
 

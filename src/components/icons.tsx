@@ -67,6 +67,25 @@ import {
   WarningCircle,
   X,
   XCircle,
+  Basketball as BasketballIcon,
+  Briefcase as BriefcaseIcon,
+  Cpu as CpuIcon,
+  CurrencyDollar as CurrencyDollarIcon,
+  DiceFive as DiceFiveIcon,
+  GameController as GameControllerIcon,
+  GraduationCap as GraduationCapIcon,
+  HandsPraying as HandsPrayingIcon,
+  Heartbeat as HeartbeatIcon,
+  Newspaper as NewspaperIcon,
+  PaintBrush as PaintBrushIcon,
+  ShoppingBag as ShoppingBagIcon,
+  Ticket as TicketIcon,
+  UserCircle as UserCircleIcon,
+  Crop as CropIcon,
+  ImageSquare,
+  MagnifyingGlassMinus,
+  MagnifyingGlassPlus,
+  Trash as TrashIcon,
 } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
@@ -167,6 +186,11 @@ export const TrendUp = make(TrendUpIcon, "TrendUp", "bold");
 export const Upload = make(UploadSimple, "Upload", "bold");
 export const User = make(UserIcon, "User");
 export const Video = make(VideoCamera, "Video");
+export const Crop = make(CropIcon, "Crop", "bold");
+export const ImageIcon = make(ImageSquare, "ImageIcon");
+export const Trash = make(TrashIcon, "Trash");
+export const ZoomIn = make(MagnifyingGlassPlus, "ZoomIn", "bold");
+export const ZoomOut = make(MagnifyingGlassMinus, "ZoomOut", "bold");
 export const Wallet = make(WalletIcon, "Wallet");
 export const Warning = make(WarningIcon, "Warning");
 
@@ -190,3 +214,19 @@ export const Sliders = make(SlidersHorizontal, "Sliders", "bold");
 export const Comment = make(ChatCircleIcon, "Comment");
 export const Share = make(ShareFat, "Share");
 export const Spinner = make(CircleNotch, "Spinner", "bold");
+
+// Campaign categories (src/components/app/category-picker.tsx).
+export const Basketball = make(BasketballIcon, "Basketball");
+export const Briefcase = make(BriefcaseIcon, "Briefcase");
+export const Cpu = make(CpuIcon, "Cpu");
+export const CurrencyDollar = make(CurrencyDollarIcon, "CurrencyDollar");
+export const DiceFive = make(DiceFiveIcon, "DiceFive");
+export const GameController = make(GameControllerIcon, "GameController");
+export const GraduationCap = make(GraduationCapIcon, "GraduationCap");
+export const HandsPraying = make(HandsPrayingIcon, "HandsPraying");
+export const Heartbeat = make(HeartbeatIcon, "Heartbeat");
+export const Newspaper = make(NewspaperIcon, "Newspaper");
+export const PaintBrush = make(PaintBrushIcon, "PaintBrush");
+export const ShoppingBag = make(ShoppingBagIcon, "ShoppingBag");
+export const Ticket = make(TicketIcon, "Ticket");
+export const UserCircle = make(UserCircleIcon, "UserCircle");

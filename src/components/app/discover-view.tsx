@@ -46,7 +46,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
     const rateOf = (c: Campaign) => (platform === "any" ? bestRateCents(c) : (creatorRateFor(c, platform)?.rateCents ?? 0));
     const matching = open.filter(
       (c) =>
-        (type === "all" || c.type === type) &&
+        (type === "all" || c.types.includes(type)) &&
         (platform === "any" || c.platforms.includes(platform)) &&
         (!q || `${c.title} ${c.brand.name} ${c.brief}`.toLowerCase().includes(q)),
     );
@@ -56,7 +56,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
     return matching;
   }, [open, filters, q]);
   const typeCounts = Object.fromEntries(
-    TYPE_OPTIONS.map((o) => [o.value, o.value === "all" ? open.length : open.filter((c) => c.type === o.value).length]),
+    TYPE_OPTIONS.map((o) => [o.value, o.value === "all" ? open.length : open.filter((c) => c.types.includes(o.value as Campaign["types"][number])).length]),
   ) as Record<TypeFilter, number>;
   const activeCount = activeFilterChips(filters).length;
 

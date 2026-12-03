@@ -4,6 +4,7 @@ import type { AppMode } from "@/components/app/nav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { samplePendingReviews } from "@/lib/sample-brand";
 import { BRAND_MODE } from "@/server/access";
+import { StorageOwner } from "@/components/storage-owner";
 import { requireSession } from "@/server/session";
 
 // The signed-in app frame, shared by creator mode (/c) and brand mode (/b): sidebar on wide
@@ -15,6 +16,7 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
 
   return (
     <SidebarProvider>
+      <StorageOwner userId={user.id} />
       <AppSidebar mode={mode} reviewCount={reviewCount} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
       <SidebarInset className="min-w-0">
         {/* Bottom padding on phones leaves room for the floating tab bar. Every page shares one

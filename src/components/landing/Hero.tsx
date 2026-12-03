@@ -57,10 +57,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
               style={{ animationDelay: "240ms" }}
             >
               <Link href="/login" className={`group rounded-full px-6 py-3 text-center text-sm ${btnPrimary}`}>
-                Start earning{" "}
-                <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
-                  →
-                </span>
+                Start earning
               </Link>
               <Link href="/login" className={`rounded-full px-6 py-3 text-center text-sm ${btnSecondary}`}>
                 Launch a campaign

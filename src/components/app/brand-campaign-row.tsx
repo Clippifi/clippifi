@@ -21,9 +21,12 @@ const PLATFORM_NAME = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouT
 
 // One of the brand's campaigns: what it is, how its budget is going, and the one next step
 // (fund a draft, review waiting clips, or open it). Used on brand Home and the Campaigns list.
-export function BrandCampaignRow({ item, toReview = 0 }: { item: BrandCampaign; toReview?: number }) {
+/** A draft kept on this device (the wizard's ?draft= id) until the engine stores drafts (E2). */
+export type LocalDraftLinks = { edit: string; fund: string | null };
+
+export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCampaign; toReview?: number; local?: LocalDraftLinks }) {
   const { campaign, status, clips, views } = item;
-  const href = `/b/campaigns/${campaign.id}`;
+  const href = local ? local.edit : `/b/campaigns/${campaign.id}`;
   const rates = brandRates(campaign);
 
   return (
@@ -54,8 +57,14 @@ export function BrandCampaignRow({ item, toReview = 0 }: { item: BrandCampaign; 
           <div className="min-w-0 flex-1 @[34rem]:max-w-md">
             {status === "draft" || status === "awaiting_payment" ? (
               <p className="text-small text-muted-foreground">
-                Budget: <span className="font-semibold text-foreground tabular-nums">{formatUSDCompact(campaign.budgetCents)}</span>.{" "}
-                {status === "draft" ? "Fund it to go live." : "Goes live as soon as your transfer lands."}
+                {local ? (
+                  local.fund ? "Ready to fund. You choose the budget there." : "Unfinished. Edit to pick up where you left off."
+                ) : (
+                  <>
+                    Budget: <span className="font-semibold text-foreground tabular-nums">{formatUSDCompact(campaign.budgetCents)}</span>.{" "}
+                    {status === "draft" ? "Fund it to go live." : "Goes live as soon as your transfer lands."}
+                  </>
+                )}
               </p>
             ) : (
               <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} />
@@ -69,7 +78,21 @@ export function BrandCampaignRow({ item, toReview = 0 }: { item: BrandCampaign; 
                 <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
               </dl>
             )}
-            <NextStep status={status} toReview={toReview} href={href} />
+            {local ? (
+              // Like the reference's draft row (50.png): Edit back into the wizard, Fund straight to payment.
+              <div className="flex gap-2">
+                <Button variant="secondary" asChild className="shrink-0">
+                  <Link href={local.edit}>Edit</Link>
+                </Button>
+                {local.fund && (
+                  <Button variant="brand" asChild className="shrink-0">
+                    <Link href={local.fund}>Fund</Link>
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <NextStep status={status} toReview={toReview} href={href} />
+            )}
           </div>
         </div>
       </div>

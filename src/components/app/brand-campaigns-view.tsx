@@ -2,33 +2,61 @@
 
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
+import { useMemo, useSyncExternalStore } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BrandCampaignRow } from "@/components/app/brand-campaign-row";
+import { BrandCampaignRow, type LocalDraftLinks } from "@/components/app/brand-campaign-row";
 import { EmptyState } from "@/components/app/empty-state";
 import { Megaphone, Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { draftErrors, isEmptyDraft, parseDrafts, previewCampaign, readDraftsRaw } from "@/lib/campaign-draft";
 import type { BrandCampaign, BrandCampaignStatus, PendingReview } from "@/lib/sample-brand";
+import type { Campaign } from "@/lib/sample-data";
 
-const FILTER_VALUES = ["all", "live", "setup", "ended"] as const;
+const noSubscribe = () => () => {};
+
+function localDrafts(raw: string | null, brand: Campaign["brand"]): { item: BrandCampaign; links: LocalDraftLinks }[] {
+  return Object.entries(parseDrafts(raw))
+    .filter(([, s]) => !isEmptyDraft(s.draft))
+    .sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))
+    .map(([id, s]) => {
+      const ready = Object.keys(draftErrors(s.draft, "review", s.updatedAt.slice(0, 10))).length === 0;
+      const campaign = { ...previewCampaign(s.draft, brand, new Date(s.updatedAt)), id: `draft-${id}`, title: s.draft.name.trim() || "Untitled campaign" };
+      return {
+        item: { campaign, status: "draft" as const, clips: 0, views: 0 },
+        links: {
+          edit: `/b/campaigns/new?draft=${encodeURIComponent(id)}`,
+          fund: ready ? `/b/campaigns/new/fund?draft=${encodeURIComponent(id)}` : null,
+        },
+      };
+    });
+}
+
+const FILTER_VALUES = ["all", "live", "draft", "pending", "ended"] as const;
 type Filter = (typeof FILTER_VALUES)[number];
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "live", label: "Live" },
-  { value: "setup", label: "To launch" },
+  { value: "draft", label: "Draft" },
+  { value: "pending", label: "Pending" },
   { value: "ended", label: "Ended" },
 ];
 
-// The brand's campaigns, filtered by status. Paused campaigns count under Live (they're still
-// running for clips already approved); drafts and campaigns waiting for their transfer are "To launch".
+// The brand's campaigns, filtered by status (reference 50.png). Paused campaigns count under Live
+// (still running for clips already approved); Pending is waiting for its payment to land.
 const GROUP: Record<BrandCampaignStatus, Exclude<Filter, "all">> = {
-  draft: "setup",
-  awaiting_payment: "setup",
+  draft: "draft",
+  awaiting_payment: "pending",
   live: "live",
   paused: "live",
   ended: "ended",
 };
-export function BrandCampaignsView({ campaigns, pending }: { campaigns: BrandCampaign[]; pending: PendingReview[] }) {
+export function BrandCampaignsView({ campaigns: server, pending, brand }: { campaigns: BrandCampaign[]; pending: PendingReview[]; brand: Campaign["brand"] }) {
   const [filter, setFilter] = useQueryState("show", parseAsStringLiteral(FILTER_VALUES).withDefault("all"));
+  // SAMPLE: drafts saved from the wizard on this device, newest first, until the engine stores them (E2).
+  const raw = useSyncExternalStore(noSubscribe, readDraftsRaw, () => null);
+  const local = useMemo(() => localDrafts(raw, brand), [raw, brand]);
+  const campaigns = [...local.map((l) => l.item), ...server];
+  const links = new Map(local.map((l) => [l.item.campaign.id, l.links]));
   const matches = (c: BrandCampaign, f: Filter) => f === "all" || GROUP[c.status] === f;
   const shown = campaigns.filter((c) => matches(c, filter));
 
@@ -52,7 +80,7 @@ export function BrandCampaignsView({ campaigns, pending }: { campaigns: BrandCam
         <div className="rounded-card bg-card">
           <EmptyState
             icon={<Megaphone />}
-            title={filter === "setup" ? "Nothing waiting to launch" : "No campaigns here yet"}
+            title={filter === "draft" ? "No drafts" : filter === "pending" ? "Nothing waiting for payment" : "No campaigns here yet"}
             description="Create a campaign, fund it, and creators can start posting for you."
             action={
               <Button variant="brand" asChild>
@@ -67,7 +95,7 @@ export function BrandCampaignsView({ campaigns, pending }: { campaigns: BrandCam
       ) : (
         <div className="flex flex-col gap-3">
           {shown.map((item) => (
-            <BrandCampaignRow key={item.campaign.id} item={item} toReview={pending.filter((r) => r.campaignId === item.campaign.id).length} />
+            <BrandCampaignRow key={item.campaign.id} item={item} local={links.get(item.campaign.id)} toReview={pending.filter((r) => r.campaignId === item.campaign.id).length} />
           ))}
         </div>
       )}

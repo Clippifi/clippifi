@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { sampleBrandCampaigns, samplePendingReviews } from "@/lib/sample-brand";
+import { sampleBrand, sampleBrandCampaigns, samplePendingReviews } from "@/lib/sample-brand";
 
 export const metadata: Metadata = { title: "Campaigns — Clippifi" };
 
@@ -24,7 +24,7 @@ export default function BrandCampaignsPage() {
           </Link>
         </Button>
       </div>
-      <BrandCampaignsView campaigns={sampleBrandCampaigns} pending={samplePendingReviews} />
+      <BrandCampaignsView campaigns={sampleBrandCampaigns} pending={samplePendingReviews} brand={{ name: sampleBrand.name, verified: sampleBrand.verified, hue: sampleBrand.hue }} />
     </>
   );
 }
