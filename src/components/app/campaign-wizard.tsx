@@ -699,7 +699,7 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
   ];
 
   return (
-    <div className="grid gap-6 @3xl/wizard:grid-cols-[340px_minmax(0,1fr)] @3xl/wizard:gap-8">
+    <div className="grid grid-cols-1 gap-6 @3xl/wizard:grid-cols-[340px_minmax(0,1fr)] @3xl/wizard:gap-8">
       <div className="flex flex-col gap-2.5">
         <span className="text-small text-muted-foreground">How creators see it on Discover</span>
         {/* A picture of the card: inert, so it can't be opened from here. */}
@@ -815,9 +815,21 @@ function useKeyboardOpen() {
     (onChange) => {
       const vv = window.visualViewport;
       vv?.addEventListener("resize", onChange);
-      return () => vv?.removeEventListener("resize", onChange);
+      document.addEventListener("focusin", onChange);
+      document.addEventListener("focusout", onChange);
+      return () => {
+        vv?.removeEventListener("resize", onChange);
+        document.removeEventListener("focusin", onChange);
+        document.removeEventListener("focusout", onChange);
+      };
     },
-    () => (window.visualViewport ? window.innerHeight - window.visualViewport.height > 150 : false),
+    // Open only while typing in a field: a zoomed-out page also shrinks the visual viewport,
+    // and must not hide the action bar.
+    () => {
+      const vv = window.visualViewport;
+      const typing = document.activeElement?.matches("input, textarea, [contenteditable]") ?? false;
+      return !!vv && typing && vv.scale <= 1.01 && window.innerHeight - vv.height > 150;
+    },
     () => false,
   );
 }
