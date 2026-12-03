@@ -38,7 +38,7 @@ export function RateChip({ campaign, className }: { campaign: Campaign; classNam
 function BrandLine({ campaign, now }: { campaign: Campaign; now?: Date }) {
   return (
     <>
-      <BrandMark hue={campaign.brand.hue} className="size-[18px]" />
+      <BrandMark hue={campaign.brand.hue} className="size-[1.125rem]" />
       <span className="truncate font-medium text-foreground">{campaign.brand.name}</span>
       {campaign.brand.verified && <VerifiedBadge />}
       <span className="shrink-0 whitespace-nowrap">· {formatAge(campaign.launchedAt, now)}</span>
@@ -108,7 +108,7 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
           <BrandLine campaign={campaign} now={now} />
           <PlatformIcons platforms={campaign.platforms} className="ml-auto shrink-0" />
         </div>
-        <h3 title={campaign.title} className="truncate text-body leading-[22px] font-semibold tracking-[-0.01em]">
+        <h3 title={campaign.title} className="truncate text-body leading-[1.375rem] font-semibold tracking-[-0.01em]">
           {campaign.title}
         </h3>
         {noBudget ? (
@@ -153,7 +153,7 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
           <div className="flex items-center gap-1.5 text-caption text-muted-foreground">
             <BrandLine campaign={campaign} now={now} />
           </div>
-          <h3 className="line-clamp-2 text-body leading-[21px] font-semibold tracking-[-0.01em]">{campaign.title}</h3>
+          <h3 className="line-clamp-2 text-body leading-[1.3125rem] font-semibold tracking-[-0.01em]">{campaign.title}</h3>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-1">
             <PlatformIcons platforms={campaign.platforms} />
             {campaign.joined ? (

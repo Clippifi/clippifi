@@ -18,13 +18,13 @@ export default async function PrivateBetaPage({ searchParams }: PageProps<"/priv
       <section className="flex w-full max-w-lg flex-col items-center gap-5 rounded-card bg-card p-6 text-center sm:p-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold tracking-tight">We&apos;re in private beta</h1>
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-[0.9375rem] text-muted-foreground">
             Clippifi is open to invited creators and brands for now. Join the waitlist and we&apos;ll email you as soon as
             there&apos;s a spot.
           </p>
         </div>
         <WaitlistForm defaultEmail={typeof email === "string" ? email : ""} />
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[0.8125rem] text-muted-foreground">
           Already invited?{" "}
           <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
             Sign in

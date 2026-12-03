@@ -41,7 +41,7 @@ function Switch({
         {thumbIcon && (
           <SwitchIconPrimitive
             position="thumb"
-            className="absolute [&_svg]:size-[9px] left-1/2 top-1/2 -translate-1/2 dark:text-neutral-500 text-neutral-400"
+            className="absolute [&_svg]:size-[0.5625rem] left-1/2 top-1/2 -translate-1/2 dark:text-neutral-500 text-neutral-400"
           >
             {thumbIcon}
           </SwitchIconPrimitive>
@@ -51,7 +51,7 @@ function Switch({
       {startIcon && (
         <SwitchIconPrimitive
           position="left"
-          className="absolute [&_svg]:size-[9px] left-0.5 top-1/2 -translate-y-1/2 dark:text-neutral-500 text-neutral-400"
+          className="absolute [&_svg]:size-[0.5625rem] left-0.5 top-1/2 -translate-y-1/2 dark:text-neutral-500 text-neutral-400"
         >
           {startIcon}
         </SwitchIconPrimitive>
@@ -59,7 +59,7 @@ function Switch({
       {endIcon && (
         <SwitchIconPrimitive
           position="right"
-          className="absolute [&_svg]:size-[9px] right-0.5 top-1/2 -translate-y-1/2 dark:text-neutral-400 text-neutral-500"
+          className="absolute [&_svg]:size-[0.5625rem] right-0.5 top-1/2 -translate-y-1/2 dark:text-neutral-400 text-neutral-500"
         >
           {endIcon}
         </SwitchIconPrimitive>

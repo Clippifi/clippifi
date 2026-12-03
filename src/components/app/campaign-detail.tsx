@@ -176,9 +176,9 @@ function CampaignHero({
           <span className="truncate">{campaign.brand.name}</span>
           {campaign.brand.verified && <VerifiedBadge />}
         </p>
-        <h1 className="text-[26px] leading-8 font-bold tracking-[-0.025em] text-balance sm:text-[30px] sm:leading-9">{campaign.title}</h1>
+        <h1 className="text-[1.625rem] leading-8 font-bold tracking-[-0.025em] text-balance sm:text-[1.875rem] sm:leading-9">{campaign.title}</h1>
         <div>
-          <p className={cn("text-body leading-[22px] text-white/80", !expanded && "line-clamp-2")}>{campaign.brief}</p>
+          <p className={cn("text-body leading-[1.375rem] text-white/80", !expanded && "line-clamp-2")}>{campaign.brief}</p>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
@@ -254,7 +254,7 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
                     <Icon className="size-4 shrink-0" />
                     {name}
                   </span>
-                  <span className={cn(cell, "pt-1.5 text-[16px] font-bold @md:pt-3", rate.rateCents === best ? "text-success" : "text-foreground")}>
+                  <span className={cn(cell, "pt-1.5 text-[1rem] font-bold @md:pt-3", rate.rateCents === best ? "text-success" : "text-foreground")}>
                     {formatUSD(rate.rateCents)}
                   </span>
                   <span className={cn(cell, "pt-1.5 text-caption font-medium whitespace-nowrap @md:pt-3 @md:text-small")}>
@@ -267,7 +267,7 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
           </ul>
         </div>
       </div>
-      <p className="text-caption leading-[18px] text-muted-foreground">
+      <p className="text-caption leading-[1.125rem] text-muted-foreground">
         Rates are what you take home, after Clippifi&apos;s 10% fee. Views come from each platform&apos;s own count. You can
         earn up to <span className="font-semibold text-foreground tabular-nums">{formatUSD(takeHomeCents(campaign.maxPerCreatorCents))}</span> in
         this campaign.
@@ -306,14 +306,14 @@ function HowYouEarn({ now }: { now: Date }) {
               </span>
               <div className="min-w-0">
                 <p className="text-fine font-medium text-muted-foreground tabular-nums">{step.when}</p>
-                <p className="text-body leading-[22px] font-semibold">{step.title}</p>
-                <p className="text-caption leading-[18px] text-muted-foreground">{step.text}</p>
+                <p className="text-body leading-[1.375rem] font-semibold">{step.title}</p>
+                <p className="text-caption leading-[1.125rem] text-muted-foreground">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
       </div>
-      <p className="border-t border-hairline pt-3 text-caption leading-[18px] text-muted-foreground">
+      <p className="border-t border-hairline pt-3 text-caption leading-[1.125rem] text-muted-foreground">
         <span className="font-semibold text-foreground">Keep your clip public until {date(33)}.</span> Deleting or hiding it earlier cancels its unpaid earnings.
       </p>
     </CampaignSection>
@@ -327,7 +327,7 @@ function RulesAndFiles({ campaign, joined, action }: { campaign: Campaign; joine
     return (
       <section className="flex flex-col gap-3 rounded-card border border-dashed border-hairline p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2.5 text-body font-semibold">
-          <Lock className="size-[18px] shrink-0 text-muted-foreground" />
+          <Lock className="size-[1.125rem] shrink-0 text-muted-foreground" />
           Join to unlock {rules} rule{rules === 1 ? "" : "s"} and {files} file{files === 1 ? "" : "s"}
         </p>
         {action}
@@ -339,13 +339,13 @@ function RulesAndFiles({ campaign, joined, action }: { campaign: Campaign; joine
       <ul className="divide-y divide-hairline rounded-inner border border-hairline">
         {campaign.rules.map((rule) => (
           <li key={rule} className="flex items-start gap-2.5 px-3 py-2.5 text-body">
-            <CheckCircle className="mt-0.5 size-[18px] shrink-0 text-success" />
+            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success" />
             {rule}
           </li>
         ))}
         {Array.from({ length: files }, (_, i) => (
           <li key={i} className="flex items-center gap-2.5 px-3 py-2.5 text-body">
-            <File className="size-[18px] shrink-0 text-muted-foreground" />
+            <File className="size-[1.125rem] shrink-0 text-muted-foreground" />
             Reference file {i + 1}
             <span className="ml-auto text-caption text-muted-foreground">Sample</span>
           </li>
@@ -439,8 +439,8 @@ function JoinSheet({
           "Follow the brand's rules (you'll see all of them after joining).",
           "Keep each clip public for about 33 days.",
         ].map((t) => (
-          <li key={t} className="flex items-start gap-2.5 text-body leading-[22px]">
-            <CheckCircle className="mt-0.5 size-[18px] shrink-0 text-success" />
+          <li key={t} className="flex items-start gap-2.5 text-body leading-[1.375rem]">
+            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success" />
             {t}
           </li>
         ))}

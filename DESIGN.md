@@ -200,6 +200,7 @@ come from `platform-icons.tsx` and sit on their brand-coloured tiles.
   `warning`, `destructive`, `info`. Always a word, never colour alone.
 - **Dialog** and **Drawer** (Vaul): use them through `Confirm` (below), or directly for
   bigger flows. Drawers on phones, dialogs on larger screens.
+- **Sizes are rem, never px**: text tokens, spacing and one-off sizes (`text-[1.25rem]`, not `text-[20px]`), so they follow the base and the person's own text size. **Base size on narrow phones**: 100% at 400px wide and up, easing to 91% at 360px (Chrome on a 1080px Android reports 360px wide, Firefox 432px), so small screens breathe. Set once on `html` in globals.css.
 - **Toasts**: Sonner (`toast.success`, `toast.error`), one short past-tense sentence. Top middle on every screen (the bottom holds the phone tab bar and fixed action bars).
 - **Skeleton** for loading states that mirror the real layout.
 - **Sidebar** (`ui/sidebar`): desktop navigation.

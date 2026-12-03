@@ -45,9 +45,9 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
                     transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 )}
-                <Icon className="relative size-[22px]" />
+                <Icon className="relative size-[1.375rem]" />
                 {count === "review" && waiting > 0 && (
-                  <span aria-hidden className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[10px] leading-none font-semibold text-background tabular-nums">
+                  <span aria-hidden className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[0.625rem] leading-none font-semibold text-background tabular-nums">
                     {waiting}
                   </span>
                 )}
@@ -64,7 +64,7 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
             aria-expanded={openMobile}
             className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 active:text-foreground"
           >
-            <Menu className="size-[22px]" />
+            <Menu className="size-[1.375rem]" />
           </button>
         </li>
       </ul>

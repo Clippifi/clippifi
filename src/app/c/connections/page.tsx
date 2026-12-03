@@ -191,7 +191,7 @@ function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
                 {timeAgo(video.createdAt)}
               </span>
               <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-3 text-white">
-                <span className="line-clamp-2 text-caption leading-[18px] font-medium">{video.title}</span>
+                <span className="line-clamp-2 text-caption leading-[1.125rem] font-medium">{video.title}</span>
                 <span className="flex items-center gap-3 text-fine text-white/80 tabular-nums">
                   <span className="flex items-center gap-1">
                     <Eye className="size-3.5" />

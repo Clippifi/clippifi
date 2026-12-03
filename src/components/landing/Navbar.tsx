@@ -49,7 +49,7 @@ export default function Navbar({ privateBeta = false }: { privateBeta?: boolean 
               href={dashboardHref}
               className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${btnPrimary}`}
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[10px] font-bold">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[0.625rem] font-bold">
                 {initials}
               </span>
               Dashboard

@@ -177,13 +177,13 @@ export function SubmitClip({
                 {links.map((link, i) => (
                   <li key={`${link.url}-${i}`} className="flex items-start gap-2.5 px-3 py-2.5">
                     {link.ok ? (
-                      <CheckCircle className="mt-px size-[18px] shrink-0 text-success" />
+                      <CheckCircle className="mt-px size-[1.125rem] shrink-0 text-success" />
                     ) : (
-                      <ErrorCircle className="mt-px size-[18px] shrink-0 text-destructive" />
+                      <ErrorCircle className="mt-px size-[1.125rem] shrink-0 text-destructive" />
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-small font-medium">{link.url}</span>
-                      <span className="block text-caption leading-[18px] text-muted-foreground">{link.ok ? "Ready to submit" : link.reason}</span>
+                      <span className="block text-caption leading-[1.125rem] text-muted-foreground">{link.ok ? "Ready to submit" : link.reason}</span>
                     </span>
                   </li>
                 ))}
@@ -195,7 +195,7 @@ export function SubmitClip({
       </Step>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-caption leading-[18px] text-muted-foreground">Keep every clip public for about 33 days to get paid in full.</p>
+        <p className="text-caption leading-[1.125rem] text-muted-foreground">Keep every clip public for about 33 days to get paid in full.</p>
         <Button variant="brand" size="lg" disabled={count === 0} onClick={() => {
           setSubmitted(count);
           setVideoId("");
@@ -221,7 +221,7 @@ function ClipChecks({ checks }: { checks: ClipCheck[] }) {
             <span className={cn("min-w-0 flex-1", check.state === "idle" && "text-muted-foreground")}>
               {check.label}
               {check.detail && (
-                <span className={cn("block text-caption leading-[18px]", check.state === "fail" ? "text-destructive" : "text-muted-foreground")}>
+                <span className={cn("block text-caption leading-[1.125rem]", check.state === "fail" ? "text-destructive" : "text-muted-foreground")}>
                   {check.detail}
                 </span>
               )}

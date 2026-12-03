@@ -112,11 +112,11 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
       <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
         <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-          {campaign && <BrandMark hue={campaign.brand.hue} className="size-[18px]" />}
+          {campaign && <BrandMark hue={campaign.brand.hue} className="size-[1.125rem]" />}
           <span className="truncate font-medium text-foreground">{campaign?.brand.name}</span>
           <span className="shrink-0 whitespace-nowrap">· {formatAge(clip.postedAt, now)}</span>
         </span>
-        <span className="line-clamp-2 text-body leading-[21px] font-semibold tracking-[-0.01em]">{clip.title}</span>
+        <span className="line-clamp-2 text-body leading-[1.3125rem] font-semibold tracking-[-0.01em]">{clip.title}</span>
         {clip.status === "in_review" && (
           <span className="text-caption text-muted-foreground">
             {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}
@@ -195,7 +195,7 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
       <dl className="grid grid-cols-3 divide-x divide-hairline rounded-inner border border-hairline">
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 px-3 py-3">
-            <dd className="truncate text-body leading-[22px] font-bold tabular-nums">{stat.value}</dd>
+            <dd className="truncate text-body leading-[1.375rem] font-bold tabular-nums">{stat.value}</dd>
             <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
           </div>
         ))}

@@ -75,7 +75,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
                 <span key={name} className="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   {name}
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+                    className={`rounded-full px-2 py-0.5 text-[0.625rem] font-medium uppercase tracking-wide ${
                       status === "Live"
                         ? "bg-brand-400 text-slate-900"
                         : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-400"
@@ -174,7 +174,7 @@ function ClipCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/40" />
       <div className="relative flex h-full flex-col justify-between p-3">
         <div className="flex items-center justify-between">
-          <span className="rounded-md bg-black/50 px-1.5 py-0.5 text-[10px] font-medium text-white">
+          <span className="rounded-md bg-black/50 px-1.5 py-0.5 text-[0.625rem] font-medium text-white">
             {duration}
           </span>
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -191,13 +191,13 @@ function ClipCard({
             <p className="text-sm font-semibold leading-tight text-white">{title}</p>
           )}
           <div className="mt-1 flex items-center justify-between">
-            <span className="flex items-center gap-1 text-[11px] text-slate-300">
+            <span className="flex items-center gap-1 text-[0.6875rem] text-slate-300">
               <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
               {author}
               <span className="text-sky-400">✓</span>
             </span>
             {likes && (
-              <span className="flex items-center gap-1 text-[11px] text-slate-300">
+              <span className="flex items-center gap-1 text-[0.6875rem] text-slate-300">
                 <Eye className="h-3 w-3" /> {likes}
               </span>
             )}

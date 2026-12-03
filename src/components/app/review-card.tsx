@@ -123,7 +123,7 @@ export function ClipVideo({
       <p
         className={cn(
           "absolute inset-x-0 text-center font-bold [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]",
-          thumb ? "top-[22%] line-clamp-4 px-3 text-small leading-[17px]" : "top-[20%] px-6 text-[15px] leading-5",
+          thumb ? "top-[22%] line-clamp-4 px-3 text-small leading-[1.0625rem]" : "top-[20%] px-6 text-[0.9375rem] leading-5",
         )}
       >
         {clip.title}

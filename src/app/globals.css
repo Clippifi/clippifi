@@ -12,23 +12,23 @@
 @theme {
   /* Type scale (DESIGN.md → Type). Phone sizes here; one step up from 768px below. Use these,
      not raw pixel sizes, so small text stays small and the hierarchy reads at a glance. */
-  --text-fine: 11px;
-  --text-fine--line-height: 15px;
-  --text-caption: 12px;
-  --text-caption--line-height: 16px;
-  --text-small: 13px;
-  --text-small--line-height: 18px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-subhead: 16px;
-  --text-subhead--line-height: 22px;
+  --text-fine: 0.6875rem;
+  --text-fine--line-height: 0.9375rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-subhead: 1rem;
+  --text-subhead--line-height: 1.375rem;
   /* Headings and key numbers: calmer on phones so screens breathe, full size from 768px. */
-  --text-section: 16px;
-  --text-section--line-height: 22px;
-  --text-stat: 20px;
-  --text-stat--line-height: 26px;
-  --text-page: 22px;
-  --text-page--line-height: 28px;
+  --text-section: 1rem;
+  --text-section--line-height: 1.375rem;
+  --text-stat: 1.25rem;
+  --text-stat--line-height: 1.625rem;
+  --text-page: 1.375rem;
+  --text-page--line-height: 1.75rem;
 
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
@@ -211,6 +211,11 @@
 }
 
 html {
+  /* The base size every rem (text tokens, spacing, sizes) is built from. Narrow phones get a
+     slightly smaller base so screens breathe: 100% at 400px wide and up, easing to 91% at 360px
+     (Chrome on a 1080px Android reports 360px; Firefox on the same phone 432px). A percentage,
+     so a person's own browser text size still applies. Breakpoints in rem are unaffected. */
+  font-size: clamp(91%, calc(91% + (100vw - 360px) * 0.036), 100%);
   scroll-behavior: smooth;
   /* Inter's optical size follows the text size automatically. */
   font-optical-sizing: auto;
@@ -452,22 +457,22 @@ body {
 /* Type scale, from tablet up: each step one size larger than on phones. */
 @media (width >= 48rem) {
   :root {
-    --text-fine: 12px;
-    --text-fine--line-height: 16px;
-    --text-caption: 13px;
-    --text-caption--line-height: 18px;
-    --text-small: 14px;
-    --text-small--line-height: 20px;
-    --text-body: 15px;
-    --text-body--line-height: 22px;
-    --text-subhead: 17px;
-    --text-subhead--line-height: 24px;
-    --text-section: 20px;
-    --text-section--line-height: 28px;
-    --text-stat: 26px;
-    --text-stat--line-height: 32px;
-    --text-page: 28px;
-    --text-page--line-height: 34px;
+    --text-fine: 0.75rem;
+    --text-fine--line-height: 1rem;
+    --text-caption: 0.8125rem;
+    --text-caption--line-height: 1.125rem;
+    --text-small: 0.875rem;
+    --text-small--line-height: 1.25rem;
+    --text-body: 0.9375rem;
+    --text-body--line-height: 1.375rem;
+    --text-subhead: 1.0625rem;
+    --text-subhead--line-height: 1.5rem;
+    --text-section: 1.25rem;
+    --text-section--line-height: 1.75rem;
+    --text-stat: 1.625rem;
+    --text-stat--line-height: 2rem;
+    --text-page: 1.75rem;
+    --text-page--line-height: 2.125rem;
   }
 }
 

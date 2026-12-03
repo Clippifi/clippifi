@@ -79,7 +79,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
         {/* Phones: search and one Filters button. Wider screens: the type tabs fit too. */}
         <div className="flex items-center gap-2 md:gap-3">
           <div className="relative min-w-0 flex-1 md:max-w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
               value={query}

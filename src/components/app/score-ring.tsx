@@ -39,7 +39,7 @@ export default function ScoreRing({
       </ResponsiveContainer>
       <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-fine text-muted-foreground">{label}</span>
-        <span className="text-[26px] leading-8 font-semibold tracking-[-0.02em] tabular-nums">{display ?? value}</span>
+        <span className="text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] tabular-nums">{display ?? value}</span>
       </div>
     </div>
   );

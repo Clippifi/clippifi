@@ -251,7 +251,7 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
                 </div>
                 {w.status === "failed" && (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-caption leading-[18px] text-muted-foreground">{w.failureReason}</p>
+                    <p className="text-caption leading-[1.125rem] text-muted-foreground">{w.failureReason}</p>
                     {/* SAMPLE: retries arrive with the engine (E5). */}
                     <Button
                       variant="secondary"
@@ -315,7 +315,7 @@ function PayoutAccountCard({ account, identityVerified, now }: { account: Payout
         {/* SAMPLE: the identity check opens with real payouts (E5); the payment partner runs it. */}
         {identityVerified ? <Badge variant="success">Verified</Badge> : <Badge variant="warning">To do</Badge>}
       </div>
-      <p className="text-caption leading-[18px] text-muted-foreground">
+      <p className="text-caption leading-[1.125rem] text-muted-foreground">
         Nigerian bank accounts for now, in the same name as your verified identity. More countries are coming.
       </p>
     </section>

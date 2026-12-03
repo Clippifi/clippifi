@@ -118,7 +118,7 @@ export function AppSidebar({
                       <span>{item.title}</span>
                       {item.count === "review" && waiting > 0 && (
                         // Collapsed sidebar: the number sits on the icon.
-                        <span aria-hidden className="absolute top-0.5 right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[10px] leading-none font-semibold text-background tabular-nums group-data-[collapsible=icon]:flex">
+                        <span aria-hidden className="absolute top-0.5 right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full bg-foreground px-1 text-[0.625rem] leading-none font-semibold text-background tabular-nums group-data-[collapsible=icon]:flex">
                           {waiting}
                         </span>
                       )}

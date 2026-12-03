@@ -13,16 +13,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CheckCircle className="size-[18px]" />
+          <CheckCircle className="size-[1.125rem]" />
         ),
         info: (
-          <Info className="size-[18px]" />
+          <Info className="size-[1.125rem]" />
         ),
         warning: (
-          <Warning className="size-[18px]" />
+          <Warning className="size-[1.125rem]" />
         ),
         error: (
-          <ErrorCircle className="size-[18px]" />
+          <ErrorCircle className="size-[1.125rem]" />
         ),
         loading: (
           <Spinner className="size-4 animate-spin" />
@@ -46,9 +46,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast gap-3! px-4! py-3.5! text-[14px]! shadow-[0_8px_30px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.08)]!",
+          toast: "cn-toast gap-3! px-4! py-3.5! text-[0.875rem]! shadow-[0_8px_30px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.08)]!",
           title: "font-semibold!",
-          description: "text-muted-foreground! text-[13px]!",
+          description: "text-muted-foreground! text-[0.8125rem]!",
           success: "[&_[data-icon]]:text-success",
           error: "[&_[data-icon]]:text-destructive",
           warning: "[&_[data-icon]]:text-warning",

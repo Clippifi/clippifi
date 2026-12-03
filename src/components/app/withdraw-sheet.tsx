@@ -112,7 +112,7 @@ export function WithdrawSheet({
           Amount in USD
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[20px] font-semibold text-muted-foreground">$</span>
+          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[1.25rem] font-semibold text-muted-foreground">$</span>
           <Input
             id="withdraw-amount"
             inputMode="decimal"
@@ -120,7 +120,7 @@ export function WithdrawSheet({
             value={text}
             onChange={(e) => setText(e.target.value)}
             aria-invalid={amountCents === null || Boolean(message) || undefined}
-            className="h-14 rounded-inner border-hairline bg-transparent pr-20 pl-9 text-[22px] font-semibold tabular-nums md:text-[22px] dark:bg-transparent"
+            className="h-14 rounded-inner border-hairline bg-transparent pr-20 pl-9 text-[1.375rem] font-semibold tabular-nums md:text-[1.375rem] dark:bg-transparent"
           />
           <Button
             variant="secondary"

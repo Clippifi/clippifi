@@ -23,7 +23,7 @@ export function MoneyHero({
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-4 [&>*:last-child:not(:first-child)]:shrink-0">
         <div className="min-w-0">
           <p className="text-small font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 text-[30px] leading-[40px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[40px] sm:leading-[44px]">{amount}</p>
+          <p className="mt-1 text-[1.875rem] leading-[2.5rem] font-semibold tracking-[-0.03em] tabular-nums sm:text-[2.5rem] sm:leading-[2.75rem]">{amount}</p>
           {estimate && <p className="mt-1 text-caption text-muted-foreground tabular-nums">{estimate}</p>}
         </div>
         {action}

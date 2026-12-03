@@ -16,8 +16,8 @@ const tones = {
 
 // px and radius match the tokens (thumb 8, inner 10); the squircle draws them as G2 corners.
 const sizes = {
-  sm: { className: "size-9 rounded-thumb [&_svg]:size-[18px]", px: 36, radius: 8 },
-  md: { className: "size-11 rounded-inner [&_svg]:size-[22px]", px: 44, radius: 10 },
+  sm: { className: "size-9 rounded-thumb [&_svg]:size-[1.125rem]", px: 36, radius: 8 },
+  md: { className: "size-11 rounded-inner [&_svg]:size-[1.375rem]", px: 44, radius: 10 },
   lg: { className: "size-14 rounded-inner [&_svg]:size-7", px: 56, radius: 10 },
 } as const;
 

@@ -195,7 +195,7 @@ export function FundCheckout({
             {mode === "add" ? "Budget to add" : "Campaign budget"}
           </label>
           <div className="flex items-baseline justify-center gap-1">
-            <span aria-hidden className="text-[32px] font-semibold text-muted-foreground">$</span>
+            <span aria-hidden className="text-[2rem] font-semibold text-muted-foreground">$</span>
             <input
               id={`${id}-amount`}
               inputMode="decimal"
@@ -205,7 +205,7 @@ export function FundCheckout({
               aria-invalid={Boolean(error)}
               aria-describedby={`${id}-amount-hint`}
               disabled={busy}
-              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-[48px] [field-sizing:content] leading-none font-semibold tracking-[-0.03em] tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-[3rem] [field-sizing:content] leading-none font-semibold tracking-[-0.03em] tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
           <Slider

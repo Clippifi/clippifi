@@ -29,9 +29,9 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
     <section className="flex flex-col gap-5 rounded-card bg-card p-5">
       <div>
         <p className="text-small font-medium text-muted-foreground">You earn on {PLATFORM_NAME[platform]}</p>
-        <p className="text-[26px] leading-8 sm:text-[30px] sm:leading-9 font-bold tracking-[-0.025em] tabular-nums">
+        <p className="text-[1.625rem] leading-8 sm:text-[1.875rem] sm:leading-9 font-bold tracking-[-0.025em] tabular-nums">
           {formatUSD(rate.rateCents)}
-          <span className="text-[16px] font-medium text-muted-foreground"> per 1,000 views</span>
+          <span className="text-[1rem] font-medium text-muted-foreground"> per 1,000 views</span>
         </p>
       </div>
 
@@ -54,7 +54,7 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
           <span className="min-w-0 truncate text-small text-muted-foreground">
             If one clip gets <span className="font-semibold text-foreground tabular-nums">{formatCompact(views)}</span> views
           </span>
-          <span className="shrink-0 text-[20px] font-bold text-success tabular-nums">{formatUSD(earned)}</span>
+          <span className="shrink-0 text-[1.25rem] font-bold text-success tabular-nums">{formatUSD(earned)}</span>
         </div>
         <Slider value={[views]} min={0} max={maxViews} step={500} onValueChange={([v]) => setWanted(v)} aria-label="Views on one clip" />
         <p className="line-clamp-2 min-h-8 text-fine leading-4 text-muted-foreground">

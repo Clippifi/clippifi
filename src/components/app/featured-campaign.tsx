@@ -23,10 +23,10 @@ export function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
           {campaign.brand.name}
           {campaign.brand.verified && <VerifiedBadge />}
         </span>
-        <h2 className="text-[20px] leading-[26px] font-bold tracking-[-0.02em] text-balance sm:text-[30px] sm:leading-9 md:text-[34px] md:leading-10 lg:text-[36px] lg:leading-[42px]">
+        <h2 className="text-[1.25rem] leading-[1.625rem] font-bold tracking-[-0.02em] text-balance sm:text-[1.875rem] sm:leading-9 md:text-[2.125rem] md:leading-10 lg:text-[2.25rem] lg:leading-[2.625rem]">
           {campaign.title}
         </h2>
-        <p className="text-caption leading-[19px] text-white/80 tabular-nums sm:text-body sm:leading-[22px]">
+        <p className="text-caption leading-[1.1875rem] text-white/80 tabular-nums sm:text-body sm:leading-[1.375rem]">
           {campaign.types.map((t) => TYPE_LABEL[t]).join(" · ")} · <span className="font-semibold text-brand">{ratesDiffer(campaign) ? "Up to " : ""}{formatRate(bestRateCents(campaign))}</span> ·{" "}
           {formatUSDCompact(campaign.spentCents)} / {formatUSDCompact(campaign.budgetCents)}
         </p>

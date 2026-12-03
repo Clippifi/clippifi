@@ -94,7 +94,7 @@ export function TopClippers({ campaign, clippers, joined }: { campaign: Campaign
                 Join to see
               </span>
             )}
-            <span className="text-[16px] leading-5 font-bold text-success tabular-nums">{earningsTier(clipper.earnedCents)}</span>
+            <span className="text-[1rem] leading-5 font-bold text-success tabular-nums">{earningsTier(clipper.earnedCents)}</span>
           </li>
         ))}
       </ol>
@@ -130,7 +130,7 @@ export function BrandTrust({ campaign, brand }: { campaign: Campaign; brand: Pro
       <dl className="grid grid-cols-3 divide-x divide-hairline rounded-inner border border-hairline">
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 px-3 py-3.5">
-            <dd className="text-[18px] sm:text-[20px] leading-6 font-bold tracking-[-0.02em] tabular-nums">{stat.value}</dd>
+            <dd className="text-[1.125rem] sm:text-[1.25rem] leading-6 font-bold tracking-[-0.02em] tabular-nums">{stat.value}</dd>
             <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
           </div>
         ))}
