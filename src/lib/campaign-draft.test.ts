@@ -13,6 +13,7 @@ const good: CampaignDraft = {
   tag: "@studionine",
   soundUrl: "https://www.tiktok.com/music/original-sound-123",
   thumbnail: "data:image/jpeg;base64,AA",
+  minPayout: "5",
   referenceLinks: [{ url: "https://drive.google.com/folder/abc", label: "" }],
   sourceLinks: [{ url: "https://drive.google.com/folder/videos", label: "" }],
 };
@@ -20,7 +21,7 @@ const good: CampaignDraft = {
 describe("campaign draft", () => {
   it("reads the typed money terms", () => {
     expect(draftTerms(good)).toEqual({ rateCents: 150, minPayoutCents: 500, maxPerClipCents: 10_000, maxPerCreatorCents: null, maxPosts: null });
-    expect(draftTerms({ ...good, rate: "abc", minPayout: "", maxPosts: "3" })).toMatchObject({ rateCents: null, minPayoutCents: 0, maxPosts: 3 });
+    expect(draftTerms({ ...good, rate: "abc", minPayout: "", maxPosts: "3" })).toMatchObject({ rateCents: null, minPayoutCents: null, maxPosts: 3 });
   });
 
   it("estimates the views a budget buys and the payout at the minimum", () => {
@@ -37,7 +38,7 @@ describe("campaign draft", () => {
   it("only checks the step being left, except Review, which checks everything", () => {
     expect(Object.keys(draftErrors(EMPTY_DRAFT, "basics", TODAY)).sort()).toEqual(["category", "name", "thumbnail", "types"]);
     expect(Object.keys(draftErrors(EMPTY_DRAFT, "brief", TODAY)).sort()).toEqual(["brief", "referenceLinks"]);
-    expect(draftErrors(EMPTY_DRAFT, "earn", TODAY)).toEqual({});
+    expect(Object.keys(draftErrors(EMPTY_DRAFT, "earn", TODAY))).toEqual(["minPayout"]); // no pre-filled min payout
     expect(Object.keys(draftErrors(EMPTY_DRAFT, "review", TODAY))).toContain("name");
   });
 
@@ -74,10 +75,13 @@ describe("campaign draft", () => {
   it("blocks money terms that can't work", () => {
     const errs = (patch: Partial<CampaignDraft>) => draftErrors({ ...good, ...patch }, "earn", TODAY);
     expect(errs({ rate: "0.05" }).rate).toMatch(/\$0\.10 to \$50/);
-    expect(errs({ minPayout: "100", maxPerClip: "100" }).minPayout).toMatch(/less than the max payout/);
-    // $200 at $1.50/1K needs 133,334 views: over the 100K cap, so nobody could ever reach it.
-    expect(errs({ minPayout: "200", maxPerClip: "300" }).minPayout).toMatch(/100K/);
-    expect(errs({ minPayout: "0" }).minPayout).toBeUndefined();
+    expect(errs({ minPayout: "15", maxPerClip: "10" }).minPayout).toMatch(/less than the max payout/);
+    // The brand picks $1 to $20; empty isn't allowed (no pre-filled default).
+    expect(errs({ minPayout: "" }).minPayout).toMatch(/\$1 to \$20/);
+    expect(errs({ minPayout: "0.50" }).minPayout).toMatch(/\$1 to \$20/);
+    expect(errs({ minPayout: "25", maxPerClip: "300" }).minPayout).toMatch(/\$1 to \$20/);
+    expect(errs({ minPayout: "1" }).minPayout).toBeUndefined();
+    expect(errs({ minPayout: "20" }).minPayout).toBeUndefined();
     expect(errs({ maxPosts: "0" }).maxPosts).toBeDefined();
     expect(errs({ maxPosts: "5" }).maxPosts).toBeUndefined();
     expect(errs({ maxPerCreator: "50" }).maxPerCreator).toMatch(/cap per clip/);

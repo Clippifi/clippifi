@@ -67,9 +67,10 @@ export const RULES_MAX = 10;
 /** Rates per 1,000 views a brand can set: $0.10 to $50. */
 export const MIN_RATE_CENTS = 10;
 export const MAX_RATE_CENTS = 5_000;
-/** A clip must reach its min payout within this many views, so no brand can set a minimum
- * nobody reaches (PRODUCT.md 2026-12-03). */
-export const MIN_PAYOUT_MAX_VIEWS = 100_000;
+/** The min payout a brand can set: $1 to $20 (PRODUCT.md 2026-12-03). The brand picks it;
+ * a higher threshold invites fewer creators. */
+export const MIN_PAYOUT_FLOOR_CENTS = 100;
+export const MIN_PAYOUT_CEILING_CENTS = 2_000;
 export const MAX_POSTS_LIMIT = 100;
 
 /** A link the brand gave creators, with a name for links we don't recognise. */
@@ -124,7 +125,7 @@ export const EMPTY_DRAFT: CampaignDraft = {
   soundUrl: "",
   referenceLinks: [],
   rate: "1.50",
-  minPayout: "5",
+  minPayout: "", // the brand chooses; no pre-filled default
   maxPerClip: "100",
   maxPerCreator: "",
   maxPosts: "",
@@ -231,7 +232,7 @@ export function parseViews(text: string): number | null {
 export function draftTerms(d: CampaignDraft) {
   return {
     rateCents: parseAmountCents(d.rate),
-    minPayoutCents: d.minPayout.trim() === "" ? 0 : parseAmountCents(d.minPayout),
+    minPayoutCents: parseAmountCents(d.minPayout),
     maxPerClipCents: parseAmountCents(d.maxPerClip),
     maxPerCreatorCents: d.maxPerCreator.trim() === "" ? null : parseAmountCents(d.maxPerCreator),
     maxPosts: d.maxPosts.trim() === "" ? null : parseViews(d.maxPosts),
@@ -295,10 +296,9 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
 
     if (t.maxPerClipCents === null) e.maxPerClip = "Enter an amount like 100.";
 
-    if (t.minPayoutCents === null) e.minPayout = "Enter an amount like 5, or 0.";
+    if (t.minPayoutCents === null) e.minPayout = "Enter an amount from $1 to $20.";
+    else if (t.minPayoutCents < MIN_PAYOUT_FLOOR_CENTS || t.minPayoutCents > MIN_PAYOUT_CEILING_CENTS) e.minPayout = "Pick from $1 to $20.";
     else if (t.maxPerClipCents !== null && t.minPayoutCents >= t.maxPerClipCents) e.minPayout = "Make it less than the max payout.";
-    else if (t.rateCents !== null && t.rateCents > 0 && viewsFor(t.minPayoutCents, t.rateCents) > MIN_PAYOUT_MAX_VIEWS)
-      e.minPayout = "That needs over 100K views. Lower it.";
 
     if (t.maxPosts !== null || d.maxPosts.trim() !== "") {
       if (t.maxPosts === null || t.maxPosts < 1 || t.maxPosts > MAX_POSTS_LIMIT) e.maxPosts = `Enter 1 to ${MAX_POSTS_LIMIT}, or leave it empty.`;

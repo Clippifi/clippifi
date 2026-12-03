@@ -599,7 +599,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             label="Min payout"
             htmlFor={id("minPayout")}
             error={errors.minPayout}
-            help={minViews === null ? "Clips earn from here." : minViews === 0 ? "Every view pays." : `About ${formatCompact(minViews)} views`}
+            help={minViews === null ? "$1 to $20. Higher means fewer creators." : `About ${formatCompact(minViews)} views`}
           >
             <MoneyInput field="minPayout" draft={draft} set={set} errors={errors} placeholder="5" />
           </FormField>
