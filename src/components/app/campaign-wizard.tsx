@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { parseAsString, useQueryState } from "nuqs";
+import { parseAsString, useQueryStates } from "nuqs";
 import { toast } from "sonner";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { CampaignCard } from "@/components/app/campaign-card";
@@ -16,7 +16,7 @@ import { LinkList } from "@/components/app/link-list";
 import { ThumbnailField } from "@/components/app/thumbnail-field";
 import { TypeIcon, TypesPicker, typesLabel } from "@/components/app/types-picker";
 import { Switch } from "@/components/animate-ui/components/radix/switch";
-import { ArrowLeft, MoreHorizontal, Plus, AlertCircle } from "@/components/icons";
+import { ArrowLeft, Lock, MoreHorizontal, Plus, AlertCircle } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -28,6 +28,8 @@ import {
   BRIEF_MAX,
   draftBanner,
   draftErrors,
+  draftFromCampaign,
+  editDraftId,
   draftTerms,
   DRAFT_STEPS,
   EMPTY_DRAFT,
@@ -57,6 +59,7 @@ import {
 } from "@/lib/campaign-draft";
 import { takeHomeCents } from "@/lib/campaign-math";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
+import { brandCampaignPage, sampleBrand } from "@/lib/sample-brand";
 import type { Campaign, CampaignType } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
@@ -78,16 +81,30 @@ const noSubscribe = () => () => {};
 const stepIndex = (s: DraftStep) => DRAFT_STEPS.findIndex((x) => x.id === s);
 
 export function CampaignWizard(props: { brand: Campaign["brand"]; today: string }) {
-  const [draftId, setDraftId] = useQueryState("draft", parseAsString);
+  const [{ draft: draftId, campaign: editCampaign }, setIds] = useQueryStates({ draft: parseAsString, campaign: parseAsString });
   // undefined while rendering on the server: wait for the saved drafts before drawing the form.
   const raw = useSyncExternalStore(noSubscribe, readDraftsRaw, () => undefined);
   // A fresh visit gets a new draft id in the address, so Back from Fund finds it again.
+  // Edit (?campaign=): one draft per campaign, filled in from it the first time (design review 3C).
   useEffect(() => {
     if (draftId) return;
+    if (editCampaign) {
+      const page = brandCampaignPage(editCampaign);
+      const id = editDraftId(editCampaign);
+      if (page && !parseDrafts(readDraftsRaw())[id]) {
+        const live = page.item.status !== "draft" && page.item.status !== "awaiting_payment";
+        const draft = draftFromCampaign(page.item.campaign, { category: sampleBrand.industry, tags: page.tags, links: page.materials, live });
+        storeDraft(id, { draft, step: "basics", updatedAt: new Date().toISOString() });
+      }
+      if (page) {
+        void setIds({ draft: id, campaign: null }, { history: "replace" });
+        return;
+      }
+    }
     const fresh = crypto.randomUUID();
     markFreshDraft(fresh);
-    void setDraftId(fresh, { history: "replace" });
-  }, [draftId, setDraftId]);
+    void setIds({ draft: fresh, campaign: null }, { history: "replace" });
+  }, [draftId, editCampaign, setIds]);
 
   if (raw === undefined || !draftId) return <WizardSkeleton />;
   const all = parseDrafts(raw);
@@ -175,8 +192,12 @@ function Wizard({
     go(DRAFT_STEPS[index + 1].id);
   }
 
+  // Editing an existing campaign (design review 3C): back and Save return to its page.
+  const editing = draft.editOf;
+  const exitHref = editing ? `/b/campaigns/${encodeURIComponent(editing)}` : "/b/campaigns";
+
   function back() {
-    if (index === 0) return router.push("/b/campaigns");
+    if (index === 0) return router.push(exitHref);
     setFromReview(false);
     go(DRAFT_STEPS[index - 1].id);
   }
@@ -202,12 +223,20 @@ function Wizard({
   }
 
   function fund() {
+    if (editing && draft.moneyLocked) {
+      // A live campaign: its edits are saved, its money terms never changed (SAMPLE until E2).
+      storeDraft(draftId, null);
+      toast.success("Changes saved");
+      return router.push(exitHref);
+    }
     storeDraft(draftId, { draft, step: "review", updatedAt: new Date().toISOString() });
-    // Fund opens as a popup over the wizard's Review (FundDialog reads ?fund=new&draft=).
-    router.push(`/b/campaigns/new?draft=${encodeURIComponent(draftId)}&fund=new`, { scroll: false });
+    // Fund opens as a popup over the wizard's Review (FundDialog reads ?fund=). An edited draft
+    // campaign funds itself; a new one funds its draft.
+    const fundParam = editing ? encodeURIComponent(editing) : "new";
+    router.push(`/b/campaigns/new?draft=${encodeURIComponent(draftId)}&fund=${fundParam}`, { scroll: false });
   }
 
-  const primary = step === "review" ? "Continue to fund" : fromReview ? "Back to review" : "Continue";
+  const primary = step === "review" ? (editing && draft.moneyLocked ? "Save changes" : "Continue to fund") : fromReview ? "Back to review" : "Continue";
   const label = DRAFT_STEPS[index].label;
 
   return (
@@ -217,11 +246,11 @@ function Wizard({
           <button
             type="button"
             onClick={back}
-            aria-label={index === 0 ? "Back to Campaigns" : "Back"}
+            aria-label={index === 0 ? (editing ? "Back to the campaign" : "Back to Campaigns") : "Back"}
             className="tap-target flex items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
-            <span className="max-md:sr-only">{index === 0 ? "Campaigns" : "Back"}</span>
+            <span className="max-md:sr-only">{index === 0 ? (editing ? "Campaign" : "Campaigns") : "Back"}</span>
           </button>
 
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
@@ -246,7 +275,7 @@ function Wizard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={saveAndExit}>Save as draft</DropdownMenuItem>
+                {!editing && <DropdownMenuItem onSelect={saveAndExit}>Save as draft</DropdownMenuItem>}
                 <DropdownMenuItem onSelect={startOver} disabled={isEmptyDraft(draft)}>
                   Start over
                 </DropdownMenuItem>
@@ -287,7 +316,7 @@ function Wizard({
           )}
 
           <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-[-0.025em] outline-none">
-            {step === "basics" ? "New campaign" : label}
+            {step === "basics" ? (editing ? "Edit campaign" : "New campaign") : label}
           </h1>
 
           {step === "basics" && <BasicsStep draft={draft} set={set} errors={shown} />}
@@ -328,9 +357,12 @@ function Wizard({
                 Back
               </Button>
             )}
-            <Button type="button" variant="secondary" onClick={saveAndExit}>
-              Save as draft
-            </Button>
+            {/* Editing an existing campaign isn't a draft: the edit is kept on its own (edit-<id>). */}
+            {!editing && (
+              <Button type="button" variant="secondary" onClick={saveAndExit}>
+                Save as draft
+              </Button>
+            )}
             {/* Grey until the step's must-haves are filled; still tappable, to say what's missing
                 (wizard plan, decision 2). Funding is a core money action: brand yellow. */}
             <Button
@@ -596,6 +628,7 @@ function CaptionTags({ value, onChange, error }: { value: string[]; onChange: (t
 }
 
 function MoneyInput({ field, draft, set, errors, placeholder }: StepProps & { field: keyof CampaignDraft; placeholder?: string }) {
+  const locked = draft.moneyLocked;
   return (
     <div className="relative">
       <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-body text-muted-foreground">$</span>
@@ -606,10 +639,21 @@ function MoneyInput({ field, draft, set, errors, placeholder }: StepProps & { fi
         placeholder={placeholder}
         value={String(draft[field])}
         onChange={(e) => set(field)(e.target.value as never)}
-        className={cn(fieldClass, "pl-7 tabular-nums")}
+        disabled={locked}
+        className={cn(fieldClass, "pl-7 tabular-nums", locked && "pr-10")}
         {...invalid(errors, field)}
       />
+      {locked && <LockMark />}
     </div>
+  );
+}
+
+// Money terms lock once a campaign is live (PRODUCT.md 2026-12-03): an icon, no explanation text.
+function LockMark() {
+  return (
+    <span role="img" aria-label="Locked after launch" title="Locked after launch" className="absolute top-1/2 right-3.5 -translate-y-1/2 text-muted-foreground">
+      <Lock className="size-4" />
+    </span>
   );
 }
 
@@ -665,7 +709,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             htmlFor={id("maxPerCreator")} hint="Optional" error={errors.maxPerCreator}>
             <MoneyInput field="maxPerCreator" draft={draft} set={set} errors={errors} placeholder="500" />
           </FormField>
-        ) : (
+        ) : draft.moneyLocked ? null : (
           <button type="button" onClick={() => setCreatorCap(true)} className="tap-target flex w-fit items-center gap-1.5 text-small font-medium text-muted-foreground hover:text-foreground">
             <Plus className="size-3.5" />
             Limit what one creator can earn
@@ -682,10 +726,12 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
               placeholder="No limit"
               value={draft.maxPosts}
               onChange={(e) => set("maxPosts")(e.target.value)}
-              className={cn(fieldClass, "pr-16 tabular-nums")}
+              disabled={draft.moneyLocked}
+              className={cn(fieldClass, "pr-16 tabular-nums", draft.moneyLocked && "pr-20")}
               {...invalid(errors, "maxPosts")}
             />
-            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-body text-muted-foreground">posts</span>
+            <span className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-body text-muted-foreground", draft.moneyLocked ? "right-10" : "right-3.5")}>posts</span>
+            {draft.moneyLocked && <LockMark />}
           </div>
         </FormField>
       </Section>

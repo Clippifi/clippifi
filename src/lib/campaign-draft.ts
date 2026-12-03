@@ -78,6 +78,40 @@ export const MIN_PAYOUT_CEILING_CENTS = 2_000;
 export const MAX_POSTS_LIMIT = 100;
 export const MAX_TAGS = 10;
 
+/** The money fields that lock once a campaign is live (PRODUCT.md 2026-12-03). */
+export const MONEY_FIELDS = ["rate", "minPayout", "maxPerClip", "maxPerCreator", "maxPosts"] as const;
+
+/** The draft id used to edit an existing campaign: one per campaign, so leaving and coming back resumes it. */
+export const editDraftId = (campaignId: string) => `edit-${campaignId}`;
+
+const centsToDollars = (cents: number) => (cents / 100).toFixed(2).replace(/\.00$/, "");
+
+/** A draft filled in from an existing campaign, for Edit (design review 3C). */
+export function draftFromCampaign(
+  c: Campaign,
+  extra: { category: string; tags: string[]; links: LinkItem[]; live: boolean },
+): CampaignDraft {
+  const rate = c.rates.tiktok;
+  return {
+    ...EMPTY_DRAFT,
+    name: c.title,
+    types: c.types,
+    category: extra.category,
+    brief: c.brief,
+    rules: c.rules.join("\n"),
+    tags: extra.tags,
+    thumbnail: c.banner.image ?? "",
+    sourceLinks: extra.links.slice(0, 1),
+    referenceLinks: extra.links,
+    rate: rate ? centsToDollars(rate.rateCents) : EMPTY_DRAFT.rate,
+    minPayout: rate ? centsToDollars(rate.minPayoutCents) : "",
+    maxPerClip: rate ? centsToDollars(rate.maxPerClipCents) : EMPTY_DRAFT.maxPerClip,
+    maxPerCreator: c.maxPerCreatorCents > 0 ? centsToDollars(c.maxPerCreatorCents) : "",
+    editOf: c.id,
+    moneyLocked: extra.live,
+  };
+}
+
 /** A tag as creators must type it: no spaces, and a bare word becomes a #hashtag. */
 export function normalizeTag(raw: string): string {
   const t = raw.trim().replace(/\s+/g, "");
@@ -123,6 +157,10 @@ export type CampaignDraft = {
   linkInBio: boolean; // creators add the brand's link to their bio (checked at review)
   startDate: string; // yyyy-mm-dd, empty = as soon as funded
   endDate: string; // yyyy-mm-dd, empty = until the budget is spent
+  /** Editing an existing campaign (its id), not starting a new one; "" for a new campaign. */
+  editOf: string;
+  /** Money terms are locked: the campaign is live (PRODUCT.md 2026-12-03). */
+  moneyLocked: boolean;
 };
 
 export const EMPTY_DRAFT: CampaignDraft = {
@@ -147,6 +185,8 @@ export const EMPTY_DRAFT: CampaignDraft = {
   linkInBio: false,
   startDate: "",
   endDate: "",
+  editOf: "",
+  moneyLocked: false,
 };
 
 export const isEmptyDraft = (d: CampaignDraft) => JSON.stringify({ ...EMPTY_DRAFT, ...d }) === JSON.stringify(EMPTY_DRAFT);
@@ -154,7 +194,7 @@ export const isEmptyDraft = (d: CampaignDraft) => JSON.stringify({ ...EMPTY_DRAF
 /** The most recently touched unfinished draft other than `except`, to offer "Continue". */
 export function latestDraft(all: Record<string, SavedDraft>, except?: string): { id: string; saved: SavedDraft } | null {
   const found = Object.entries(all)
-    .filter(([id, s]) => id !== except && !isEmptyDraft(s.draft))
+    .filter(([id, s]) => id !== except && !isEmptyDraft(s.draft) && !s.draft.editOf)
     .sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))[0];
   return found ? { id: found[0], saved: found[1] } : null;
 }
@@ -194,6 +234,8 @@ export const FIELD_STEP: Record<keyof CampaignDraft, DraftStep> = {
   maxPosts: "earn",
   startDate: "earn",
   endDate: "earn",
+  editOf: "basics",
+  moneyLocked: "earn",
 };
 
 /** The field each type makes required in step 2 (wizard plan, decision 3). */
@@ -282,7 +324,8 @@ export function draftErrors(d: CampaignDraft, step: DraftStep, today: string): D
   if (check("basics")) {
     if (d.name.trim().length < 3) e.name = "Add a name (3+ characters).";
     if (d.types.length === 0) e.types = "Pick what creators make.";
-    if (d.thumbnail === "") e.thumbnail = "Add a thumbnail.";
+    // New campaigns need one; an existing campaign being edited keeps the artwork it has.
+    if (d.thumbnail === "" && !d.editOf) e.thumbnail = "Add a thumbnail.";
     if (d.category === "") e.category = "Choose a category.";
   }
 

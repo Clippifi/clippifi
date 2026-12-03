@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { campaignRates } from "@/lib/campaign-math";
-import { draftErrors, isTag, normalizeTag, viewsFor, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
+import { draftErrors, draftFromCampaign, editDraftId, isTag, normalizeTag, viewsFor, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, previewCampaign, savedStep, type CampaignDraft } from "@/lib/campaign-draft";
 
 const TODAY = "2026-11-24";
 const good: CampaignDraft = {
@@ -75,6 +75,14 @@ describe("campaign draft", () => {
     const old = parseDrafts(JSON.stringify({ a: { draft: { name: "x", tag: "studionine" }, step: "brief", updatedAt: "" } })).a.draft;
     expect(old.tags).toEqual(["#studionine"]);
     expect("tag" in old).toBe(false);
+  });
+
+  it("edits an existing campaign: filled in, money locked when live, artwork kept", () => {
+    const c = previewCampaign(good, { name: "Studio Nine", verified: true, hue: 262 }, new Date(TODAY));
+    const d = draftFromCampaign({ ...c, id: "studio-nine-s4", rates: { tiktok: { rateCents: 150, minPayoutCents: 500, maxPerClipCents: 10_000 } } }, { category: "Business", tags: ["#ad"], links: [{ url: "https://drive.google.com/x", label: "" }], live: true });
+    expect(d).toMatchObject({ editOf: "studio-nine-s4", moneyLocked: true, rate: "1.50", minPayout: "5", maxPerClip: "100", tags: ["#ad"] });
+    expect(draftErrors({ ...d, thumbnail: "" }, "basics", TODAY).thumbnail).toBeUndefined();
+    expect(editDraftId("studio-nine-s4")).toBe("edit-studio-nine-s4");
   });
 
   it("fills in fields added after a draft was saved, so no page crashes on it", () => {

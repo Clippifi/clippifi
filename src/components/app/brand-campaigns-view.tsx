@@ -17,7 +17,8 @@ const noSubscribe = () => () => {};
 
 function localDrafts(raw: string | null, brand: Campaign["brand"]): { item: BrandCampaign; links: LocalDraftLinks }[] {
   return Object.entries(parseDrafts(raw))
-    .filter(([, s]) => !isEmptyDraft(s.draft))
+    // Edits of existing campaigns aren't new drafts: they belong to their campaign's page.
+    .filter(([, s]) => !isEmptyDraft(s.draft) && !s.draft.editOf)
     .sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))
     .map(([id, s]) => {
       const ready = Object.keys(draftErrors(s.draft, "review", s.updatedAt.slice(0, 10))).length === 0;
