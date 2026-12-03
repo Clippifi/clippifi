@@ -196,7 +196,7 @@ come from `platform-icons.tsx` and sit on their brand-coloured tiles.
   `warning`, `destructive`, `info`. Always a word, never colour alone.
 - **Dialog** and **Drawer** (Vaul): use them through `Confirm` (below), or directly for
   bigger flows. Drawers on phones, dialogs on larger screens.
-- **Toasts**: Sonner (`toast.success`, `toast.error`), one short past-tense sentence.
+- **Toasts**: Sonner (`toast.success`, `toast.error`), one short past-tense sentence. Top middle on every screen (the bottom holds the phone tab bar and fixed action bars).
 - **Skeleton** for loading states that mirror the real layout.
 - **Sidebar** (`ui/sidebar`): desktop navigation.
 

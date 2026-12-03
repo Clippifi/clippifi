@@ -29,9 +29,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
         ),
       }}
       // Toasts are boxes (DESIGN.md → Shape and Surfaces): card radius, soft shadow, no
-      // border, our font. On phones they sit above the floating tab bar, never on it.
-      position="bottom-right"
-      mobileOffset={{ bottom: "calc(88px + env(safe-area-inset-bottom))" }}
+      // border, our font. Top middle on every screen: the bottom holds the phone tab bar and
+      // the fixed action bars, and messages at the top are where iPhone shows them. Below the
+      // notch on phones.
+      position="top-center"
+      offset={{ top: 16 }}
+      mobileOffset={{ top: "calc(12px + env(safe-area-inset-top))" }}
       style={
         {
           "--normal-bg": "var(--popover)",
