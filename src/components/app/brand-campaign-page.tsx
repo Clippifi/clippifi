@@ -94,7 +94,7 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-44">
         {state === "paused" || state === "ending" ? (
           <DropdownMenuItem
             onSelect={() => {
