@@ -380,7 +380,7 @@ export const sampleRounds: EarningRound[] = [
   { id: "r1", clipId: "clip-1", index: 1, startsAt: ago(5), endsAt: ahead(2), availableOn: ahead(5), amountCents: 7231, state: "accruing" },
   { id: "r2", clipId: "clip-3", index: 1, startsAt: ago(11), endsAt: ago(4), availableOn: ago(1), amountCents: 1100, state: "settled" },
   { id: "r3", clipId: "clip-3", index: 2, startsAt: ago(4), endsAt: ahead(3), availableOn: ahead(6), amountCents: 132, state: "waiting", blockedReason: "Waiting for clip check" },
-  { id: "r4", clipId: "clip-5", index: 1, startsAt: ago(7), endsAt: ago(0), availableOn: ahead(3), amountCents: 4680, state: "waiting", blockedReason: "Under review" },
+  { id: "r4", clipId: "clip-5", index: 1, startsAt: ago(7), endsAt: ago(0), availableOn: ahead(3), amountCents: 4680, state: "waiting", blockedReason: "Being checked" },
   { id: "r5", clipId: "clip-6", index: 1, startsAt: ago(9), endsAt: ago(2), availableOn: ahead(1), amountCents: 2150, state: "waiting", blockedReason: "Reconnect TikTok" },
   { id: "r6", clipId: "clip-7", index: 1, startsAt: ago(33), endsAt: ago(26), availableOn: ago(23), amountCents: 9400, state: "settled" },
 ];

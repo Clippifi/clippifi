@@ -126,9 +126,9 @@ export const EMPTY_DRAFT: CampaignDraft = {
   tag: "",
   soundUrl: "",
   referenceLinks: [],
-  rate: "1.50",
+  rate: "0.75", // pre-fill for Nigerian brands starting out (PRODUCT.md 2026-12-03)
   minPayout: "", // the brand chooses; no pre-filled default
-  maxPerClip: "100",
+  maxPerClip: "50",
   maxPerCreator: "",
   maxPosts: "",
   productInfo: "",

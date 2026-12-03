@@ -48,7 +48,7 @@ export const CLIP_STATUS: Record<
     actionRequired: true,
   },
   under_review: {
-    label: "Under review",
+    label: "Being checked",
     explanation: "We're checking this clip. Nothing is lost yet.",
     tone: "warning",
   },

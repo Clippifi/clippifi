@@ -13,6 +13,8 @@ const good: CampaignDraft = {
   tag: "@studionine",
   soundUrl: "https://www.tiktok.com/music/original-sound-123",
   thumbnail: "data:image/jpeg;base64,AA",
+  rate: "1.50",
+  maxPerClip: "100",
   minPayout: "5",
   referenceLinks: [{ url: "https://drive.google.com/folder/abc", label: "" }],
   sourceLinks: [{ url: "https://drive.google.com/folder/videos", label: "" }],
