@@ -148,11 +148,10 @@ export function ThumbnailField({ id, value, onChange }: { id: string; value: str
           </span>
         </button>
       )}
-      {message && (
-        <p id={`${id}-error`} role="alert" className="text-small text-destructive">
-          {message}
-        </p>
-      )}
+      {/* A line kept for the error, so it never pushes the form down. */}
+      <p id={`${id}-error`} role="alert" className="min-h-[1lh] text-caption text-destructive">
+        {message}
+      </p>
 
       <Dialog open={source !== null} onOpenChange={(open) => !open && close()}>
         <DialogContent showCloseButton={false} className="gap-0 overflow-hidden p-0 sm:max-w-[640px]">
