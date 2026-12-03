@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { Music, Spinner } from "@/components/icons";
-import { isTikTokHost } from "@/lib/tiktok-link";
+import { isTikTokHost, parseTikTokLink } from "@/lib/tiktok-link";
 import { lookUpTikTokSound, type SoundLookup } from "@/server/tiktok-sound";
 
 // Under the TikTok sound field: "Looking up sound…", then what the link is (reference 44).
@@ -12,9 +12,13 @@ export function SoundCheck({ url }: { url: string }) {
   const [result, setResult] = useState<{ url: string; found: SoundLookup | null }>({ url: "", found: null });
   const trimmed = url.trim();
   const wanted = isTikTokHost(trimmed) ? trimmed : "";
+  // Sound and video links are read right here; only short share links (vm.tiktok.com/…) need
+  // the server to follow where they point.
+  const local = wanted ? parseTikTokLink(wanted) : null;
+  const needsServer = local?.kind === "short";
 
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted || !needsServer) return;
     let live = true;
     const t = setTimeout(async () => {
       const found = await lookUpTikTokSound(wanted).catch((): SoundLookup => ({ kind: "error" }));
@@ -24,10 +28,10 @@ export function SoundCheck({ url }: { url: string }) {
       live = false;
       clearTimeout(t);
     };
-  }, [wanted]);
+  }, [wanted, needsServer]);
 
-  if (!wanted) return null;
-  const found = result.url === wanted ? result.found : null;
+  if (!wanted || !local) return null;
+  const found: SoundLookup | null = needsServer ? (result.url === wanted ? result.found : null) : (local as SoundLookup);
 
   return (
     <div aria-live="polite" className="flex min-h-12 items-center gap-3 rounded-inner bg-muted px-3 py-2.5 text-small">
