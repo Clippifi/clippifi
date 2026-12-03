@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
@@ -39,20 +39,50 @@ function Tabs({ value, defaultValue, onValueChange, className, ...props }: React
 
 const LIST: Record<TabsVariant, string> = {
   underline: "flex w-full items-center gap-6 border-b border-hairline",
-  segmented: "inline-flex w-fit items-center gap-0.5 rounded-full bg-muted p-1",
+  // Never wider than the page: a row that can't fit scrolls inside its own lane (no scrollbar),
+  // with a fade at the edge that has more (data-more), instead of running off the screen.
+  segmented: cn(
+    "inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+    "data-[more=end]:[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]",
+    "data-[more=start]:[mask-image:linear-gradient(to_left,black_calc(100%-28px),transparent)]",
+    "data-[more=both]:[mask-image:linear-gradient(to_right,transparent,black_28px,black_calc(100%-28px),transparent)]",
+  ),
 };
 
 function TabsList({ variant = "underline", className, ...props }: React.ComponentProps<typeof TabsPrimitive.List> & { variant?: TabsVariant }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState<"start" | "end" | "both" | undefined>();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || variant !== "segmented") return;
+    const check = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setMore(start && end ? "both" : start ? "start" : end ? "end" : undefined);
+    };
+    // Bring the chosen tab into view on load (it may sit past the edge).
+    el.querySelector<HTMLElement>("[data-state=active]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, [variant]);
   return (
     <ListContext.Provider value={variant}>
-      <TabsPrimitive.List data-slot="tabs-list" data-variant={variant} className={cn(LIST[variant], className)} {...props} />
+      <TabsPrimitive.List ref={ref} data-slot="tabs-list" data-variant={variant} data-more={more} className={cn(LIST[variant], className)} {...props} />
     </ListContext.Provider>
   );
 }
 
+// Phones get tighter segments (8px a side; the reference 71 uses about 10) so a row of four or five fits;
+// from sm up, the roomier 14px.
 const TRIGGER: Record<TabsVariant, string> = {
   underline: "h-10 px-0.5",
-  segmented: "h-8 rounded-full px-3.5",
+  segmented: "h-8 rounded-full px-2 sm:px-3.5",
 };
 
 const INDICATOR: Record<TabsVariant, string> = {
@@ -87,7 +117,7 @@ function TabsTrigger({ value, className, children, ...props }: React.ComponentPr
           transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.3 }}
         />
       )}
-      <span className="relative z-10 inline-flex items-center gap-1.5">{children}</span>
+      <span className="relative z-10 inline-flex items-center gap-1 sm:gap-1.5">{children}</span>
     </TabsPrimitive.Trigger>
   );
 }
