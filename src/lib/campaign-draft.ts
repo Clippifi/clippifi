@@ -31,6 +31,8 @@ export function parseDrafts(raw: string | null | undefined): Record<string, Save
         old.minPayout = (Math.ceil((rate * views) / 1000) / 100).toFixed(2);
       }
       delete old.minViews;
+      // Fields added since the draft was saved start empty, so every reader gets a whole draft.
+      s.draft = { ...EMPTY_DRAFT, ...old };
     }
     return all;
   } catch {

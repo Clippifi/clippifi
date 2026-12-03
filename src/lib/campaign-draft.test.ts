@@ -65,6 +65,15 @@ describe("campaign draft", () => {
     expect("minViews" in d).toBe(false);
   });
 
+  it("fills in fields added after a draft was saved, so no page crashes on it", () => {
+    const saved = { name: "Old draft", rate: "1.50", maxPerClip: "100", maxPerCreator: "" }; // no maxPosts, minPayout, links…
+    const d = parseDrafts(JSON.stringify({ a: { draft: saved, step: "earn", updatedAt: "" } })).a.draft;
+    expect(d.maxPosts).toBe("");
+    expect(d.minPayout).toBe("");
+    expect(d.referenceLinks).toEqual([]);
+    expect(() => draftErrors(d, "review", TODAY)).not.toThrow();
+  });
+
   it("sets Fund's minimum from the caps, and reopens old drafts on step 1", () => {
     expect(minBudgetCentsFor(good)).toBe(20_000); // $100 per clip is under the $200 minimum
     expect(minBudgetCentsFor({ ...good, maxPerClip: "300", maxPerCreator: "500" })).toBe(50_000);
