@@ -69,6 +69,12 @@
 
 ## Design
 
+### Update legal pages to the new refund rule
+
+**What:** Rewrite Refunds & Payouts 2.2 and 2.5 and Brand Terms 10.1 to match FOUNDATION §7 (2026-12-03): the brand decides waiting clips past their view minimum before a refund; clips under the minimum are rejected automatically; our 10% fee is kept; refund fee not decided.
+**Why:** The live pages still promise the old rule (Clippifi reviews pending clips; fee on unused budget implied refundable).
+**Effort:** S · **Priority:** P1 (before any real refund) · **Depends on:** user's OK on the wording.
+
 ### Loading skeletons across the app
 
 **What:** A dedicated pass adding loading skeletons to every screen: shapes that match the real content's size and layout exactly, so nothing jumps when data arrives.
