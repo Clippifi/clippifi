@@ -30,12 +30,14 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
   const rates = brandRates(campaign);
 
   return (
-    // The campaign's banner is part of the card, flush on its left: a third of the card on phones
-    // and tablets, a quarter on wide screens, always the card's full height. Everything else sits
-    // beside it.
-    <article className="flex overflow-hidden rounded-card bg-card">
-      <Link href={href} aria-hidden tabIndex={-1} className="w-1/3 min-w-28 shrink-0 lg:w-1/4">
-        <CampaignBanner banner={campaign.banner} className="aspect-auto size-full" />
+    // The campaign's banner is part of the card. A narrow card (phones) stacks: the banner full
+    // width on top at 16:9, so the thumbnail shows whole, then the details and a full-width action.
+    // A wide card puts the banner flush on its left, a third (a quarter on wide screens) at full
+    // height. Keyed to the card's own width, so it fits on Home and Campaigns alike.
+    <div className="@container/row">
+      <article className="flex flex-col overflow-hidden rounded-card bg-card @xl/row:flex-row">
+      <Link href={href} aria-hidden tabIndex={-1} className="shrink-0 @xl/row:w-1/3 @xl/row:min-w-28 @4xl/row:w-1/4">
+        <CampaignBanner banner={campaign.banner} className="@xl/row:aspect-auto @xl/row:size-full" />
       </Link>
 
       <div className="@container flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
@@ -70,7 +72,7 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
               <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} />
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 @[34rem]:justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3 @[34rem]:justify-end [&>a]:w-full @[34rem]:[&>a]:w-auto">
             {status !== "draft" && status !== "awaiting_payment" && (
               <dl className="flex items-center gap-3 text-caption text-muted-foreground tabular-nums">
                 <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
@@ -80,12 +82,12 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
             )}
             {local ? (
               // Like the reference's draft row (50.png): Edit back into the wizard, Fund straight to payment.
-              <div className="flex gap-2">
+              <div className="flex w-full gap-2 @[34rem]:w-auto">
                 <Button variant="secondary" asChild className="shrink-0">
                   <Link href={local.edit}>Edit</Link>
                 </Button>
                 {local.fund && (
-                  <Button variant="brand" asChild className="shrink-0">
+                  <Button variant="brand" asChild className="flex-1 @[34rem]:flex-none">
                     <Link href={local.fund}>Fund campaign</Link>
                   </Button>
                 )}
@@ -96,7 +98,8 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
           </div>
         </div>
       </div>
-    </article>
+      </article>
+    </div>
   );
 }
 
