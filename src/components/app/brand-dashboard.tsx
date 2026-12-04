@@ -166,17 +166,18 @@ export function BrandDashboard({
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:gap-y-8 xl:grid-cols-3">
       {/* Header: greeting, one range control, the one money action. */}
-      <header className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-start sm:justify-between xl:col-span-3">
-        <div className="flex flex-col gap-1.5">
+      {/* The range picker sits in the top-right corner beside the greeting, never full width. */}
+      <header className="flex items-start justify-between gap-3 pt-2 xl:col-span-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="text-page font-semibold tracking-[-0.02em]">
             {greeting}
           </h1>
           <SampleNotice />
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="min-w-0 flex-1 sm:flex-none">
+              <Button variant="outline">
                 <Calendar />
                 <span className="sm:hidden">{r.short}</span>
                 <span className="max-sm:hidden">{r.label}</span>
