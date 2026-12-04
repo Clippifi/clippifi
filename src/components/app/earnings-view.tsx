@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconTile } from "@/components/app/icon-tile";
+import { StickyTabs } from "@/components/app/header-action";
 import { MoneyHero } from "@/components/app/money-hero";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
 import { WithdrawSheet } from "@/components/app/withdraw-sheet";
@@ -100,6 +101,7 @@ export function EarningsView({
 
       {/* Two tabs instead of one long strip: what's coming, and money already sent out. */}
       <div className="flex flex-col gap-4">
+        <StickyTabs>
         <Tabs value={tab} onValueChange={(v) => setTab(v as EarningsTab)}>
           <TabsList aria-label="Earnings">
             <TabsTrigger value="unlocking">
@@ -112,6 +114,7 @@ export function EarningsView({
             </TabsTrigger>
           </TabsList>
         </Tabs>
+      </StickyTabs>
 
         {tab === "unlocking" ? (
           <section aria-label="When your money unlocks" className="flex flex-col gap-3">

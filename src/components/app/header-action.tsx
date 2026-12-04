@@ -1,0 +1,33 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+const HEADER_ACTION_ID = "app-header-action";
+const noSubscribe = () => () => {};
+
+/** Where the top bar keeps the page's main button (AppShell renders it beside the account). */
+export function HeaderActionSlot() {
+  return <div id={HEADER_ACTION_ID} className="flex min-w-0 items-center gap-2" />;
+}
+
+/**
+ * The page's main button, shown in the fixed top bar next to the account (user, 2026-12-04, like
+ * the reference's "New Campaign"), so it's always in reach while the page scrolls. One per page.
+ */
+export function HeaderAction({ children }: { children: React.ReactNode }) {
+  const target = useSyncExternalStore(
+    noSubscribe,
+    () => document.getElementById(HEADER_ACTION_ID),
+    () => null,
+  );
+  return target ? createPortal(children, target) : null;
+}
+
+/**
+ * A page's primary (underline) tabs: they stick right under the top bar while the page scrolls,
+ * so where you are and where else you can go stay in view. Full width of the content column.
+ */
+export function StickyTabs({ children }: { children: React.ReactNode }) {
+  return <div className="sticky top-16 z-20 -mx-4 bg-background px-4 pt-1 md:top-14 md:-mx-8 md:px-8">{children}</div>;
+}

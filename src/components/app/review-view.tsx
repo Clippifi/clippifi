@@ -34,6 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import * as Sentry from "@sentry/nextjs";
 import { setReviewCount } from "@/hooks/use-review-count";
 import { formatUSD } from "@/lib/format";
+import { StickyTabs } from "@/components/app/header-action";
 import { rejectionText, reviewChecks, visitSummary } from "@/lib/review";
 import type { ReviewClip } from "@/lib/sample-brand";
 
@@ -312,6 +313,7 @@ export function ReviewView({
       {/* Clips today; drafts (videos approved before posting) come after the money loop. */}
       {/* Inside a campaign page the page's own tabs are already on top: no second underline row. */}
       {!lockedCampaign && (
+      <StickyTabs>
       <Tabs value="clips" className="gap-0">
         <TabsList aria-label="Submissions">
           <TabsTrigger value="clips">
@@ -322,6 +324,7 @@ export function ReviewView({
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      </StickyTabs>
       )}
 
       <div className="flex flex-col gap-3">

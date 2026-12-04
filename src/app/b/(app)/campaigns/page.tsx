@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeaderAction } from "@/components/app/header-action";
 import { BrandCampaignsView } from "@/components/app/brand-campaigns-view";
 import { PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
@@ -12,18 +13,18 @@ export const metadata: Metadata = { title: "Campaigns — Clippifi" };
 export default function BrandCampaignsPage() {
   return (
     <>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1.5">
-          <PageHeader title="Campaigns" />
-          <SampleNotice />
-        </div>
-        <Button variant="brand" asChild className="w-full sm:w-auto">
+      <div className="flex flex-col gap-1.5">
+        <PageHeader title="Campaigns" />
+        <SampleNotice />
+      </div>
+      <HeaderAction>
+        <Button variant="brand" asChild>
           <Link href="/b/campaigns/new">
             <Plus />
             New campaign
           </Link>
         </Button>
-      </div>
+      </HeaderAction>
       <BrandCampaignsView campaigns={sampleBrandCampaigns} pending={samplePendingReviews} brand={{ name: sampleBrand.name, verified: sampleBrand.verified, hue: sampleBrand.hue }} />
     </>
   );

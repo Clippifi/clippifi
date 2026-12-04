@@ -1,6 +1,7 @@
 "use client";
 
 import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { StickyTabs } from "@/components/app/header-action";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const TABS = ["brand", "appearance"] as const;
@@ -11,12 +12,14 @@ export function BrandSettingsTabs({ brand, appearance }: { brand: React.ReactNod
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS).withDefault("brand"));
   return (
     <div className="flex flex-col gap-5">
-      <Tabs value={tab} onValueChange={(v) => setTab(v === "brand" ? null : (v as (typeof TABS)[number]))}>
-        <TabsList aria-label="Settings">
-          <TabsTrigger value="brand">Brand</TabsTrigger>
-          <TabsTrigger value="appearance">Appearance</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <StickyTabs>
+        <Tabs value={tab} onValueChange={(v) => setTab(v === "brand" ? null : (v as (typeof TABS)[number]))}>
+          <TabsList aria-label="Settings">
+            <TabsTrigger value="brand">Brand</TabsTrigger>
+            <TabsTrigger value="appearance">Appearance</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </StickyTabs>
       {tab === "brand" ? brand : appearance}
     </div>
   );

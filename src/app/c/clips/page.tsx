@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeaderAction } from "@/components/app/header-action";
 import { ClipsView } from "@/components/app/clips-view";
 import { PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
@@ -13,23 +14,17 @@ export default function ClipsPage() {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-4">
-          <PageHeader title="My clips" />
-          <Button variant="brand" asChild className="hidden shrink-0 sm:inline-flex">
-            <Link href="/c/submit">
-              <Upload />
-              Submit a clip
-            </Link>
-          </Button>
-        </div>
+        <PageHeader title="My clips" />
         <SampleNotice />
       </div>
-      <Button variant="brand" asChild className="w-full sm:hidden">
-        <Link href="/c/submit">
-          <Upload />
-          Submit a clip
-        </Link>
-      </Button>
+      <HeaderAction>
+        <Button variant="brand" asChild>
+          <Link href="/c/submit">
+            <Upload />
+            Submit a clip
+          </Link>
+        </Button>
+      </HeaderAction>
       <ClipsView clips={sampleClips} now={SAMPLE_NOW} />
     </>
   );

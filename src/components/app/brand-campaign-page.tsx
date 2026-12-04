@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { STATUS } from "@/components/app/brand-campaign-row";
 import { cn } from "@/lib/utils";
+import { HeaderAction, StickyTabs } from "@/components/app/header-action";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -216,19 +217,20 @@ export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaig
               </Button>
             )}
             {menu}
-            {primary}
           </div>
         </div>
 
         {/* Phones: the budget, then the one money action, full width (design review 1A, 1C). */}
         <div className="flex flex-col gap-3 @3xl/campaign:hidden">
           {funded && <BudgetMeter spentCents={spentCents} budgetCents={money.budgetCents} />}
-          {primary && <div className="[&>*]:w-full">{primary}</div>}
         </div>
       </div>
 
+      {/* The one money action lives in the top bar, always in reach (Add budget, Fund, Finish ending). */}
+      {primary && <HeaderAction>{primary}</HeaderAction>}
+
       {showTabs && (
-        <div className="sticky top-16 z-10 -mx-4 bg-background px-4 py-1 md:static md:mx-0 md:p-0">
+        <StickyTabs>
           <Tabs value={current} onValueChange={(v) => setQuery({ tab: v as (typeof TABS)[number], status: null })}>
             <TabsList aria-label="Campaign">
               <TabsTrigger value="details">Details</TabsTrigger>
@@ -240,7 +242,7 @@ export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaig
               </TabsTrigger>
             </TabsList>
           </Tabs>
-        </div>
+        </StickyTabs>
       )}
 
       {current === "details" && (

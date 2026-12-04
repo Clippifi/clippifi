@@ -4,6 +4,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { HeaderAction } from "@/components/app/header-action";
 import { STATUS } from "@/components/app/brand-campaign-row";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { IconTile } from "@/components/app/icon-tile";
@@ -195,17 +196,16 @@ export function BrandDashboard({
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          {/* Launching a campaign is a core money action: brand yellow (DESIGN.md → Buttons). */}
-          <Button
-            variant="brand"
-            asChild
-            className="min-w-0 flex-1 sm:flex-none"
-          >
-            <Link href="/b/campaigns/new">
-              <Plus />
-              New campaign
-            </Link>
-          </Button>
+          {/* Launching a campaign is a core money action: brand yellow (DESIGN.md → Buttons). It
+              lives in the top bar, always in reach. */}
+          <HeaderAction>
+            <Button variant="brand" asChild>
+              <Link href="/b/campaigns/new">
+                <Plus />
+                New campaign
+              </Link>
+            </Button>
+          </HeaderAction>
         </div>
       </header>
 

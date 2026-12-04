@@ -1,4 +1,5 @@
 import { AccountMenu } from "@/components/app/account-menu";
+import { HeaderActionSlot } from "@/components/app/header-action";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import Logo from "@/components/Logo";
 import Link from "next/link";
@@ -25,11 +26,14 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
       <SidebarInset className="min-w-0">
         {/* Top bar: the account, top right on every page (phones also get the logo on the left). Stays
             put while the page scrolls under it, divided by the same line as the sidebar's edge. */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border bg-background pr-5 pl-4 md:h-14 md:justify-end md:pr-12 md:pl-8">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border bg-background pr-5 pl-4 md:h-14 md:pr-12 md:pl-8">
           <Link href={MODE_ROOT[mode]} aria-label="Clippifi home" className="tap-target md:hidden">
             <Logo className="size-6" />
           </Link>
-          <AccountMenu mode={mode} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
+          <div className="ml-auto flex min-w-0 items-center gap-3">
+            <HeaderActionSlot />
+            <AccountMenu mode={mode} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
+          </div>
         </header>
         {/* Bottom padding on phones leaves room for the floating tab bar. Every page shares one
             column, at most 1400px wide and centred, so big screens don't stretch it (DESIGN.md →
