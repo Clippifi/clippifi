@@ -76,11 +76,12 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
     <Link
       href={`/c/campaigns/${campaign.id}`}
       className={cn(
-        "group @container relative flex flex-col sm:min-h-[330px] overflow-hidden rounded-card bg-card outline-none transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group @container relative flex flex-col sm:min-h-[330px] overflow-hidden rounded-card bg-card p-1 outline-none transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50",
         className,
       )}
     >
-      <CampaignBanner banner={campaign.banner}>
+      {/* The artwork sits inside the card with its own corners (like the side cards and the Fund popup). */}
+      <CampaignBanner banner={campaign.banner} className="rounded-thumb">
         <Badge className="absolute top-3 left-3 bg-black/55 text-white backdrop-blur-sm">
           {campaign.joined ? (
             <>
@@ -103,7 +104,7 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
           )
         )}
       </CampaignBanner>
-      <div className="flex flex-col gap-2.5 p-4">
+      <div className="flex flex-col gap-2.5 px-3 pt-3 pb-3">
         <div className="flex items-center gap-1.5 text-caption text-muted-foreground">
           <BrandLine campaign={campaign} now={now} />
           <PlatformIcons platforms={campaign.platforms} className="ml-auto shrink-0" />
@@ -181,9 +182,9 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
 
 export function CampaignCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-card bg-card">
-      <Skeleton className="aspect-video rounded-none" />
-      <div className="flex flex-col gap-2.5 p-4">
+    <div className="flex flex-col overflow-hidden rounded-card bg-card p-1">
+      <Skeleton className="aspect-video rounded-thumb" />
+      <div className="flex flex-col gap-2.5 px-3 pt-3 pb-3">
         <Skeleton className="h-6 w-3/5" />
         <Skeleton className="h-[22px] w-4/5" />
         <Skeleton className="h-7 w-full rounded-full" />

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTabState } from "@/hooks/use-tab-state";
+import { applyEdits, campaignEditsKey, campaignStateKey, creatorStateFor, type CampaignEdits } from "@/lib/campaign-sync";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/app/campaign-card";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -37,7 +38,7 @@ const NOT_ACCEPTING = {
 } as const;
 
 export function CampaignDetail({
-  campaign,
+  campaign: base,
   proof,
   tiktokConnected,
   now,
@@ -51,6 +52,14 @@ export function CampaignDetail({
    *  Joining does nothing; the hero's back button returns to the brand's campaign page. */
   previewBackHref?: string;
 }) {
+  // SAMPLE: the brand's saved edits and pause/end show here too, on this device (campaign-sync).
+  const [edits] = useTabState<CampaignEdits | null>(campaignEditsKey(base.id), null, "device");
+  const [brandState] = useTabState<string | null>(campaignStateKey(base.id), null, "device");
+  const campaign = useMemo(() => {
+    const edited = applyEdits(base, edits);
+    const state = creatorStateFor(brandState);
+    return state ? { ...edited, state } : edited;
+  }, [base, edits, brandState]);
   const preview = Boolean(previewBackHref);
   // SAMPLE: joining is kept on this device until the engine exists (E3), so it survives leaving.
   const [savedJoined, setJoined] = useTabState(`clippifi:joined:${campaign.id}`, campaign.joined, "device");
@@ -88,11 +97,11 @@ export function CampaignDetail({
     <>
       {/* Two columns only when the content area really has room, whatever the screen size.
           Capped at 1280px and centred: past that the hero and side panel stretch (DESIGN.md → Page width). */}
-      <div className="@container -mx-4 -mt-1 max-w-[1280px] sm:mx-auto sm:mt-0 sm:w-full">
+      <div className="@container -mx-4 -mt-4 max-w-[1280px] sm:mx-auto sm:mt-0 sm:w-full">
         <div className="grid gap-5 @[56rem]:grid-cols-[minmax(0,1fr)_340px] @[56rem]:items-start">
           <CampaignHero ref={heroRef} campaign={campaign} action={action("h-11 w-full px-6 sm:w-auto")} previewBackHref={previewBackHref} />
 
-          <aside className="flex min-w-0 flex-col gap-5 px-4 sm:px-0 @[56rem]:sticky @[56rem]:top-8 @[56rem]:col-start-2 @[56rem]:row-span-2 @[56rem]:row-start-1">
+          <aside className="flex min-w-0 flex-col gap-5 px-4 sm:px-0 @[56rem]:sticky @[56rem]:top-20 @[56rem]:col-start-2 @[56rem]:row-span-2 @[56rem]:row-start-1">
             <CampaignEarnPanel campaign={campaign} action={action("hidden w-full @[56rem]:inline-flex")} />
           </aside>
 

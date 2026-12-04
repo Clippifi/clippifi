@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CampaignDetail } from "@/components/app/campaign-detail";
-import { brandCampaignPage } from "@/lib/sample-brand";
-import { getSampleProof, SAMPLE_NOW } from "@/lib/sample-data";
+import { brandCampaignPage, campaignProof } from "@/lib/sample-brand";
+import { SAMPLE_NOW } from "@/lib/sample-data";
 
 export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]/preview">): Promise<Metadata> {
   const { id } = await params;
@@ -19,7 +19,7 @@ export default async function CampaignPreviewPage({ params }: PageProps<"/b/camp
   return (
     <CampaignDetail
       campaign={campaign}
-      proof={getSampleProof(campaign)}
+      proof={campaignProof(campaign)}
       tiktokConnected
       now={SAMPLE_NOW}
       previewBackHref={`/b/campaigns/${encodeURIComponent(id)}`}

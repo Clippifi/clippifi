@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { STATUS } from "@/components/app/brand-campaign-row";
+import { cn } from "@/lib/utils";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -13,7 +14,7 @@ import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { ReviewView } from "@/components/app/review-view";
 import { TypeIcon, typesLabel } from "@/components/app/types-picker";
-import { ArrowLeft, Eye, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
+import { ArrowLeft, Eye, Medal, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -22,6 +23,7 @@ import { useQueryHref } from "@/hooks/use-query-href";
 import { useTabState } from "@/hooks/use-tab-state";
 import { brandRates } from "@/lib/campaign-math";
 import { easiestFirstPayoutViews } from "@/lib/campaign-math";
+import { applyEdits, campaignEditsKey, campaignStateKey, type CampaignEdits } from "@/lib/campaign-sync";
 import { formatCompact, formatDate, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { BrandCampaignPageData } from "@/lib/sample-brand";
 
@@ -40,7 +42,16 @@ const BADGE: Record<PageState, { label: string; variant: (typeof STATUS)[keyof t
 const TABS = ["details", "submissions", "creators"] as const;
 const REASONS = ["Fake or low-quality views", "I'll relaunch later", "Not performing", "Other"] as const;
 
-export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPageData; sampleNow: string }) {
+export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaignPageData; sampleNow: string }) {
+  // SAMPLE: saved edits (Edit → Save changes) shown here and on the creator page (campaign-sync).
+  const [edits] = useTabState<CampaignEdits | null>(campaignEditsKey(raw.item.campaign.id), null, "device");
+  const data = useMemo(
+    () =>
+      edits
+        ? { ...raw, item: { ...raw.item, campaign: applyEdits(raw.item.campaign, edits) }, tags: edits.tags, materials: edits.links }
+        : raw,
+    [raw, edits],
+  );
   const { item, money } = data;
   const c = item.campaign;
   const withQuery = useQueryHref();
@@ -48,7 +59,7 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
 
   // SAMPLE: pause and end change the campaign on this device until the engine stores them (E2).
   const start: PageState = item.status === "live" && money.leftCents === 0 ? "out_of_budget" : item.status;
-  const [state, setState] = useTabState<PageState>(`clippifi:campaign-state:${c.id}`, start, "device");
+  const [state, setState] = useTabState<PageState>(campaignStateKey(c.id), start, "device");
   const [refund, setRefund] = useTabState<number | null>(`clippifi:campaign-refund:${c.id}`, null, "device");
   // What Submissions has decided in this tab (review-view keeps it under this key).
   const [decided] = useTabState<Record<string, unknown>>("clippifi:submissions:decided", {});
@@ -217,7 +228,7 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
       </div>
 
       {showTabs && (
-        <div className="sticky top-0 z-10 -mx-4 bg-background px-4 py-1 md:static md:mx-0 md:p-0">
+        <div className="sticky top-16 z-10 -mx-4 bg-background px-4 py-1 md:static md:mx-0 md:p-0">
           <Tabs value={current} onValueChange={(v) => setQuery({ tab: v as (typeof TABS)[number], status: null })}>
             <TabsList aria-label="Campaign">
               <TabsTrigger value="details">Details</TabsTrigger>
@@ -236,7 +247,7 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
         <div className="grid grid-cols-1 gap-5 @4xl/campaign:grid-cols-[minmax(0,1fr)_20rem] @4xl/campaign:items-start">
           <Details data={data} />
           {/* The artwork, then the money at a glance: what's left, the meter, where it went. */}
-          <aside className="hidden flex-col rounded-card bg-card p-1 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-4">
+          <aside className="hidden flex-col rounded-card bg-card p-1 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-20">
             {/* The artwork as creators see it on Discover, with the same chip. */}
             <CampaignBanner banner={c.banner} className="rounded-thumb">
               <Badge className="absolute top-3 left-3 bg-black/55 text-white backdrop-blur-sm">
@@ -378,11 +389,66 @@ function Pill({ children }: { children: React.ReactNode }) {
   return <span className="inline-flex h-8 items-center rounded-full bg-muted px-3 text-small font-semibold tabular-nums">{children}</span>;
 }
 
+const MEDAL_COLOUR = ["text-[#d9a400]", "text-[#9aa3ad]", "text-[#b8743c]"];
+
 function Creators({ data }: { data: BrandCampaignPageData }) {
   if (data.creators.length === 0) {
     return <p className="rounded-card bg-card px-4 py-10 text-center text-body text-muted-foreground">No creators yet.</p>;
   }
+  const top = data.creators.filter((p) => p.earnedCents > 0 || p.views > 0).slice(0, 3);
+  const posting = data.creators.filter((p) => p.clips > 0).length;
+  const clips = data.creators.reduce((sum, p) => sum + p.clips, 0);
+  const views = data.creators.reduce((sum, p) => sum + p.views, 0);
   return (
+    <div className="flex flex-col gap-4">
+      {/* Who's actually working for this campaign: the top three, with their best clip (it opens in
+          Submissions). Mirrors "Top clippers" on the creator page. Narrow screens scroll it sideways. */}
+      {top.length > 0 && (
+        <ol className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 md:mx-0 md:px-0 @4xl/campaign:grid @4xl/campaign:grid-cols-3 @4xl/campaign:overflow-visible">
+          {top.map((p, i) => (
+            <li key={p.handle} className="w-[min(80%,19rem)] shrink-0 snap-start @4xl/campaign:w-auto">
+              <Link
+                href={`/b/campaigns/${encodeURIComponent(data.item.campaign.id)}?tab=submissions&status=${p.bestClip?.status ?? "pending"}&q=${encodeURIComponent(p.handle)}`}
+                className="group flex h-full gap-3 rounded-card bg-card p-2 transition-transform duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {/* Their best clip, whole: TikTok covers are 9:16, so the cover stands tall at the
+                    side instead of being cropped into a wide box (like the review cards). */}
+                <span
+                  className="relative flex aspect-[9/16] w-[5.5rem] shrink-0 items-end overflow-hidden rounded-thumb p-1.5"
+                  style={{ backgroundImage: `linear-gradient(160deg, hsl(${p.bestClip?.coverHue ?? 260} 55% 45%), hsl(${(p.bestClip?.coverHue ?? 260) + 40} 60% 20%))` }}
+                >
+                  <Badge className="h-5 bg-black/55 px-1.5 text-fine text-white backdrop-blur-sm tabular-nums">
+                    {formatCompact(p.bestClip?.views ?? 0)}
+                  </Badge>
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1 py-1 pr-1">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="relative shrink-0">
+                      <UserAvatar user={{ name: p.handle, image: p.image }} className="size-8" />
+                      <span className="absolute -right-1.5 -bottom-1 flex size-4.5 items-center justify-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
+                        <Medal weight="fill" className={cn("size-3", MEDAL_COLOUR[i])} aria-label={`Rank ${i + 1}`} />
+                      </span>
+                    </span>
+                    <span className="truncate text-small font-semibold">@{p.handle}</span>
+                  </span>
+                  <span className="mt-2 text-subhead leading-6 font-bold text-success tabular-nums">{formatUSD(p.earnedCents)}</span>
+                  <span className="truncate text-caption text-muted-foreground tabular-nums">
+                    {formatCompact(p.views)} views · {p.clips} clip{p.clips === 1 ? "" : "s"}
+                  </span>
+                  <span className="mt-auto line-clamp-2 pt-2 text-caption text-muted-foreground">
+                    <span className="font-medium text-foreground">Best:</span> {p.bestClip?.title}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="text-small text-muted-foreground tabular-nums">
+        <span className="font-semibold text-foreground">{formatCompact(data.creatorCount)}</span> creators ·{" "}
+        <span className="font-semibold text-foreground">{formatCompact(posting)}</span> posting ·{" "}
+        <span className="font-semibold text-foreground">{formatCompact(clips > 0 ? Math.round(views / clips) : 0)}</span> average views per clip
+      </p>
     <ul className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
       {data.creators.map((p) => (
         <li key={p.handle} className="flex items-center gap-3 py-3.5">
@@ -398,6 +464,7 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
         </li>
       ))}
     </ul>
+    </div>
   );
 }
 

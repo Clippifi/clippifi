@@ -23,8 +23,9 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
       <StorageOwner userId={user.id} />
       <AppSidebar mode={mode} reviewCount={reviewCount} />
       <SidebarInset className="min-w-0">
-        {/* Top bar: the account, top right on every page (phones also get the logo on the left). */}
-        <header className="flex shrink-0 items-center justify-between gap-3 pt-4 pr-5 pb-2 pl-4 md:justify-end md:pt-6 md:pr-12 md:pb-3 md:pl-8">
+        {/* Top bar: the account, top right on every page (phones also get the logo on the left). Stays
+            put while the page scrolls under it, divided by the same line as the sidebar's edge. */}
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border bg-background pr-5 pl-4 md:h-14 md:justify-end md:pr-12 md:pl-8">
           <Link href={MODE_ROOT[mode]} aria-label="Clippifi home" className="tap-target md:hidden">
             <Logo className="size-6" />
           </Link>
@@ -34,7 +35,7 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
             column, at most 1400px wide and centred, so big screens don't stretch it (DESIGN.md →
             Page width); forms cap their own column inside it. A page that should use the full
             width (Discover's rails) marks an element with data-page-width="full". */}
-        <div className="flex w-full min-w-0 flex-1 flex-col px-4 pt-1 pb-28 md:px-8 md:pt-2 md:pb-10">
+        <div className="flex w-full min-w-0 flex-1 flex-col px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-10">
           <div className="mx-auto flex w-full max-w-[1400px] min-w-0 flex-1 flex-col gap-6 has-[[data-page-width=full]]:max-w-none">
             {children}
           </div>

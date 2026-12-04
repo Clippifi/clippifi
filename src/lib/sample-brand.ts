@@ -5,7 +5,7 @@ import { brandCostCents, effectiveCpmCents, freeViews, listCostCents, runwayDays
 import { estimateClipEarnings } from "@/lib/campaign-math";
 import { viewsToMinimum } from "@/lib/format";
 import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
-import { getSampleCampaign, SAMPLE_NOW, type Campaign, type Platform } from "@/lib/sample-data";
+import { getSampleCampaign, getSampleProof, SAMPLE_NOW, type Campaign, type CampaignProof, type Platform } from "@/lib/sample-data";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -434,7 +434,16 @@ export type ReviewClip = ReturnType<typeof reviewClips>[number];
 // their minimum hold what they've earned; clips under the minimum hold nothing yet.
 
 /** `image`: their TikTok profile photo, taken when they link TikTok (none before: a gradient shows). */
-export type CampaignCreator = { handle: string; name: string; image?: string | null; clips: number; views: number; earnedCents: number };
+export type CampaignCreator = {
+  handle: string;
+  name: string;
+  image?: string | null;
+  clips: number;
+  views: number;
+  earnedCents: number;
+  /** Their most-viewed clip here (the podium shows it; it opens in Submissions). */
+  bestClip?: { title: string; coverHue: number; views: number; status: "pending" | "approved" | "rejected" };
+};
 
 export function brandCampaignPage(id: string, now = SAMPLE_NOW) {
   const found = sampleBrandCampaigns.find((c) => c.campaign.id === id);
@@ -459,6 +468,7 @@ export function brandCampaignPage(id: string, now = SAMPLE_NOW) {
     row.clips += 1;
     row.views += r.views;
     if (r.status !== "rejected" && terms) row.earnedCents += estimateClipEarnings(r.views, terms);
+    if (!row.bestClip || r.views > row.bestClip.views) row.bestClip = { title: r.title, coverHue: r.coverHue, views: r.views, status: r.status };
     byHandle.set(r.handle, row);
   }
 
@@ -482,3 +492,14 @@ export function brandCampaignPage(id: string, now = SAMPLE_NOW) {
   };
 }
 export type BrandCampaignPageData = NonNullable<ReturnType<typeof brandCampaignPage>>;
+
+/** The proof creators see on a campaign page. For a brand campaign, "Top clippers" is the same
+ *  three people, in the same order, as the brand's podium on its Creators tab. */
+export function campaignProof(c: Campaign): CampaignProof {
+  const proof = getSampleProof(c);
+  const page = brandCampaignPage(c.id);
+  if (!page) return proof;
+  const top = page.creators.filter((p) => p.earnedCents > 0 || p.views > 0).slice(0, 3);
+  if (top.length === 0) return proof;
+  return { ...proof, topClippers: top.map((p) => ({ id: p.handle, name: p.name, earnedCents: p.earnedCents })) };
+}

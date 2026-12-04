@@ -59,7 +59,9 @@ import {
 } from "@/lib/campaign-draft";
 import { takeHomeCents } from "@/lib/campaign-math";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
+import { useTabState } from "@/hooks/use-tab-state";
 import { brandCampaignPage, sampleBrand } from "@/lib/sample-brand";
+import { applyEdits, campaignEditsKey, editsFromDraft, readSavedEdits, type CampaignEdits } from "@/lib/campaign-sync";
 import type { Campaign, CampaignType } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
@@ -93,7 +95,14 @@ export function CampaignWizard(props: { brand: Campaign["brand"]; today: string 
       const id = editDraftId(editCampaign);
       if (page && !parseDrafts(readDraftsRaw())[id]) {
         const live = page.item.status !== "draft" && page.item.status !== "awaiting_payment";
-        const draft = draftFromCampaign(page.item.campaign, { category: sampleBrand.industry, tags: page.tags, links: page.materials, live });
+        // Start from the brand's last saved edits, if any (SAMPLE, campaign-sync).
+        const saved = readSavedEdits(editCampaign);
+        const draft = draftFromCampaign(applyEdits(page.item.campaign, saved), {
+          category: sampleBrand.industry,
+          tags: saved?.tags ?? page.tags,
+          links: saved?.links ?? page.materials,
+          live,
+        });
         storeDraft(id, { draft, step: "basics", updatedAt: new Date().toISOString() });
       }
       if (page) {
@@ -195,6 +204,8 @@ function Wizard({
   // Editing an existing campaign (design review 3C): back and Save return to its page.
   const editing = draft.editOf;
   const exitHref = editing ? `/b/campaigns/${encodeURIComponent(editing)}` : "/b/campaigns";
+  // SAMPLE: saved edits show on the brand page and the creator page (campaign-sync) until E2.
+  const [, saveEdits] = useTabState<CampaignEdits | null>(campaignEditsKey(editing || "none"), null, "device");
 
   function back() {
     if (index === 0) return router.push(exitHref);
@@ -225,6 +236,7 @@ function Wizard({
   function fund() {
     if (editing && draft.moneyLocked) {
       // A live campaign: its edits are saved, its money terms never changed (SAMPLE until E2).
+      saveEdits(editsFromDraft(draft));
       storeDraft(draftId, null);
       toast.success("Changes saved");
       return router.push(exitHref);

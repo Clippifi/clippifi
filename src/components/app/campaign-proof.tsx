@@ -81,7 +81,8 @@ export function TopClippers({ campaign, clippers, joined }: { campaign: Campaign
         {clippers.map((clipper, i) => (
           <li key={clipper.id} className="flex min-w-0 flex-col items-center gap-1.5 px-2 py-4 text-center">
             <span className="relative">
-              <UserAvatar user={{ name: clipper.name ?? clipper.id }} className="size-12" />
+              {/* Seeded by their handle, so their gradient matches the brand's podium. */}
+              <UserAvatar user={{ name: clipper.id }} className="size-12" />
               <span className="absolute -right-1.5 -bottom-1 flex size-6 items-center justify-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
                 <Medal className={cn("size-4", MEDAL_COLOUR[i])} aria-label={`Rank ${i + 1}`} />
               </span>
