@@ -21,6 +21,7 @@ import {
   Share,
   Timer,
   Warning,
+  ChevronDown,
 } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -344,6 +345,7 @@ export function ReviewCard({
 }) {
   const id = useId();
   const [details, setDetails] = useState<"checks" | "rules" | null>(null);
+  const [showMetrics, setShowMetrics] = useState(false);
   const checks = reviewChecks(clip);
   const pending = clip.status === "pending";
   // A missing clip is the brand's call like any other (PRODUCT.md 2026-12-01); only our own check holds approval.
@@ -455,7 +457,7 @@ export function ReviewCard({
 
       <div
         className={cn(
-          "grid grid-cols-[minmax(0,min(44%,13rem))_minmax(0,1fr)] gap-x-3.5 gap-y-4 p-4 [grid-template-areas:'video_tiles'_'chart_chart']",
+          "grid grid-cols-[minmax(0,min(34%,8.5rem))_minmax(0,1fr)] gap-x-3.5 gap-y-3 p-4 [grid-template-areas:'video_tiles'_'chart_chart']",
           "@3xl/card:grid-cols-[300px_minmax(0,1fr)] @3xl/card:gap-5 @3xl/card:p-5 @3xl/card:[grid-template-areas:'video_tiles'_'video_chart']",
           "@3xl/card:grid-rows-[auto_1fr]",
         )}
@@ -506,7 +508,23 @@ export function ReviewCard({
               <p className="text-foreground/85">{rejectionText(clip.missedRules ?? [], clip.note) || "Rejected."}</p>
             </div>
           )}
-          <MetricPanel clip={clip} now={now} />
+          {/* Phones: the view curve and likes fold into one row you tap to open, so each card is
+              about a third of a screen and a long list scrolls fast. Wide cards show them always. */}
+          <button
+            type="button"
+            onClick={() => setShowMetrics((v) => !v)}
+            aria-expanded={showMetrics}
+            className="tap-target flex items-center justify-between gap-3 rounded-inner bg-muted px-3.5 py-2.5 text-small @3xl/card:hidden"
+          >
+            <span className="text-muted-foreground">Views and likes</span>
+            <span className="flex items-center gap-1.5 font-semibold tabular-nums">
+              {formatCompact(clip.views)} views
+              <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", showMetrics && "rotate-180")} />
+            </span>
+          </button>
+          <div className={cn("@3xl/card:contents", !showMetrics && "hidden")}>
+            <MetricPanel clip={clip} now={now} />
+          </div>
         </div>
       </div>
 
