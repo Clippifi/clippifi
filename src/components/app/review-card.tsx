@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
@@ -346,6 +346,18 @@ export function ReviewCard({
   const id = useId();
   const [details, setDetails] = useState<"checks" | "rules" | null>(null);
   const [showMetrics, setShowMetrics] = useState(false);
+  // Wide cards (the @3xl/card layout, 48rem) always show the view curve; narrow ones fold it.
+  // Measured, not just hidden with CSS: a hidden chart still draws at 0×0 and warns.
+  const [wide, setWide] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= 48 * rem));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const checks = reviewChecks(clip);
   const pending = clip.status === "pending";
   // A missing clip is the brand's call like any other (PRODUCT.md 2026-12-01); only our own check holds approval.
@@ -390,7 +402,7 @@ export function ReviewCard({
   );
 
   return (
-    <article aria-labelledby={`${id}-name`} className="@container/card overflow-hidden rounded-card bg-card">
+    <article ref={cardRef} aria-labelledby={`${id}-name`} className="@container/card overflow-hidden rounded-card bg-card">
       <header className="flex items-start gap-3 border-b border-hairline px-4 py-3.5 @3xl/card:items-center @3xl/card:px-5 @3xl/card:py-4">
         <UserAvatar user={{ name: clip.handle }} className="size-9 @3xl/card:size-10" />
         <div className="flex min-w-0 flex-1 flex-col gap-1 @3xl/card:gap-0.5">
@@ -522,9 +534,7 @@ export function ReviewCard({
               <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", showMetrics && "rotate-180")} />
             </span>
           </button>
-          <div className={cn("@3xl/card:contents", !showMetrics && "hidden")}>
-            <MetricPanel clip={clip} now={now} />
-          </div>
+          {(wide || showMetrics) && <MetricPanel clip={clip} now={now} />}
         </div>
       </div>
 
