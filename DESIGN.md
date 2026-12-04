@@ -77,8 +77,13 @@ off-white text, never pure white. Easier on the eyes and more professional.
 - **Floating things** (mobile tab bar, active tab pill, menus, dialogs, drawers, toasts)
   get a soft, low-opacity shadow instead of a border.
 - **No banners.** No tinted notification boxes on pages (notifications come later as their own feature). A state shows on the thing itself: a badge, a status tile that opens details, the header button. `Notice` is a one-line inline hint (small tone icon, bold title, muted rest).
-- The one structural line: a **faint vertical divider** between the desktop sidebar and
-  the content (`--sidebar-border`, ~6% opacity). Nothing else gets an edge line.
+- The structural lines: a **faint vertical divider** between the desktop sidebar and
+  the content, and the same line under the **top bar** (`--sidebar-border`, ~6% opacity).
+  Nothing else gets an edge line.
+- **Top bar:** fixed on every app page (56px desktop, 64px phones). Right side: the page's
+  **one main button** (`HeaderAction`: New campaign, Add budget, Submit a clip…) then the
+  account. Phones add the logo on the left. A page's **primary underline tabs** stick right
+  under it (`StickyTabs`). Nothing else lives in the bar.
 - **Fill holds, lines organise:** white cards and fills group content; inside a card, data
   and structure use hairlines (`border-hairline`, `divide-hairline`): tables, stat strips,
   timelines, lists. Dashed outline = locked. An element never combines fill, border and shadow.
