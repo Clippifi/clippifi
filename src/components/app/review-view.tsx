@@ -361,7 +361,7 @@ export function ReviewView({
           <span aria-hidden className="hidden flex-1 @3xl/review:block" />
           <InputGroup
             className={cn(
-              "h-10 rounded-full border-transparent bg-muted @3xl/review:flex @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80",
+              "h-10 rounded-full border-transparent bg-muted transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25 @3xl/review:flex @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80",
               searchOpen ? "flex flex-1" : "hidden",
             )}
           >
