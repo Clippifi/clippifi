@@ -1,5 +1,6 @@
 "use client";
 
+import { PinnedToolbar } from "@/components/app/header-action";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
@@ -64,7 +65,9 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Phones: the filters scroll sideways instead of running off the edge. */}
+      {/* Pinned under the top bar so they're in reach down a long list. Phones: the filters
+          scroll sideways instead of running off the edge. */}
+      <PinnedToolbar>
       <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList variant="segmented" aria-label="Filter campaigns">
@@ -77,6 +80,7 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
           </TabsList>
         </Tabs>
       </div>
+      </PinnedToolbar>
 
       {shown.length === 0 ? (
         <div className="rounded-card bg-card">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PinnedToolbar } from "@/components/app/header-action";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import Link from "next/link";
@@ -43,7 +44,9 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
   return (
     <div className="flex flex-col gap-5">
 
-      {/* Phones: the filters scroll sideways and fade at the right edge, so it is clear there are more. */}
+      {/* Pinned under the top bar so they're in reach down a long list. Phones: the filters
+          scroll sideways and fade at the right edge, so it is clear there are more. */}
+      <PinnedToolbar>
       <div className="no-scrollbar relative -mx-4 overflow-x-auto px-4 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] md:mx-0 md:px-0">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList variant="segmented" aria-label="Filter clips">
@@ -56,6 +59,7 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
           </TabsList>
         </Tabs>
       </div>
+      </PinnedToolbar>
 
       {shown.length === 0 ? (
         <div className="rounded-card bg-card">

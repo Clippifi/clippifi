@@ -1,5 +1,6 @@
 "use client";
 
+import { PinnedToolbar } from "@/components/app/header-action";
 import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo, useState } from "react";
 import { CampaignCard, CampaignRow } from "@/components/app/campaign-card";
@@ -75,8 +76,9 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
   return (
     // Discover keeps the full width on big screens: its rails run edge to edge (DESIGN.md → Page width).
     <div data-page-width="full" className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        {/* Phones: search and one Filters button. Wider screens: the type tabs fit too. */}
+      {/* Pinned under the top bar while you browse (design review, 2026-12-04). Phones: search and
+          one Filters button. Wider screens: the type tabs fit too. */}
+      <PinnedToolbar>
         <div className="flex items-center gap-2 md:gap-3">
           <div className="relative min-w-0 flex-1 md:max-w-80">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
@@ -123,7 +125,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           </Button>
         </div>
         <ActiveFilterChips filters={filters} onChange={setFilters} />
-      </div>
+      </PinnedToolbar>
 
       <FiltersSheet
         open={sheetOpen}
