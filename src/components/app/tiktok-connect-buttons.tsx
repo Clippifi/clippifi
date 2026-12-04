@@ -122,7 +122,7 @@ export function DisconnectTikTokButton({ accountId }: { accountId: string }) {
     <Confirm
       trigger={<Button variant="secondary">Disconnect</Button>}
       title="Disconnect TikTok?"
-      description="We'll delete our access to your TikTok account. Clips you already submitted can't earn until you connect again."
+      description="Your submitted clips stop earning until you reconnect."
       confirmLabel="Disconnect"
       destructive
       onConfirm={disconnect}

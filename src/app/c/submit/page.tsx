@@ -20,7 +20,7 @@ export default async function SubmitPage({ searchParams }: PageProps<"/c/submit"
   return (
     <>
       <div className="flex flex-col gap-2">
-        <PageHeader title="Submit a clip" description="Pick the campaign, then the clip you just posted." />
+        <PageHeader title="Submit a clip" />
         <SampleNotice />
       </div>
       <SubmitClip

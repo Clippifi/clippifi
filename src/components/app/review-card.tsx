@@ -487,15 +487,18 @@ export function ReviewCard({
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 [grid-area:chart] @3xl/card:min-h-0">
+          {/* Why Approve is off, for screen readers. On screen the status says it in a few words
+              (the "Clip not found" tile, the "Clippifi is checking it" badge); details sit one tap
+              away in the tile, never as a block of text on the card. */}
           {pending && clip.missing && (
-            <p id={`${id}-missing`} className="rounded-inner bg-destructive-muted px-3.5 py-3 text-small text-foreground/85">
-              We can&apos;t find this clip on TikTok: it was deleted or made private, so we&apos;ve stopped counting its views. It earned only from views counted before. You decide: reject it if your brief asks for posts to stay public, or approve what it earned.
-            </p>
+            <span id={`${id}-missing`} className="sr-only">
+              Clip not found on TikTok.
+            </span>
           )}
           {pending && clip.flagged && !clip.missing && (
-            <p id={`${id}-flagged`} className="rounded-inner bg-info-muted px-3.5 py-3 text-small text-foreground/85">
-              Clippifi is checking this clip. Its views and earnings keep counting; approval and payout wait until we decide. You can still reject it.
-            </p>
+            <span id={`${id}-flagged`} className="sr-only">
+              Clippifi is checking this clip. Approval waits until we decide.
+            </span>
           )}
           {clip.status === "rejected" && (
             <div className="rounded-inner bg-destructive-muted px-3.5 py-3 text-small">
@@ -530,7 +533,7 @@ export function ReviewCard({
           details === "rules"
             ? "Rejections must point to one of these."
             : clip.missing
-              ? "We can't find this clip on TikTok: it was deleted or made private, so we've stopped counting its views. It earned only from views counted before. You decide: reject it if your brief asks for posts to stay public, or approve what it earned."
+              ? "Deleted or made private. Views stopped counting; it keeps what it earned before."
               : "What we checked before this clip reached you."
         }
         footer={

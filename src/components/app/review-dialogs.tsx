@@ -69,7 +69,7 @@ export function FlagDialog({
       open={open}
       onOpenChange={close}
       title="Ask Clippifi to check this clip?"
-      description={`We hold approval and payout for @${handle}'s clip while we check. Its views and earnings keep counting. You can still reject it.`}
+      description={`@${handle}: approval and payout wait while we check. Views keep counting.`}
       footer={
         <>
           <Button variant="secondary" onClick={() => close(false)}>
@@ -181,7 +181,7 @@ export function ReportDialog({
       open={open}
       onOpenChange={close}
       title="Report a problem with this clip"
-      description="After approval you can report fake views, a policy break, or a post that's deleted or private. Its unpaid money is paused while Clippifi checks and decides."
+      description="Fake views, a broken rule, or a deleted post. Unpaid money pauses while we check."
       footer={
         <>
           <Button variant="secondary" onClick={() => close(false)}>

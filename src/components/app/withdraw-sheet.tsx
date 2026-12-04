@@ -15,22 +15,19 @@ import { DAILY_LIMIT_CENTS, MIN_WITHDRAWAL_CENTS, nairaEstimate, parseAmountCent
 function blockMessage(block: WithdrawBlock): { title: string; body?: string } {
   switch (block.reason) {
     case "no_account":
-      return { title: "Add a payout account first", body: "Tell us where to send your money." };
+      return { title: "Add a payout account first." };
     case "needs_verification":
-      return {
-        title: "Verify your identity first",
-        body: "A one-time check by our payment partner before your first payout. Your bank account must be in the same name.",
-      };
+      return { title: "Verify your identity first.", body: "A one-time check, in your bank account's name." };
     case "account_waiting":
-      return { title: `Withdrawals to this account start ${formatDay(block.until, "UTC")}`, body: "New accounts wait 48 hours, to keep your money safe." };
+      return { title: `Opens ${formatDay(block.until, "UTC")}.`, body: "New accounts wait 48 hours." };
     case "below_minimum":
-      return { title: `The minimum is ${formatUSD(MIN_WITHDRAWAL_CENTS)}` };
+      return { title: `The minimum is ${formatUSD(MIN_WITHDRAWAL_CENTS)}.` };
     case "over_balance":
-      return { title: "That's more than you have available" };
+      return { title: "That's more than you have." };
     case "already_today":
-      return { title: "You've already withdrawn today", body: "One payout a day. You can withdraw again tomorrow." };
+      return { title: "One payout a day.", body: "Try again tomorrow." };
     case "over_daily_limit":
-      return { title: `The most you can withdraw in a day is ${formatUSD(DAILY_LIMIT_CENTS)}` };
+      return { title: `The daily limit is ${formatUSD(DAILY_LIMIT_CENTS)}.` };
   }
 }
 
@@ -74,7 +71,7 @@ export function WithdrawSheet({
         <EmptyState
           icon={<CheckCircle />}
           title={`${formatUSD(sent)} is on its way`}
-          description="Bank transfers usually arrive within minutes. We'll email you when it lands."
+          description="Usually arrives within minutes."
           className="py-4"
           action={<Button onClick={() => close(false)}>Done</Button>}
         />
@@ -160,7 +157,7 @@ export function WithdrawSheet({
         )}
       </dl>
       <p className="-mt-1 text-fine leading-4 text-muted-foreground">
-        An estimate at today&apos;s rate. The final amount may differ by up to 1%.
+        Estimate. May differ by up to 1%.
       </p>
     </ResponsiveDialog>
   );

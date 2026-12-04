@@ -433,7 +433,8 @@ export type ReviewClip = ReturnType<typeof reviewClips>[number];
 // brand Home's "Budget right now": paid out is two-thirds of what's spent; clips waiting past
 // their minimum hold what they've earned; clips under the minimum hold nothing yet.
 
-export type CampaignCreator = { handle: string; name: string; clips: number; views: number; earnedCents: number };
+/** `image`: their TikTok profile photo, taken when they link TikTok (none before: a gradient shows). */
+export type CampaignCreator = { handle: string; name: string; image?: string | null; clips: number; views: number; earnedCents: number };
 
 export function brandCampaignPage(id: string, now = SAMPLE_NOW) {
   const found = sampleBrandCampaigns.find((c) => c.campaign.id === id);

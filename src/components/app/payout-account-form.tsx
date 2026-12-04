@@ -157,13 +157,12 @@ export function PayoutAccountForm({
       </section>
 
       {resolved && (
-        <Notice tone="info" title="Must match your verified identity">
-          The name on this account has to match the identity you verify with our payment partner, so your money can only go
-          to you. It stays private.
+        <Notice tone="info" title="Must match your verified ID.">
+          So only you can be paid.
         </Notice>
       )}
-      <Notice tone="info" title="New accounts wait 48 hours">
-        For your safety, withdrawals to a new account start 48 hours after you add it. Removing and adding it again restarts the wait.
+      <Notice tone="info" title="New accounts wait 48 hours.">
+        Re-adding one restarts the wait.
       </Notice>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

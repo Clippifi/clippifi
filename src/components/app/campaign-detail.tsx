@@ -9,11 +9,10 @@ import { CampaignBanner } from "@/components/app/campaign-banner";
 import { CampaignEarnPanel } from "@/components/app/campaign-earn-panel";
 import { BrandTrust, CampaignSection, CampaignViews, TopClippers, TopClips } from "@/components/app/campaign-proof";
 import { IconTile } from "@/components/app/icon-tile";
-import { Notice } from "@/components/app/notice";
 import { InstagramIcon, PlatformIcons, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { SampleNotice } from "@/components/app/sample-notice";
-import { ArrowLeft, Calendar, CheckCircle, File, Link as LinkIcon, Lock, VerifiedBadge, Timer, Upload, User } from "@/components/icons";
+import { ArrowLeft, Calendar, CheckCircle, Eye, File, Link as LinkIcon, Lock, VerifiedBadge, Timer, Upload, User } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { bestRateCents, budgetLeftCents, campaignRates, ratesDiffer, takeHomeCents } from "@/lib/campaign-math";
@@ -30,10 +29,11 @@ const PLATFORM = {
 const DAY = 24 * 60 * 60 * 1000;
 
 // What a non-active campaign tells creators instead of letting them join.
-const STATE_NOTICE = {
-  submissions_paused: { title: "Submissions are paused", body: "The brand is catching up on reviews. You can still read the brief; joining reopens soon." },
-  budget_exhausted: { title: "Budget used up", body: "This campaign has paid out its whole budget and isn't taking new clips." },
-  ended: { title: "This campaign has ended", body: "Clips already approved keep earning until their 30 days are up." },
+// Why a campaign isn't taking clips, on its status chip (no banner).
+const NOT_ACCEPTING = {
+  submissions_paused: "Paused",
+  budget_exhausted: "Budget used up",
+  ended: "Ended",
 } as const;
 
 export function CampaignDetail({
@@ -41,17 +41,22 @@ export function CampaignDetail({
   proof,
   tiktokConnected,
   now,
+  previewBackHref,
 }: {
   campaign: Campaign;
   proof: CampaignProof;
   tiktokConnected: boolean;
   now: Date;
+  /** The brand's "View as creator": the page exactly as creators see it, before joining.
+   *  Joining does nothing; the hero's back button returns to the brand's campaign page. */
+  previewBackHref?: string;
 }) {
+  const preview = Boolean(previewBackHref);
   // SAMPLE: joining is kept on this device until the engine exists (E3), so it survives leaving.
-  const [joined, setJoined] = useTabState(`clippifi:joined:${campaign.id}`, campaign.joined, "device");
+  const [savedJoined, setJoined] = useTabState(`clippifi:joined:${campaign.id}`, campaign.joined, "device");
+  const joined = preview ? false : savedJoined;
   const [joinOpen, setJoinOpen] = useState(false);
   const accepting = campaign.state === "active";
-  const notice = campaign.state !== "active" ? STATE_NOTICE[campaign.state] : null;
 
   // Phones: the floating action bar appears only once the hero's button has scrolled away.
   const heroRef = useRef<HTMLElement>(null);
@@ -70,16 +75,22 @@ export function CampaignDetail({
     toast.success(`You joined ${campaign.brand.name}'s campaign`, { description: "Post a clip, then submit it within 30 minutes." });
   };
   const action = (className?: string) => (
-    <PrimaryAction campaignId={campaign.id} joined={joined} accepting={accepting} onJoin={() => setJoinOpen(true)} className={className} />
+    <PrimaryAction
+      campaignId={campaign.id}
+      joined={joined}
+      accepting={accepting}
+      onJoin={() => (preview ? toast("Preview: creators join here") : setJoinOpen(true))}
+      className={className}
+    />
   );
 
   return (
     <>
       {/* Two columns only when the content area really has room, whatever the screen size.
           Capped at 1280px and centred: past that the hero and side panel stretch (DESIGN.md → Page width). */}
-      <div className="@container -mx-4 -mt-4 max-w-[1280px] sm:mx-auto sm:mt-0 sm:w-full">
+      <div className="@container -mx-4 -mt-1 max-w-[1280px] sm:mx-auto sm:mt-0 sm:w-full">
         <div className="grid gap-5 @[56rem]:grid-cols-[minmax(0,1fr)_340px] @[56rem]:items-start">
-          <CampaignHero ref={heroRef} campaign={campaign} action={action("h-11 w-full px-6 sm:w-auto")} />
+          <CampaignHero ref={heroRef} campaign={campaign} action={action("h-11 w-full px-6 sm:w-auto")} previewBackHref={previewBackHref} />
 
           <aside className="flex min-w-0 flex-col gap-5 px-4 sm:px-0 @[56rem]:sticky @[56rem]:top-8 @[56rem]:col-start-2 @[56rem]:row-span-2 @[56rem]:row-start-1">
             <CampaignEarnPanel campaign={campaign} action={action("hidden w-full @[56rem]:inline-flex")} />
@@ -87,7 +98,6 @@ export function CampaignDetail({
 
           <div className="flex min-w-0 flex-col gap-5 px-4 sm:px-0 @[56rem]:col-start-1">
             <StatusRow campaign={campaign} accepting={accepting} joined={joined} now={now} />
-            {notice && <Notice tone="warning" title={notice.title}>{notice.body}</Notice>}
             <RatesTable campaign={campaign} />
             <HowYouEarn now={now} />
             <TopClips clips={proof.topClips} />
@@ -130,10 +140,12 @@ function CampaignHero({
   ref,
   campaign,
   action,
+  previewBackHref,
 }: {
   ref: React.Ref<HTMLElement>;
   campaign: Campaign;
   action: React.ReactNode;
+  previewBackHref?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const copyLink = async () => {
@@ -159,14 +171,20 @@ function CampaignHero({
         />
         <div className="absolute inset-x-3 top-3 flex items-center justify-between">
           <Button asChild size="sm" className="bg-black/45 text-white backdrop-blur-md hover:bg-black/60">
-            <Link href="/c/campaigns">
+            <Link href={previewBackHref ?? "/c/campaigns"}>
               <ArrowLeft />
-              Discover
+              {previewBackHref ? "Back to campaign" : "Discover"}
             </Link>
           </Button>
-          <Button size="icon-sm" onClick={copyLink} aria-label="Copy campaign link" className="bg-black/45 text-white backdrop-blur-md hover:bg-black/60">
-            <LinkIcon />
-          </Button>
+          {previewBackHref ? (
+            <Badge className="bg-black/45 text-white backdrop-blur-md">
+              <Eye /> Creator view
+            </Badge>
+          ) : (
+            <Button size="icon-sm" onClick={copyLink} aria-label="Copy campaign link" className="bg-black/45 text-white backdrop-blur-md hover:bg-black/60">
+              <LinkIcon />
+            </Button>
+          )}
         </div>
       </CampaignBanner>
 
@@ -204,7 +222,7 @@ function StatusRow({ campaign, accepting, joined, now }: { campaign: Campaign; a
           </Badge>
         ) : (
           <Badge className={cn(chip, "text-warning")}>
-            <Timer /> Not accepting clips
+            <Timer /> {campaign.state !== "active" ? NOT_ACCEPTING[campaign.state] : "Not accepting clips"}
           </Badge>
         )}
         {joined && (
@@ -268,9 +286,8 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
         </div>
       </div>
       <p className="text-caption leading-[1.125rem] text-muted-foreground">
-        Rates are what you take home, after Clippifi&apos;s 10% fee. Views come from each platform&apos;s own count. You can
-        earn up to <span className="font-semibold text-foreground tabular-nums">{formatUSD(takeHomeCents(campaign.maxPerCreatorCents))}</span> in
-        this campaign.
+        After our 10% fee. Up to{" "}
+        <span className="font-semibold text-foreground tabular-nums">{formatUSD(takeHomeCents(campaign.maxPerCreatorCents))}</span> per creator.
       </p>
     </CampaignSection>
   );
@@ -412,7 +429,7 @@ function JoinSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={`Join ${campaign.brand.name}'s campaign`}
-      description="Joining is free. You can leave any time; clips you've submitted keep their earnings."
+      description="Free. Leave any time; your clips keep their earnings."
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>

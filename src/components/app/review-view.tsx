@@ -34,7 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import * as Sentry from "@sentry/nextjs";
 import { setReviewCount } from "@/hooks/use-review-count";
 import { formatUSD } from "@/lib/format";
-import { rejectionText, REVIEW_DEADLINE_HOURS, reviewChecks, visitSummary } from "@/lib/review";
+import { rejectionText, reviewChecks, visitSummary } from "@/lib/review";
 import type { ReviewClip } from "@/lib/sample-brand";
 
 const UNDO_MS = 10_000; // plan D13
@@ -297,7 +297,7 @@ export function ReviewView({
             </DropdownMenuItem>
           }
           title={`Approve ${clean.length} clips?`}
-          description={`${formatUSD(cleanCents)} so far, fee included. Clips with a warning, flagged, or not found aren't included.`}
+          description={`${formatUSD(cleanCents)} so far, fee included. Skips clips with a warning.`}
           confirmLabel={`Approve ${clean.length} clips`}
           onConfirm={async () => {
             decide(clean, { kind: "approved" });
@@ -447,7 +447,7 @@ export function ReviewView({
             <EmptyState
               icon={<CheckCircle />}
               title="You're all caught up"
-              description={summary ?? `New clips show here. You have ${REVIEW_DEADLINE_HOURS} hours to decide once a clip starts earning.`}
+              description={summary ?? "New clips show here."}
               action={
                 summary ? (
                   <Button variant="secondary" onClick={() => setStatus("approved")}>

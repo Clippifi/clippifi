@@ -82,7 +82,7 @@ export function SubmitClip({
         <EmptyState
           icon={<CheckCircle />}
           title={submitted === 1 ? "Clip submitted" : `${submitted} clips submitted`}
-          description="Views start counting now. Once your clip reaches the minimum views, the brand has 72 hours to approve it. Nothing is approved automatically; if they still haven't decided after 7 days, tell Clippifi and we'll push the brand to decide."
+          description="Views count from now. The brand decides within 72 hours of it reaching the minimum."
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button asChild>
@@ -107,8 +107,8 @@ export function SubmitClip({
 
   return (
     <div className="flex flex-col gap-5">
-      <Notice tone="info" title="You have 30 minutes">
-        Submit each clip within 30 minutes of posting it. After that it can&apos;t earn.
+      <Notice tone="info" title="Submit within 30 minutes of posting.">
+        Later clips can&apos;t earn.
       </Notice>
 
       <Step number={1} title="Campaign">

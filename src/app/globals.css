@@ -514,3 +514,41 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
     corner-shape: round;
   }
 }
+
+/* Icons: outlined at rest, filled when selected (src/components/icons.tsx draws both shapes).
+   Unlayered so it beats utilities; revert-layer hands display back to them (sm:hidden etc.).
+   Selected = an active tab, a pressed or "on" toggle, a checked item, the current page. The nav
+   (sidebar, phone tab bar: data-icons="fill") stays filled throughout. */
+[data-icon="fill"] {
+  display: none;
+}
+:is(
+    [role="tab"][data-state="active"],
+    [role="tab"][aria-selected="true"],
+    [data-state="on"],
+    [data-state="checked"],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-current="page"],
+    [data-active="true"],
+    [data-slot="sidebar"],
+    [data-icons="fill"]
+  )
+  [data-icon="fill"] {
+  display: revert-layer;
+}
+:is(
+    [role="tab"][data-state="active"],
+    [role="tab"][aria-selected="true"],
+    [data-state="on"],
+    [data-state="checked"],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-current="page"],
+    [data-active="true"],
+    [data-slot="sidebar"],
+    [data-icons="fill"]
+  )
+  [data-icon="line"] {
+  display: none;
+}

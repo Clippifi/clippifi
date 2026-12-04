@@ -261,7 +261,7 @@ export function BrandDashboard({
                     r.before,
                   ),
                   waiting.views > 0
-                    ? `${formatCompact(waiting.views)} more views are on clips waiting for your review. They count once approved.`
+                    ? `+${formatCompact(waiting.views)} views waiting for review.`
                     : null,
                 ]}
                 action={
@@ -577,11 +577,8 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
           Budget right now
         </h2>
         <InfoTip label="Budget right now">
-          What you&apos;ve put into your live campaigns, our 10% fee included,
-          like every amount on this page. Paid out has reached creators; owed is
-          earned on approved clips and settles after the 3-day check; waiting is
-          held for clips you haven&apos;t reviewed yet. The days left assume
-          this week&apos;s pace.
+          Your live campaigns, 10% fee included. Days left assume this
+          week&apos;s pace.
         </InfoTip>
       </div>
       <div className="flex items-center gap-5">

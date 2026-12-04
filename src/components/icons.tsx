@@ -106,25 +106,36 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
-// Every icon in the app comes from here: Phosphor, filled with soft rounded corners
-// (DESIGN.md → Icons). Screens import by name from "@/components/icons", so the set
-// can change in one file. Sized by CSS (size-5 by default), coloured by currentColor.
-// Small directional marks (carets, arrows, close, check) use the bold weight, which
-// reads better than a filled shape at small sizes.
+// Every icon in the app comes from here: Phosphor with soft rounded corners (DESIGN.md →
+// Icons). Screens import by name from "@/components/icons", so the set can change in one file.
+// Sized by CSS (size-5 by default), coloured by currentColor.
+// Outlined at rest, filled when selected: each icon draws both shapes and globals.css shows
+// the filled one inside a selected control (active tab, pressed toggle, checked item, current
+// page) and everywhere in the nav (sidebar, phone tab bar), which stays filled (user, 2026-12-04).
+// Small directional marks (carets, arrows, close, check) use the bold weight, always.
 
 export type IconProps = Omit<ComponentProps<PhosphorIcon>, "ref">;
 export type IconComponent = (props: IconProps) => React.JSX.Element;
 type Weight = NonNullable<IconProps["weight"]>;
 
 function make(Icon: PhosphorIcon, name: string, defaultWeight: Weight = "fill"): IconComponent {
-  const Wrapped = ({ weight = defaultWeight, className, ...props }: IconProps) => (
-    <Icon weight={weight} aria-hidden="true" className={cn("size-5", className)} {...props} />
-  );
+  const Wrapped = ({ weight, className, ...props }: IconProps) => {
+    // A weight asked for by the screen, or a bold mark: one shape.
+    if (weight || defaultWeight !== "fill") {
+      return <Icon weight={weight ?? defaultWeight} aria-hidden="true" className={cn("size-5", className)} {...props} />;
+    }
+    return (
+      <>
+        <Icon weight="regular" data-icon="line" aria-hidden="true" className={cn("size-5", className)} {...props} />
+        <Icon weight="fill" data-icon="fill" aria-hidden="true" className={cn("size-5", className)} {...props} />
+      </>
+    );
+  };
   Wrapped.displayName = name;
   return Wrapped;
 }
 
-// Objects and places: filled.
+// Objects and places: outlined, filled when selected.
 export const AlertCircle = make(WarningCircle, "AlertCircle");
 export const Bank = make(BankIcon, "Bank");
 export const Banknote = make(Money, "Banknote");
@@ -251,7 +262,7 @@ export const ShoppingBag = make(ShoppingBagIcon, "ShoppingBag");
 export const Ticket = make(TicketIcon, "Ticket");
 export const UserCircle = make(UserCircleIcon, "UserCircle");
 
-// Services a link can point to (the link list shows the logo). Filled, like every icon here.
+// Services a link can point to (the link list shows the logo). Outlined, filled when selected.
 export const ServiceIcons = {
   drive: make(GoogleDriveLogo, "GoogleDrive"),
   docs: make(GoogleLogo, "GoogleDocs"),

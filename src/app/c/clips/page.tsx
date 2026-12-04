@@ -14,7 +14,7 @@ export default function ClipsPage() {
     <>
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-4">
-          <PageHeader title="My clips" description="Every clip you've submitted, its views and what it earned." />
+          <PageHeader title="My clips" />
           <Button variant="brand" asChild className="hidden shrink-0 sm:inline-flex">
             <Link href="/c/submit">
               <Upload />

@@ -18,7 +18,7 @@ export default async function PayoutAccountPage() {
           <ChevronRight className="size-4 rotate-180" />
           Earnings
         </Link>
-        <PageHeader title="Payout account" description="Where your withdrawals go. Only you can change it." />
+        <PageHeader title="Payout account" />
         <SampleNotice />
       </div>
       <PayoutAccountForm banks={NIGERIAN_BANKS} email={user.email} currentPayoutName={samplePayoutAccount?.accountName ?? null} now={SAMPLE_NOW} />

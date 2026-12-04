@@ -15,7 +15,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Your account and how Clippifi looks on this device." />
+      <PageHeader title="Settings" />
       <div className="grid max-w-2xl gap-4">
         <SettingsSection title="Account" description="You sign in with this email, using a code or Google.">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-inner bg-muted p-3">

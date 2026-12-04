@@ -76,7 +76,7 @@ off-white text, never pure white. Easier on the eyes and more professional.
 - Borders exist only on **inputs** and **table row dividers**, at very low opacity (`border`).
 - **Floating things** (mobile tab bar, active tab pill, menus, dialogs, drawers, toasts)
   get a soft, low-opacity shadow instead of a border.
-- **State banners** use tinted fills (`Notice`), never outlined boxes.
+- **No banners.** No tinted notification boxes on pages (notifications come later as their own feature). A state shows on the thing itself: a badge, a status tile that opens details, the header button. `Notice` is a one-line inline hint (small tone icon, bold title, muted rest).
 - The one structural line: a **faint vertical divider** between the desktop sidebar and
   the content (`--sidebar-border`, ~6% opacity). Nothing else gets an edge line.
 - **Fill holds, lines organise:** white cards and fills group content; inside a card, data
@@ -172,7 +172,7 @@ Hierarchy comes from weight and colour: titles in `foreground`, everything suppo
 
 ## 6. Icons
 
-**Phosphor**, **filled** (soft, rounded shapes), from `@/components/icons` only. Small
+**Phosphor**, **outlined at rest, filled when selected** (active tab, pressed toggle, checked item, current page; the nav stays filled), soft rounded shapes, from `@/components/icons` only. Small
 directional marks (carets, arrows, close, check, spinner) use the bold weight. Default
 size 20px (`size-5`); 16–18px inside buttons and chips; 22px in icon tiles; 24px in the
 mobile tab bar. Icons inherit `currentColor`. Platform logos (TikTok, Instagram, YouTube)

@@ -29,7 +29,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
     <>
       <PageHeader
         title="Connections"
-        description="Link the accounts you post from. We only read your profile and videos; we never post for you."
+        info="We only read your profile and videos. We never post for you."
       />
 
       {errorMessage && <Notice tone="danger">{errorMessage}</Notice>}
@@ -47,8 +47,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           {!tiktok && (
             <>
               <p className="text-small leading-5 text-muted-foreground">
-                Connect the account you post from so we can confirm your clips and count their views. We only ask for
-                your basic profile and video list.
+                The account you post from.
               </p>
               <ConnectTikTokButton className="w-full" />
             </>
@@ -56,7 +55,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           {tiktok && overview?.needsReconnect && (
             <>
               <p className="text-small leading-5 text-muted-foreground">
-                Your TikTok connection expired. Reconnect so we can keep counting your views.
+                Connection expired.
               </p>
               <div className="flex gap-2">
                 <ConnectTikTokButton label="Reconnect" className="flex-1" />

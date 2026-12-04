@@ -21,6 +21,7 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
   const { openMobile, setOpenMobile } = useSidebar();
   return (
     <nav
+      data-icons="fill"
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
     >

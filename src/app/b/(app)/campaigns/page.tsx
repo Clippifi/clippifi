@@ -14,7 +14,7 @@ export default function BrandCampaignsPage() {
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1.5">
-          <PageHeader title="Campaigns" description="Every campaign you've created, its budget and what to do next." />
+          <PageHeader title="Campaigns" />
           <SampleNotice />
         </div>
         <Button variant="brand" asChild className="w-full sm:w-auto">

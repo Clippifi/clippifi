@@ -15,7 +15,7 @@ export default function BrandReviewPage() {
       <div className="flex flex-col gap-1.5">
         <PageHeader
           title="Submissions"
-          description={`Approve or reject each clip within ${REVIEW_DEADLINE_HOURS} hours of it starting to earn. Nothing is approved automatically.`}
+          info={`Decide each clip within ${REVIEW_DEADLINE_HOURS} hours of it starting to earn. Nothing is approved automatically.`}
         />
         <SampleNotice />
       </div>

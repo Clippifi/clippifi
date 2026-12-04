@@ -23,7 +23,7 @@ export default async function EarningsPage({ searchParams }: PageProps<"/c/earni
   return (
     <>
       <div className="flex flex-col gap-2">
-        <PageHeader title="Earnings" description="What you've earned, when it unlocks, and withdrawals to your bank." />
+        <PageHeader title="Earnings" />
         <SampleNotice />
       </div>
       <EarningsView

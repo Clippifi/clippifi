@@ -10,7 +10,7 @@ export default function DiscoverPage() {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <PageHeader title="Discover" description="Campaigns you can join. Every one pays for real, verified views." />
+        <PageHeader title="Discover" />
         <SampleNotice />
       </div>
       <DiscoverView campaigns={sampleCampaigns} now={SAMPLE_NOW} />

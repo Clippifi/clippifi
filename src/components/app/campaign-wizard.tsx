@@ -326,7 +326,7 @@ function Wizard({
         </form>
 
         {step !== "review" && (
-          <aside aria-label="Campaign summary" className="sticky top-24 hidden w-[300px] shrink-0 self-start lg:block">
+          <aside aria-label="Campaign summary" className="sticky top-24 hidden w-[340px] shrink-0 self-start lg:block">
             <Summary draft={draft} />
           </aside>
         )}
@@ -537,7 +537,7 @@ function BriefStep({ draft, set, errors }: StepProps) {
           htmlFor={id("rules")}
           hint={`${lines(draft.rules).length}/${RULES_MAX}`}
           error={errors.rules}
-          help="We can't check these automatically. You check them when you review each clip."
+          help="You check these when you review."
         >
           <Textarea
             id={id("rules")}
@@ -703,7 +703,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             label="Most one creator earns"
             info={
               <InfoTip label="Most one creator earns">
-                The most one person can earn from all their clips together. With $250, a creator stops earning once their clips add up to $250. Spreads the budget across more creators.
+                A creator&apos;s cap across all their clips. Spreads the budget wider.
               </InfoTip>
             }
             htmlFor={id("maxPerCreator")} hint="Optional" error={errors.maxPerCreator}>
@@ -849,12 +849,11 @@ function Summary({ draft, className }: { draft: CampaignDraft; className?: strin
     ["Runs", draft.startDate || draft.endDate ? `${draft.startDate || "Funding"} to ${draft.endDate || "budget spent"}` : "Until the budget runs out"],
   ];
   return (
-    <div className={cn("flex flex-col rounded-card bg-card p-5", className)}>
-      <div className="flex items-center gap-3 pb-3">
-        <CampaignBanner banner={banner} className="aspect-auto size-10 shrink-0 rounded-thumb" />
-        <span className={cn("min-w-0 text-small font-semibold", !draft.name.trim() && "text-muted-foreground")}>{draft.name.trim() || "Campaign summary"}</span>
-      </div>
-      <dl className="flex flex-col divide-y divide-hairline border-t border-hairline">
+    // Like the campaign page's side card: the artwork full width inside the card, then the facts.
+    <div className={cn("flex flex-col rounded-card bg-card p-1", className)}>
+      <CampaignBanner banner={banner} className="rounded-thumb" />
+      <p className={cn("px-4 pt-4 pb-3 text-body font-semibold text-balance", !draft.name.trim() && "text-muted-foreground")}>{draft.name.trim() || "Campaign summary"}</p>
+      <dl className="mx-4 mb-2 flex flex-col divide-y divide-hairline border-t border-hairline">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-2.5 text-small">
             <dt className="text-muted-foreground">{label}</dt>

@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconTile } from "@/components/app/icon-tile";
 import { MoneyHero } from "@/components/app/money-hero";
-import { Notice } from "@/components/app/notice";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
 import { WithdrawSheet } from "@/components/app/withdraw-sheet";
 import { Bank, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, User, Wallet } from "@/components/icons";
@@ -52,7 +51,8 @@ export function EarningsView({
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   // The tab lives in the web address (?tab=withdrawals), so Back and reload keep it.
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["unlocking", "withdrawals"] as const).withDefault(initialTab));
-  const waiting = rounds.filter((r) => r.state === "waiting");
+  // Money held until a clip is fixed: said on the Pending figure, with the way to fix it (no banner).
+  const stuckCents = rounds.filter((r) => r.state === "waiting").reduce((sum, r) => sum + r.amountCents, 0);
   const withdrawnCents = withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + w.amountCents, 0);
 
   // Clips with money still to come first, soonest unlock first.
@@ -77,21 +77,26 @@ export function EarningsView({
         }
       >
         <StatTiles>
-          <StatTile icon={<Timer />} label="Pending" value={formatUSD(summary.pendingCents)} hint={`Next ${day(summary.nextUnlock.on)}`} />
+          <StatTile
+            icon={<Timer />}
+            label="Pending"
+            value={formatUSD(summary.pendingCents)}
+            hint={
+              stuckCents > 0 ? (
+                <Link href="/c/clips?show=action" className="font-medium text-warning underline-offset-4 hover:underline">
+                  {formatUSD(stuckCents)} needs a fix
+                </Link>
+              ) : (
+                `Next ${day(summary.nextUnlock.on)}`
+              )
+            }
+          />
           <StatTile icon={<Bank />} label="On its way" value={formatUSD(summary.inTransitCents)} hint="To your bank" />
           <StatTile icon={<CheckCircle />} label="Withdrawn" value={formatUSD(withdrawnCents)} hint="So far" />
           <StatTile icon={<Wallet />} label="Earned" value={formatUSD(summary.lifetimeCents)} hint="In total" />
         </StatTiles>
       </MoneyHero>
 
-      {waiting.length > 0 && (
-        <Notice tone="warning" title={`${formatUSD(waiting.reduce((s, r) => s + r.amountCents, 0))} is waiting on a clip`}>
-          Fix the clips in My clips and it unlocks on schedule.{" "}
-          <Link href="/c/clips" className="tap-target font-semibold text-foreground underline underline-offset-4">
-            Open My clips
-          </Link>
-        </Notice>
-      )}
 
       {/* Two tabs instead of one long strip: what's coming, and money already sent out. */}
       <div className="flex flex-col gap-4">
@@ -316,7 +321,7 @@ function PayoutAccountCard({ account, identityVerified, now }: { account: Payout
         {identityVerified ? <Badge variant="success">Verified</Badge> : <Badge variant="warning">To do</Badge>}
       </div>
       <p className="text-caption leading-[1.125rem] text-muted-foreground">
-        Nigerian bank accounts for now, in the same name as your verified identity. More countries are coming.
+        Nigerian banks for now, in your verified name.
       </p>
     </section>
   );

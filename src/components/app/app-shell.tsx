@@ -1,4 +1,8 @@
+import { AccountMenu } from "@/components/app/account-menu";
 import { AppSidebar } from "@/components/app/app-sidebar";
+import Logo from "@/components/Logo";
+import Link from "next/link";
+import { MODE_ROOT } from "@/components/app/nav";
 import { MobileTabBar } from "@/components/app/mobile-tab-bar";
 import type { AppMode } from "@/components/app/nav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -17,13 +21,20 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
   return (
     <SidebarProvider>
       <StorageOwner userId={user.id} />
-      <AppSidebar mode={mode} reviewCount={reviewCount} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
+      <AppSidebar mode={mode} reviewCount={reviewCount} />
       <SidebarInset className="min-w-0">
+        {/* Top bar: the account, top right on every page (phones also get the logo on the left). */}
+        <header className="flex shrink-0 items-center justify-between gap-3 pt-4 pr-5 pb-2 pl-4 md:justify-end md:pt-6 md:pr-12 md:pb-3 md:pl-8">
+          <Link href={MODE_ROOT[mode]} aria-label="Clippifi home" className="tap-target md:hidden">
+            <Logo className="size-6" />
+          </Link>
+          <AccountMenu mode={mode} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
+        </header>
         {/* Bottom padding on phones leaves room for the floating tab bar. Every page shares one
             column, at most 1400px wide and centred, so big screens don't stretch it (DESIGN.md →
             Page width); forms cap their own column inside it. A page that should use the full
             width (Discover's rails) marks an element with data-page-width="full". */}
-        <div className="flex w-full min-w-0 flex-1 flex-col px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-10">
+        <div className="flex w-full min-w-0 flex-1 flex-col px-4 pt-1 pb-28 md:px-8 md:pt-2 md:pb-10">
           <div className="mx-auto flex w-full max-w-[1400px] min-w-0 flex-1 flex-col gap-6 has-[[data-page-width=full]]:max-w-none">
             {children}
           </div>

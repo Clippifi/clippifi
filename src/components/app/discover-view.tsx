@@ -138,7 +138,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
         <>
           {featured.length > 0 && <FeaturedCarousel campaigns={featured} />}
           <Rail title="Beginner friendly" subtitle="Paid before 2,000 views, reviewed fast" campaigns={beginner} now={now} />
-          <Rail title="Almost full" subtitle="Less than a quarter of the budget left. Post soon." campaigns={almostFull} now={now} />
+          <Rail title="Almost full" subtitle="Post soon." campaigns={almostFull} now={now} />
           <Rail title="New this week" subtitle="Launched in the last 7 days" campaigns={fresh} now={now} />
           <section className="flex flex-col gap-3">
             <h2 className="text-section font-bold tracking-[-0.02em]">All campaigns</h2>
@@ -150,7 +150,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           <EmptyState
             icon={<Compass />}
             title={q ? "No campaigns match your search" : "No campaigns match these filters"}
-            description={q ? "Try a brand name or a different word." : "New campaigns open every week. Try fewer filters for now."}
+            description={q ? "Try a brand name or a different word." : "Try fewer filters."}
             action={
               <Button
                 variant="secondary"

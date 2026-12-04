@@ -1,28 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { isActive, MODE_ROOT, NAV, type AppMode } from "@/components/app/nav";
-import { usePathname, useRouter } from "next/navigation";
-import { ChevronsUpDown, LogOut, Settings, SwitchMode } from "@/components/icons";
+import { isActive, MODE_ROOT, NAV, navGroups, type AppMode } from "@/components/app/nav";
+import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/app/campaign-card";
 import { sampleBrand } from "@/lib/sample-brand";
 import Logo from "@/components/Logo";
-import { UserAvatar } from "@/components/app/user-avatar";
 import { useReviewCount } from "@/hooks/use-review-count";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
@@ -32,39 +22,18 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { authClient } from "@/lib/auth-client";
 
 
-type SidebarUser = { name: string; email: string; image?: string | null };
-
-export function AppSidebar({
-  mode,
-  user,
-  reviewCount = 0,
-  canSwitch = true,
-}: {
-  mode: AppMode;
-  user: SidebarUser;
-  reviewCount?: number;
-  /** False on the live site until brand mode is ready (BRAND_MODE in src/server/access.ts). */
-  canSwitch?: boolean;
-}) {
+// The account menu lives top right of every page now (AccountMenu in AppShell), not here.
+export function AppSidebar({ mode, reviewCount = 0 }: { mode: AppMode; reviewCount?: number }) {
   const waiting = useReviewCount(reviewCount);
   const root = MODE_ROOT[mode];
-  const other: AppMode = mode === "brand" ? "creator" : "brand";
   const pathname = usePathname();
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
   // On phones the sidebar is a drawer (opened from the tab bar's menu button): close it on navigation.
   const closeOnPhone = () => {
     if (isMobile) setOpenMobile(false);
   };
-  const router = useRouter();
-
-  async function signOut() {
-    await authClient.signOut();
-    router.push("/login");
-    router.refresh();
-  }
 
   return (
     <Sidebar collapsible="icon">
@@ -95,7 +64,7 @@ export function AppSidebar({
       <SidebarContent>
         {/* Brand mode says whose campaigns these are, so the two modes never look alike. */}
         {mode === "brand" && (
-          <div className="mx-3 flex items-center gap-2.5 rounded-inner bg-sidebar-accent/60 px-3 py-2.5 group-data-[collapsible=icon]:hidden">
+          <div className="mx-3 mb-4 flex items-center gap-2.5 rounded-inner bg-sidebar-accent/60 px-3 py-2.5 group-data-[collapsible=icon]:hidden">
             <BrandMark hue={sampleBrand.hue} className="size-7" />
             <span className="min-w-0">
               <span className="block truncate text-small font-semibold text-foreground">{sampleBrand.name}</span>
@@ -103,10 +72,12 @@ export function AppSidebar({
             </span>
           </div>
         )}
-        <SidebarGroup className="px-3 group-data-[collapsible=icon]:px-4">
+        {navGroups(NAV[mode]).map((group) => (
+        <SidebarGroup key={group.label} className="px-3 pt-0 pb-6 group-data-[collapsible=icon]:px-4 group-data-[collapsible=icon]:pb-2">
+          <SidebarGroupLabel className="text-caption text-muted-foreground">{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV[mode].map((item) => (
+              {group.items.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
@@ -135,48 +106,8 @@ export function AppSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        ))}
       </SidebarContent>
-      <SidebarFooter className="group-data-[collapsible=icon]:px-4">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center">
-                  <UserAvatar user={user} className="size-8" />
-                  <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-medium text-foreground">{user.name || "Your account"}</span>
-                    <span className="truncate text-xs text-muted-foreground">{user.email}</span>
-                  </div>
-                  <ChevronsUpDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
-                <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href={`${root}/settings`} onClick={closeOnPhone}>
-                    <Settings />
-                    Settings
-                  </Link>
-                </DropdownMenuItem>
-                {/* One account, two modes. */}
-                {canSwitch && (
-                  <DropdownMenuItem asChild>
-                    <Link href={MODE_ROOT[other]} onClick={closeOnPhone}>
-                      <SwitchMode />
-                      {other === "brand" ? "Switch to brand" : "Switch to creator"}
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={signOut}>
-                  <LogOut />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

@@ -1,13 +1,14 @@
 import { AlertCircle, CheckCircle, Info, Warning } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-// A state banner: tinted fill, filled icon, one or two lines. Never an outlined box
-// (DESIGN.md → Notices).
+// A short inline hint beside the thing it's about: small icon in the tone's colour, one line of
+// text, no tinted box (user, 2026-12-04: boxes read as cheap notification banners; real
+// notifications come later as their own feature). Title in bold, the rest muted, same line.
 const tones = {
-  info: { box: "bg-info-muted text-info", icon: Info },
-  success: { box: "bg-success-muted text-success", icon: CheckCircle },
-  warning: { box: "bg-warning-muted text-warning", icon: Warning },
-  danger: { box: "bg-destructive-muted text-destructive", icon: AlertCircle },
+  info: { icon: Info, color: "text-info" },
+  success: { icon: CheckCircle, color: "text-success" },
+  warning: { icon: Warning, color: "text-warning" },
+  danger: { icon: AlertCircle, color: "text-destructive" },
 } as const;
 
 export function Notice({
@@ -21,14 +22,15 @@ export function Notice({
   children?: React.ReactNode;
   className?: string;
 }) {
-  const { box, icon: Icon } = tones[tone];
+  const { icon: Icon, color } = tones[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cn("flex items-start gap-3 rounded-card px-4 py-3", box, className)}>
-      <Icon className="mt-px size-5 shrink-0" />
-      <div className="min-w-0 text-small leading-5">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className={cn(title && "mt-0.5", "text-foreground/80")}>{children}</div>}
-      </div>
+    <div role={tone === "danger" ? "alert" : "status"} className={cn("flex items-start gap-2 text-small", className)}>
+      <Icon className={cn("mt-0.5 size-4 shrink-0", color)} />
+      <p className="min-w-0 text-muted-foreground">
+        {title && <span className={cn("font-semibold", tone === "danger" ? color : "text-foreground")}>{title}</span>}
+        {title && children && " "}
+        {children}
+      </p>
     </div>
   );
 }

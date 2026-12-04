@@ -39,7 +39,6 @@ export default async function HomePage() {
           {greetingFor(hourIn(LAUNCH_TIME_ZONE))}
           {firstName ? `, ${firstName}` : ""}
         </h1>
-        <p className="text-body text-muted-foreground">Pick up where you left off.</p>
         <SampleNotice />
       </div>
 
@@ -51,7 +50,6 @@ export default async function HomePage() {
           </IconTile>
           <div className="min-w-0 flex-1">
             <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Connect your TikTok to start earning</h2>
-            <p className="text-small leading-5 text-muted-foreground">We use it to confirm your clips are yours and count their views.</p>
           </div>
           </div>
           <Button variant="brand" asChild className="w-full sm:w-auto">

@@ -186,10 +186,11 @@ export function FundCheckout({
   return (
     <Frame title={title}>
       <div className="flex flex-col">
-        <div className="flex items-center gap-3 border-y border-hairline px-5 py-3.5">
-          <CampaignBanner banner={campaign.banner} className="aspect-auto h-9 w-16 shrink-0 rounded-thumb" />
+        {/* The campaign's artwork, full width inside the popup, with its name under it. */}
+        <div className="flex flex-col gap-3 px-5 pb-1">
+          <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner" />
           <span className="min-w-0">
-            <span className="block truncate text-small font-semibold">{campaign.title}</span>
+            <span className="block truncate text-body font-semibold">{campaign.title}</span>
             <span className="flex items-center gap-1 text-caption text-muted-foreground">
               <TikTokIcon className="size-3" />
               TikTok{campaign.rateCents > 0 && ` · ${formatRate(campaign.rateCents, "short")}`}
@@ -197,7 +198,7 @@ export function FundCheckout({
           </span>
         </div>
 
-        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(ellipse_at_50%_20%,var(--color-brand-100),transparent_70%)] px-5 pt-7 pb-5 dark:bg-none">
+        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(ellipse_at_50%_20%,var(--color-brand-100),transparent_70%)] px-5 pt-4 pb-4 dark:bg-none">
           <label htmlFor={`${id}-amount`} className="text-small text-muted-foreground">
             {mode === "add" ? "Budget to add" : "Campaign budget"}
           </label>

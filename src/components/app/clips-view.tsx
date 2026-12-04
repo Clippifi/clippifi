@@ -8,7 +8,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/app/campaign-card";
 import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { EmptyState } from "@/components/app/empty-state";
-import { Notice } from "@/components/app/notice";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { Clapperboard, Eye, Play } from "@/components/icons";
@@ -38,20 +37,11 @@ const inFilter = (clip: Clip, filter: Filter) => {
 export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
   const [filter, setFilter] = useQueryState("show", parseAsStringLiteral(FILTERS.map((x) => x.value)).withDefault("all"));
   const [openId, setOpenId] = useState<string | null>(null);
-  const needYou = clips.filter((c) => inFilter(c, "action")).length;
   const shown = clips.filter((c) => inFilter(c, filter));
   const open = clips.find((c) => c.id === openId);
 
   return (
     <div className="flex flex-col gap-5">
-      {needYou > 0 && filter !== "action" && (
-        <Notice tone="warning" title={`${needYou} clip${needYou === 1 ? "" : "s"} to fix`}>
-          Fix {needYou === 1 ? "it" : "them"} to keep earning.{" "}
-          <button type="button" onClick={() => setFilter("action")} className="tap-target font-semibold text-foreground underline underline-offset-4">
-            Show me
-          </button>
-        </Notice>
-      )}
 
       {/* Phones: the filters scroll sideways and fade at the right edge, so it is clear there are more. */}
       <div className="no-scrollbar relative -mx-4 overflow-x-auto px-4 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] md:mx-0 md:px-0">

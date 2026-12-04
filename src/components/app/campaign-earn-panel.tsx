@@ -62,7 +62,7 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
             ? `Earnings start at ${formatCount(viewsToMinimum(rate.minPayoutCents, rate.rateCents))} views.`
             : views >= cap
               ? `The most one clip can earn here: ${formatUSD(rate.maxPerClipCents)}.`
-              : "Estimate for one clip. More clips, more earnings."}
+              : "Estimate for one clip."}
         </p>
       </div>
 

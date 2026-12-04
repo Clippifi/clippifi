@@ -13,7 +13,7 @@ export function StatTile({
   icon?: React.ReactNode;
   label: string;
   value: string;
-  hint?: string;
+  hint?: React.ReactNode;
   className?: string;
 }) {
   return (

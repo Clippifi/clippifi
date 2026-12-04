@@ -49,6 +49,12 @@
 
 ## Onboarding
 
+### Ask for a name at sign-up
+
+**What:** Email-code sign-ups never give a name (only Google does), so the account menu falls back to the email. Ask for a first name once, right after the first sign-in (one field, skippable), and let Settings edit it.
+**Why:** The top-right account shows the person's name; brands and Clippifi support also need a name to address people.
+**Effort:** S · **Priority:** P2 · **Depends on:** none.
+
 ### Guided "first dollar" path for new clippers
 
 **What:** A step-by-step onboarding path that takes a new clipper from sign-up to their first payout (link TikTok, pick a campaign, post within 30 minutes, submit, reach the minimum).
@@ -76,6 +82,18 @@
 **Depends on:** v1 money loop shipped.
 
 ## Design
+
+### "Ask Clippifi to step in" on clips a brand hasn't decided in 7 days
+
+**What:** In My clips, a clip waiting 7+ days for the brand gets an "Ask Clippifi to step in" button (FOUNDATION §5 escalation). Shown only when it applies; no upfront text.
+**Why:** The rule was cut from the submit screen (2026-12-04, fewer words); creators still need it at the moment it matters.
+**Effort:** S · **Priority:** P2 · **Depends on:** engine review timers (E2+).
+
+### Notifications (its own feature)
+
+**What:** A real notifications feature (in-app list + email/push) to replace the page banners removed on 2026-12-04. Must cover: creator money stuck on a clip (clip not found, reconnect TikTok), clips to fix, brand clips to review (72h, overdue), campaign paused/ended/out of budget, refunds.
+**Why:** Banners read as cheap and were removed; today the only signs are inline (Earnings "needs a fix" link, To fix filter count, status chips), which a creator who doesn't open the app won't see.
+**Effort:** M · **Priority:** P1 (before launch) · **Depends on:** engine events (E2+).
 
 ### Update legal pages to the new refund rule
 

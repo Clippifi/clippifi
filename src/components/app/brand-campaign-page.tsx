@@ -5,6 +5,7 @@ import { parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
 import { STATUS } from "@/components/app/brand-campaign-row";
+import { UserAvatar } from "@/components/app/user-avatar";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { LinkBadge } from "@/components/app/link-list";
@@ -12,7 +13,7 @@ import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { ReviewView } from "@/components/app/review-view";
 import { TypeIcon, typesLabel } from "@/components/app/types-picker";
-import { AlertCircle, ArrowLeft, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
+import { ArrowLeft, Eye, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -20,9 +21,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { useTabState } from "@/hooks/use-tab-state";
 import { brandRates } from "@/lib/campaign-math";
+import { easiestFirstPayoutViews } from "@/lib/campaign-math";
 import { formatCompact, formatDate, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { BrandCampaignPageData } from "@/lib/sample-brand";
-import { cn } from "@/lib/utils";
 
 // D4.4 Brand campaign page: the campaign itself from the brand's side (design review, 2026-12-03;
 // private-docs/docs/designs/brand-campaign-page.md). Details first, Submissions (this campaign's
@@ -83,10 +84,24 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
           Add budget
         </Link>
       </Button>
+    ) : state === "ending" ? (
+      // No banner (they read as cheap): the header button carries the last step. Clips past their
+      // minimum must be decided first, so it sends you there until they are.
+      <Button
+        onClick={() => {
+          if (toDecide === 0) return setDialog("refund");
+          setQuery({ tab: "submissions", status: "pending" });
+          toast(`Decide ${toDecide} clip${toDecide === 1 ? "" : "s"} first`);
+        }}
+      >
+        Finish ending
+      </Button>
     ) : null;
 
   const canEdit = state === "draft" || running;
   const editHref = `/b/campaigns/new?campaign=${encodeURIComponent(c.id)}`;
+  // What creators see before joining (the creator page, joining switched off).
+  const previewHref = `/b/campaigns/${encodeURIComponent(c.id)}/preview`;
   const menu = (running || state === "ending") && (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -135,6 +150,11 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
           </Link>
           {/* Phones: Edit and … sit in the top row; the yellow action gets its own full row below. */}
           <div className="flex items-center gap-2 @3xl/campaign:hidden">
+            <Button asChild variant="secondary" size="icon" aria-label="View as creator">
+              <Link href={previewHref}>
+                <Eye />
+              </Link>
+            </Button>
             {canEdit && (
               <Button asChild variant="secondary" size="icon" aria-label="Edit campaign">
                 <Link href={editHref}>
@@ -152,7 +172,10 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
             <div className="flex min-w-0 flex-col gap-2">
               <h1 className="text-page font-bold tracking-[-0.025em] text-balance">{c.title}</h1>
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant={BADGE[state].variant}>{BADGE[state].label}</Badge>
+                <Badge variant={BADGE[state].variant}>
+                  {BADGE[state].label}
+                  {state === "refunding" && refund !== null && ` ${formatUSD(refund)}`}
+                </Badge>
                 {c.types.map((t) => (
                   <Badge key={t} variant="secondary">
                     <TypeIcon type={t} className="size-3.5" />
@@ -167,6 +190,12 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
             </div>
           </div>
           <div className="hidden shrink-0 items-center gap-2 @3xl/campaign:flex">
+            <Button asChild variant="secondary">
+              <Link href={previewHref}>
+                <Eye />
+                View as creator
+              </Link>
+            </Button>
             {canEdit && (
               <Button asChild variant="secondary">
                 <Link href={editHref}>
@@ -187,18 +216,6 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
         </div>
       </div>
 
-      {state === "ending" && (
-        <Notice
-          text={toDecide > 0 ? `Decide ${toDecide} clip${toDecide === 1 ? "" : "s"}` : "Ready to end"}
-          action={toDecide > 0 ? "Review" : "Finish"}
-          onAction={() => (toDecide > 0 ? setQuery({ tab: "submissions", status: "pending" }) : setDialog("refund"))}
-        />
-      )}
-      {state === "refunding" && refund !== null && <Notice tone="info" text={`${formatUSD(refund)} refund · 5 business days`} />}
-      {running && waiting > 0 && current !== "submissions" && (
-        <Notice text={`Review ${waiting} clip${waiting === 1 ? "" : "s"}`} action="Review" onAction={() => setQuery({ tab: "submissions", status: "pending" })} />
-      )}
-
       {showTabs && (
         <div className="sticky top-0 z-10 -mx-4 bg-background px-4 py-1 md:static md:mx-0 md:p-0">
           <Tabs value={current} onValueChange={(v) => setQuery({ tab: v as (typeof TABS)[number], status: null })}>
@@ -218,9 +235,33 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
       {current === "details" && (
         <div className="grid grid-cols-1 gap-5 @4xl/campaign:grid-cols-[minmax(0,1fr)_20rem] @4xl/campaign:items-start">
           <Details data={data} />
-          <aside className="hidden flex-col gap-3 rounded-card bg-card p-3 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-4">
-            <CampaignBanner banner={c.banner} className="rounded-inner" />
-            {funded && <BudgetMeter spentCents={spentCents} budgetCents={money.budgetCents} className="px-1 pb-1" />}
+          {/* The artwork, then the money at a glance: what's left, the meter, where it went. */}
+          <aside className="hidden flex-col rounded-card bg-card p-1 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-4">
+            {/* The artwork as creators see it on Discover, with the same chip. */}
+            <CampaignBanner banner={c.banner} className="rounded-thumb">
+              <Badge className="absolute top-3 left-3 bg-black/55 text-white backdrop-blur-sm">
+                Paid from {formatCompact(easiestFirstPayoutViews(c))} views
+              </Badge>
+            </CampaignBanner>
+            {funded ? (
+              <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-small text-muted-foreground">Budget left</p>
+                  <p className="text-stat font-bold tabular-nums">{formatUSD(money.leftCents)}</p>
+                </div>
+                <BudgetMeter spentCents={spentCents} budgetCents={money.budgetCents} />
+                <dl className="flex flex-col gap-2.5 border-t border-hairline pt-4 text-small">
+                  <MoneyRow label="Paid out" value={formatUSD(money.paidOutCents)} />
+                  <MoneyRow label="Owed to creators" value={formatUSD(money.owedCents)} />
+                  <MoneyRow label="Creators" value={formatCompact(data.creatorCount)} />
+                </dl>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-0.5 px-4 pt-4 pb-4">
+                <p className="text-small text-muted-foreground">Budget</p>
+                <p className="text-stat font-bold tabular-nums">{formatUSD(money.budgetCents)}</p>
+              </div>
+            )}
           </aside>
         </div>
       )}
@@ -260,20 +301,6 @@ export function BrandCampaignPage({ data, sampleNow }: { data: BrandCampaignPage
           toast.success("Refund requested");
         }}
       />
-    </div>
-  );
-}
-
-function Notice({ text, action, onAction, tone = "warning" }: { text: string; action?: string; onAction?: () => void; tone?: "warning" | "info" }) {
-  return (
-    <div className={cn("flex items-center gap-3 rounded-card px-4 py-3", tone === "warning" ? "bg-warning-muted" : "bg-info-muted")}>
-      <AlertCircle className={cn("size-4.5 shrink-0", tone === "warning" ? "text-warning" : "text-info")} />
-      <span className="min-w-0 flex-1 text-body font-semibold">{text}</span>
-      {action && onAction && (
-        <Button size="sm" variant="secondary" onClick={onAction} className="bg-card">
-          {action}
-        </Button>
-      )}
     </div>
   );
 }
@@ -359,9 +386,8 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
     <ul className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
       {data.creators.map((p) => (
         <li key={p.handle} className="flex items-center gap-3 py-3.5">
-          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-small font-semibold">
-            {p.name.slice(0, 1)}
-          </span>
+          {/* Their TikTok photo once they've linked TikTok; the gradient until then. */}
+          <UserAvatar user={{ name: p.handle, image: p.image }} className="size-10" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-body font-semibold">@{p.handle}</span>
             <span className="block truncate text-caption text-muted-foreground tabular-nums">
