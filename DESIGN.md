@@ -84,6 +84,11 @@ off-white text, never pure white. Easier on the eyes and more professional.
   **one main button** (`HeaderAction`: New campaign, Add budget, Submit a clip…) then the
   account. Phones add the logo on the left. A page's **primary underline tabs** stick right
   under it (`StickyTabs`). Nothing else lives in the bar.
+- **List controls stay pinned:** a page with a long list keeps its status switch, search and
+  filters pinned under the bar (`PinnedToolbar`). On phones search folds into an icon that
+  opens into a field; secondary choices (campaign, sort, bulk actions) live in one filter
+  menu, and active filters show as chips you can clear. Tapping the bottom-bar tab you're on
+  scrolls back to the top.
 - **Fill holds, lines organise:** white cards and fills group content; inside a card, data
   and structure use hairlines (`border-hairline`, `divide-hairline`): tables, stat strips,
   timelines, lists. Dashed outline = locked. An element never combines fill, border and shadow.
