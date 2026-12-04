@@ -34,6 +34,12 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
                 href={href}
                 aria-label={count === "review" && waiting > 0 ? `${title}, ${waiting} waiting` : title}
                 aria-current={active ? "page" : undefined}
+                // Tapping the tab you're already on takes you back to the top (iOS and Android do this).
+                onClick={(e) => {
+                  if (pathname !== href) return;
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                }}
                 className={cn(
                   "relative flex size-11 items-center justify-center rounded-full transition-colors duration-150",
                   active ? "text-foreground" : "text-muted-foreground active:text-foreground",
