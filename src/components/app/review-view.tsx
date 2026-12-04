@@ -13,8 +13,7 @@ import { RejectDialog } from "@/components/app/reject-dialog";
 import { ReviewCard, type CardClip } from "@/components/app/review-card";
 import { useTabState } from "@/hooks/use-tab-state";
 import { BlockDialog, FlagDialog, ReportDialog } from "@/components/app/review-dialogs";
-import { CheckCircle, Megaphone, MoreVertical, Plus, Search, Sliders } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
+import { CheckCircle, Close, Megaphone, Plus, Search, Sliders } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,14 +26,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import * as Sentry from "@sentry/nextjs";
 import { setReviewCount } from "@/hooks/use-review-count";
 import { formatUSD } from "@/lib/format";
-import { StickyTabs } from "@/components/app/header-action";
+import { cn } from "@/lib/utils";
+import { PinnedToolbar } from "@/components/app/header-action";
 import { rejectionText, reviewChecks, visitSummary } from "@/lib/review";
 import type { ReviewClip } from "@/lib/sample-brand";
 
@@ -87,6 +86,10 @@ export function ReviewView({
   const [pickedCampaign, setCampaign] = useQueryState("campaign", parseAsString.withDefault("all"));
   const campaign = lockedCampaign ?? pickedCampaign;
   const [query, setQuery] = useQueryState("q", parseAsString.withDefault(""));
+  // Phones: search folds into an icon in the pinned toolbar; it opens into a field when tapped
+  // (and starts open when the address already has a search).
+  const [searchOpen, setSearchOpen] = useState(query !== "");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [sort, setSort] = useQueryState("sort", parseAsStringLiteral(SORTS).withDefault("time"));
   const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOWS).withDefault("all"));
   // SAMPLE: decisions, flags and blocks stay in this tab until the engine saves them (E2).
@@ -169,8 +172,19 @@ export function ReviewView({
     const id = focusNext.current;
     if (!id) return;
     focusNext.current = null;
-    if (id === "caught-up") caughtUp.current?.focus();
-    else headings.current.get(id)?.focus();
+    const el = id === "caught-up" ? caughtUp.current : headings.current.get(id);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    // Bring the next clip's card to just under the pinned toolbar, so review keeps flowing. Wait
+    // for the decided card to finish folding away (0.22s), or the target moves under us.
+    const scrollToNext = () => {
+      const card = el.closest("article") ?? el;
+      const toolbar = document.querySelector("[data-pinned-toolbar]")?.getBoundingClientRect().bottom ?? 0;
+      const top = card.getBoundingClientRect().top + window.scrollY - toolbar - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    if (reduceMotion) scrollToNext();
+    else window.setTimeout(scrollToNext, 260);
   });
 
   // This visit's decisions, for the "All caught up" summary (D7).
@@ -254,11 +268,28 @@ export function ReviewView({
   const filterMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="icon" aria-label="Sort and filter">
+        <Button variant="secondary" size="icon" aria-label="Sort, filter and actions" className="relative">
           <Sliders />
+          {((campaign !== "all" && !lockedCampaign) || show !== "all") && (
+            <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand ring-2 ring-secondary" />
+          )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="max-h-[70svh] w-64 overflow-y-auto">
+        {!lockedCampaign && (
+          <>
+            <DropdownMenuLabel>Campaign</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={campaign} onValueChange={setCampaign}>
+              <DropdownMenuRadioItem value="all">All campaigns</DropdownMenuRadioItem>
+              {campaigns.map(([id, title]) => (
+                <DropdownMenuRadioItem key={id} value={id}>
+                  <span className="truncate">{title}</span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuLabel>Sort</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={sort} onValueChange={(v) => setSort(v as Sort)}>
           <DropdownMenuRadioItem value="time" disabled={status !== "pending"}>
@@ -276,34 +307,23 @@ export function ReviewView({
               <DropdownMenuRadioItem value="warning">With a warning</DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="missing">Not found on TikTok</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            {/* A quiet shortcut: the per-card Approve stays the main action (D3). */}
+            <Confirm
+              trigger={
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={status !== "pending" || clean.length < 2}>
+                  <CheckCircle /> Approve all clean clips ({clean.length})
+                </DropdownMenuItem>
+              }
+              title={`Approve ${clean.length} clips?`}
+              description={`${formatUSD(cleanCents)} so far, fee included. Skips clips with a warning.`}
+              confirmLabel={`Approve ${clean.length} clips`}
+              onConfirm={async () => {
+                decide(clean, { kind: "approved" });
+              }}
+            />
           </>
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
-  const moreMenu = (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="icon" aria-label="More actions">
-          <MoreVertical />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        {/* A quiet shortcut: the per-card Approve stays the main action (D3). */}
-        <Confirm
-          trigger={
-            <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={status !== "pending" || clean.length < 2}>
-              <CheckCircle /> Approve all clean clips ({clean.length})
-            </DropdownMenuItem>
-          }
-          title={`Approve ${clean.length} clips?`}
-          description={`${formatUSD(cleanCents)} so far, fee included. Skips clips with a warning.`}
-          confirmLabel={`Approve ${clean.length} clips`}
-          onConfirm={async () => {
-            decide(clean, { kind: "approved" });
-          }}
-        />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -312,44 +332,11 @@ export function ReviewView({
     <div className="@container/review flex flex-col gap-5">
       {/* Clips today; drafts (videos approved before posting) come after the money loop. */}
       {/* Inside a campaign page the page's own tabs are already on top: no second underline row. */}
-      {!lockedCampaign && (
-      <StickyTabs>
-      <Tabs value="clips" className="gap-0">
-        <TabsList aria-label="Submissions">
-          <TabsTrigger value="clips">
-            Clips
-          </TabsTrigger>
-          <TabsTrigger value="drafts" disabled>
-            Drafts <Badge variant="secondary">Soon</Badge>
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
-      </StickyTabs>
-      )}
-
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 @3xl/review:flex-row @3xl/review:items-center">
-          {!lockedCampaign && (
-          <Select value={campaign} onValueChange={setCampaign}>
-            <SelectTrigger aria-label="Campaign" className="w-full min-w-0 rounded-full @3xl/review:w-64">
-              {/* Long campaign names end in "…" instead of running under the arrow. */}
-              <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                <Megaphone className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 truncate">
-                  <SelectValue />
-                </span>
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All campaigns</SelectItem>
-              {campaigns.map(([id, title]) => (
-                <SelectItem key={id} value={id}>
-                  {title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          )}
+      {/* The controls stay pinned while you scroll a long list (design review, 2026-12-04): the
+          status switch, search (an icon on phones that opens into a field), filters and more.
+          The campaign picker lives in the filters; active filters show as chips you can clear. */}
+      <PinnedToolbar under={lockedCampaign ? "tabs" : "bar"}>
+        <div className="flex items-center gap-2">
           <Tabs
             value={status}
             onValueChange={(v) => {
@@ -357,26 +344,32 @@ export function ReviewView({
               setSort(v === "pending" ? "time" : "newest");
               setShow("all");
             }}
+            className={cn("min-w-0 flex-1 @3xl/review:flex-none", searchOpen && "@max-3xl/review:hidden")}
           >
             <TabsList variant="segmented" aria-label="Status" className="w-full @3xl/review:w-fit">
               <TabsTrigger value="pending" className="flex-1 px-2 @3xl/review:flex-none @3xl/review:px-3.5">
                 Pending <span data-count>{counts.pending}</span>
               </TabsTrigger>
               <TabsTrigger value="approved" className="flex-1 px-2 @3xl/review:flex-none @3xl/review:px-3.5">
-                Approved <span data-count>{counts.approved}</span>
+                Approved <span data-count className="@max-3xl/review:hidden">{counts.approved}</span>
               </TabsTrigger>
               <TabsTrigger value="rejected" className="flex-1 px-2 @3xl/review:flex-none @3xl/review:px-3.5">
-                Rejected <span data-count>{counts.rejected}</span>
+                Rejected <span data-count className="@max-3xl/review:hidden">{counts.rejected}</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
-        </div>
-        <div className="flex items-center gap-2 @3xl/review:justify-end">
-          <InputGroup className="h-10 flex-1 rounded-full border-transparent bg-muted @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80">
+          <span aria-hidden className="hidden flex-1 @3xl/review:block" />
+          <InputGroup
+            className={cn(
+              "h-10 rounded-full border-transparent bg-muted @3xl/review:flex @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80",
+              searchOpen ? "flex flex-1" : "hidden",
+            )}
+          >
             <InputGroupAddon>
               <Search className="text-muted-foreground" />
             </InputGroupAddon>
             <InputGroupInput
+              ref={searchInput}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, @handle or ID"
@@ -384,6 +377,31 @@ export function ReviewView({
               className="text-body"
             />
           </InputGroup>
+          {searchOpen ? (
+            <Button
+              variant="ghost"
+              className="shrink-0 px-2 @3xl/review:hidden"
+              onClick={() => {
+                setQuery(null);
+                setSearchOpen(false);
+              }}
+            >
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Search clips"
+              className="shrink-0 @3xl/review:hidden"
+              onClick={() => {
+                setSearchOpen(true);
+                requestAnimationFrame(() => searchInput.current?.focus());
+              }}
+            >
+              <Search />
+            </Button>
+          )}
           <ToggleGroup type="single" value="tiktok" aria-label="Platform" className="hidden rounded-full bg-muted p-1 @3xl/review:flex">
             <ToggleGroupItem value="tiktok" aria-label="TikTok" className="size-8 rounded-full data-[state=on]:bg-card data-[state=on]:shadow-sm">
               <TikTokIcon className="size-4" />
@@ -404,10 +422,19 @@ export function ReviewView({
               </Tooltip>
             ))}
           </ToggleGroup>
-          {filterMenu}
-          {moreMenu}
+          <span className={cn("contents", searchOpen && "[&>*]:@max-3xl/review:hidden")}>
+            {filterMenu}
+          </span>
         </div>
-      </div>
+        {(campaign !== "all" && !lockedCampaign) || show !== "all" ? (
+          <div className="flex flex-wrap gap-2">
+            {campaign !== "all" && !lockedCampaign && (
+              <FilterChip label={campaigns.find(([id]) => id === campaign)?.[1] ?? "Campaign"} onClear={() => setCampaign("all")} />
+            )}
+            {show !== "all" && <FilterChip label={show === "warning" ? "With a warning" : "Not found on TikTok"} onClear={() => setShow("all")} />}
+          </div>
+        ) : null}
+      </PinnedToolbar>
 
       {shown.length === 0 ? (
         <div ref={caughtUp} tabIndex={-1} className="rounded-card bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -570,5 +597,17 @@ export function ReviewView({
         }}
       />
     </div>
+  );
+}
+
+/** An active filter, shown under the pinned toolbar; ✕ clears it. */
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-foreground py-1 pr-1 pl-3 text-small font-medium text-background">
+      <span className="truncate">{label}</span>
+      <button type="button" onClick={onClear} aria-label={`Clear ${label}`} className="tap-target flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-background/15">
+        <Close className="size-3.5" />
+      </button>
+    </span>
   );
 }

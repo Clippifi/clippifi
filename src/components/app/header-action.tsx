@@ -31,3 +31,21 @@ export function HeaderAction({ children }: { children: React.ReactNode }) {
 export function StickyTabs({ children }: { children: React.ReactNode }) {
   return <div className="sticky top-16 z-20 -mx-4 bg-background px-4 pt-1 md:top-14 md:-mx-8 md:px-8">{children}</div>;
 }
+
+/**
+ * A list page's controls (status switch, search, filters, more), pinned under the top bar (or
+ * under a page's pinned tabs, `under="tabs"`) so they're in reach anywhere down a long list.
+ */
+export function PinnedToolbar({ under = "bar", children }: { under?: "bar" | "tabs"; children: React.ReactNode }) {
+  return (
+    <div
+      data-pinned-toolbar
+      className={
+        "sticky z-10 -mx-4 flex flex-col gap-2 bg-background px-4 py-2 md:-mx-8 md:px-8 " +
+        (under === "tabs" ? "top-[6.6rem] md:top-[6.25rem]" : "top-16 md:top-14")
+      }
+    >
+      {children}
+    </div>
+  );
+}
