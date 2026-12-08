@@ -207,10 +207,13 @@ export function FundCheckout({
 
   return (
     <Frame title={title}>
+      {/* Desktop: two columns, so the popup is wide rather than long: what you're funding and how
+          much on the left; credit, the summary and Pay on the right. Phones: one column. */}
+      <div data-fund-wide className="md:grid md:grid-cols-2 md:items-start md:gap-1">
       <div className="flex flex-col">
         {/* The campaign's artwork, full width inside the popup, with its name under it. */}
         <div className="flex flex-col gap-3 px-5 pb-1">
-          <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner" />
+          <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner md:aspect-video" />
           <span className="min-w-0">
             <span className="block truncate text-body font-semibold">{campaign.title}</span>
             <span className="flex items-center gap-1 text-caption text-muted-foreground">
@@ -269,6 +272,9 @@ export function FundCheckout({
           ))}
         </div>
 
+      </div>
+
+      <div className="flex flex-col">
         {credit.creditCents > 0 && (
           <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner border border-hairline px-4 py-3 text-small">
             <span>
@@ -294,7 +300,6 @@ export function FundCheckout({
           </div>
           <p className="text-caption text-muted-foreground">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
         </dl>
-      </div>
 
       {failed && (
         <div role="alert" className="mx-5 mb-4 flex gap-3 rounded-inner bg-destructive-muted p-4 text-small">
@@ -306,8 +311,9 @@ export function FundCheckout({
         </div>
       )}
 
-      {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9). */}
-      <div className="sticky bottom-0 z-10 flex flex-col items-center gap-2 bg-popover px-5 pt-3 pb-5">
+      {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9);
+          on desktop it simply sits under the summary in the right column. */}
+      <div className="sticky bottom-0 z-10 flex flex-col items-center gap-2 bg-popover px-5 pt-3 pb-5 md:static md:pt-0">
         {/* Funding is a core money action: brand yellow (DESIGN.md → Buttons). */}
         <Button variant="brand" size="lg" className="w-full" onClick={pay} disabled={Boolean(error) || busy} aria-describedby={error ? `${id}-amount-hint` : undefined}>
           {busy ? <Spinner className="animate-spin" /> : <Lock />}
@@ -320,6 +326,8 @@ export function FundCheckout({
           </Link>
           .
         </p>
+      </div>
+      </div>
       </div>
     </Frame>
   );
