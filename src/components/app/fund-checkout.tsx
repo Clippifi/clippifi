@@ -12,7 +12,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/animate-ui/components/radix/switch";
 import { useBrandCredit } from "@/hooks/use-brand-credit";
 import { SAMPLE_NOW } from "@/lib/sample-data";
-import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
+import { fundTotals, MIN_CAMPAIGN_BUDGET_CENTS } from "@/lib/brand-math";
 import { draftBanner, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -120,26 +120,26 @@ export function FundCheckout({
         : null;
   const budgetCents = addCents ?? 0;
   // Our 10% fee is on the whole budget, the part paid with credit included (PRODUCT.md 2026-12-08).
-  const feeCents = brandFeeCents(budgetCents);
   // Credit pays first when the brand switches it on (off by default); processing is only on
   // what's left to pay by transfer or card.
-  const creditAppliedCents = useCredit ? Math.min(credit.creditCents, budgetCents + feeCents) : 0;
-  const toPayCents = budgetCents + feeCents - creditAppliedCents;
-  const processingCents = toPayCents > 0 ? processingEstimateCents(toPayCents) : 0;
-  const totalCents = toPayCents + processingCents;
-  const creditOnly = creditAppliedCents > 0 && toPayCents === 0;
+  const live = fundTotals({ mode, currentBudgetCents: campaign?.budgetCents ?? 0, addCents: budgetCents, creditCents: credit.creditCents, useCredit });
+  // Paying spends the credit, so the receipt keeps the figures from the moment Pay was pressed.
+  const [paidTotals, setPaidTotals] = useState<typeof live | null>(null);
+  const { feeCents, creditAppliedCents, processingCents, totalCents, creditOnly } = live;
   const views = campaign && campaign.rateCents > 0 ? estimateViews(budgetCents, campaign.rateCents) : null;
   const busy = status === "opening" || status === "confirming";
 
   // Credit leaves the balance once the funding goes through (a "Used for …" row in Billing).
+  const usedCents = paidTotals?.creditAppliedCents ?? 0;
   useEffect(() => {
-    if (status !== "paid" || creditUsed.current || creditAppliedCents <= 0 || !campaign) return;
+    if (status !== "paid" || creditUsed.current || usedCents <= 0 || !campaign) return;
     creditUsed.current = true;
-    credit.use(creditAppliedCents, campaign.title);
-  }, [status, creditAppliedCents, campaign, credit]);
+    credit.use(usedCents, campaign.title);
+  }, [status, usedCents, campaign, credit]);
 
   function pay() {
     if (error || busy) return;
+    setPaidTotals(live);
     // Credit covers it all: nothing to pay through the gateway.
     if (creditOnly) return setStatus("paid");
     setFailed(false);
@@ -190,8 +190,9 @@ export function FundCheckout({
           </h2>
           {paid ? (
             <dl className="flex w-full max-w-72 flex-col gap-2 text-small">
-              <Row label="You paid" value={`≈ ${formatUSD(totalCents)}`} />
-              <Row label="New budget" value={formatUSD(campaign.budgetCents + budgetCents)} strong />
+              {(paidTotals?.creditAppliedCents ?? 0) > 0 && <Row label="Clippifi credit" value={formatUSD(paidTotals!.creditAppliedCents)} />}
+              <Row label="You paid" value={paidTotals?.creditOnly ? formatUSD(0) : `≈ ${formatUSD((paidTotals ?? live).totalCents)}`} />
+              <Row label="New budget" value={formatUSD((paidTotals ?? live).newBudgetCents)} strong />
             </dl>
           ) : (
             <p className="max-w-80 text-small text-muted-foreground">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>

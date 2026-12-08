@@ -30,6 +30,27 @@ export function processingEstimateCents(chargeCents: number): number {
 }
 
 /**
+ * The Fund popup's sums. The 10% fee is on the whole amount, the part paid with credit included;
+ * credit pays first (only when switched on) and processing is only on what's left. A first funding
+ * ("fund") sets the budget; a top-up ("add") adds to it.
+ */
+export function fundTotals({ mode, currentBudgetCents, addCents, creditCents, useCredit }: { mode: "fund" | "add"; currentBudgetCents: number; addCents: number; creditCents: number; useCredit: boolean }) {
+  const feeCents = brandFeeCents(addCents);
+  const creditAppliedCents = useCredit ? Math.min(creditCents, addCents + feeCents) : 0;
+  const toPayCents = addCents + feeCents - creditAppliedCents;
+  const processingCents = toPayCents > 0 ? processingEstimateCents(toPayCents) : 0;
+  return {
+    feeCents,
+    creditAppliedCents,
+    toPayCents,
+    processingCents,
+    totalCents: toPayCents + processingCents,
+    creditOnly: creditAppliedCents > 0 && toPayCents === 0,
+    newBudgetCents: mode === "add" ? currentBudgetCents + addCents : addCents,
+  };
+}
+
+/**
  * What the brand actually paid per 1,000 verified views, fee included: the number to compare
  * with ads. Null before any views, rather than a misleading $0.
  */
