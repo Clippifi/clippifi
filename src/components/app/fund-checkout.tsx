@@ -283,8 +283,10 @@ export function FundCheckout({
           {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
           <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
           <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
-          {creditAppliedCents > 0 && <Row label="Clippifi credit" value={error ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
-          {!creditOnly && <Row label="Processing (est.)" value={error ? "—" : `+${formatUSD(processingCents)}`} />}
+          {/* Both lines keep their place, so the switch never makes the popup jump: credit shows
+              "—" while it's off, processing $0.00 when credit covers everything. */}
+          {credit.creditCents > 0 && <Row label="Clippifi credit" value={error || creditAppliedCents === 0 ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
+          <Row label="Processing (est.)" value={error ? "—" : creditOnly ? formatUSD(0) : `+${formatUSD(processingCents)}`} />
           <div className="h-px bg-hairline" />
           <div className="flex items-baseline justify-between gap-4">
             <dt className="font-semibold">Total charged</dt>
