@@ -205,17 +205,36 @@ export function FundCheckout({
     );
   }
 
+  // Desktop: a checkout in two balanced panes (the Stripe/Apple pattern): on the left, on a soft
+  // tinted panel, what you're buying and what it costs, the total at the bottom; on the right,
+  // how much and how to pay, Pay at the bottom, level with the total. Phones: one column, in the
+  // order campaign, amount, quick adds, credit, summary, Pay (pinned).
+  const summary = (
+    <dl className="flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small md:bg-transparent md:p-0">
+      {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
+      <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
+      <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
+      {/* Both lines keep their place, so the switch never makes the popup jump: credit shows
+          "—" while it's off, processing $0.00 when credit covers everything. */}
+      {credit.creditCents > 0 && <Row label="Clippifi credit" value={error || creditAppliedCents === 0 ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
+      <Row label="Processing (est.)" value={error ? "—" : creditOnly ? formatUSD(0) : `+${formatUSD(processingCents)}`} />
+      <div className="h-px bg-hairline" />
+      <div className="flex items-baseline justify-between gap-4">
+        <dt className="font-semibold">Total charged</dt>
+        <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : creditOnly ? formatUSD(0) : `≈ ${formatUSD(totalCents)}`}</dd>
+      </div>
+      <p className="text-caption text-muted-foreground">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
+    </dl>
+  );
+
   return (
     <Frame title={title}>
-      {/* Desktop: two columns, so the popup is wide rather than long: what you're funding and how
-          much on the left; credit, the summary and Pay on the right. Phones: one column. */}
-      <div data-fund-wide className="md:grid md:grid-cols-2 md:items-start md:gap-1">
-      <div className="flex flex-col">
-        {/* The campaign's artwork, full width inside the popup, with its name under it. */}
-        <div className="flex flex-col gap-3 px-5 pb-1">
-          <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner md:aspect-video" />
+      <div data-fund-wide className={cn(AREAS_PHONE, AREAS_WIDE)}>
+        {/* What you're funding: full-width artwork on phones; a small thumbnail beside the name on the left pane. */}
+        <div className="flex flex-col gap-3 px-5 pb-1 [grid-area:campaign] md:flex-row md:items-center md:gap-3 md:px-6 md:pt-1 md:pb-6">
+          <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner md:aspect-video md:w-24 md:shrink-0 md:rounded-thumb" />
           <span className="min-w-0">
-            <span className="block truncate text-body font-semibold">{campaign.title}</span>
+            <span className="block truncate text-body font-semibold md:line-clamp-2 md:whitespace-normal">{campaign.title}</span>
             <span className="flex items-center gap-1 text-caption text-muted-foreground">
               <TikTokIcon className="size-3" />
               TikTok{campaign.rateCents > 0 && ` · ${formatRate(campaign.rateCents, "short")}`}
@@ -223,7 +242,7 @@ export function FundCheckout({
           </span>
         </div>
 
-        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(ellipse_at_50%_20%,var(--color-brand-100),transparent_70%)] px-5 pt-4 pb-4 dark:bg-none">
+        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(ellipse_at_50%_20%,var(--color-brand-100),transparent_70%)] px-5 pt-4 pb-4 [grid-area:amount] md:px-6 md:pt-0 dark:bg-none">
           <label htmlFor={`${id}-amount`} className="text-small text-muted-foreground">
             {mode === "add" ? "Budget to add" : "Campaign budget"}
           </label>
@@ -256,7 +275,7 @@ export function FundCheckout({
           </p>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 px-5 pb-5">
+        <div className="grid grid-cols-4 gap-2 px-5 pb-5 [grid-area:quick] md:px-6">
           {QUICK_ADD.map((d) => (
             <Button
               key={d}
@@ -272,66 +291,55 @@ export function FundCheckout({
           ))}
         </div>
 
-      </div>
-
-      <div className="flex flex-col">
-        {credit.creditCents > 0 && (
-          <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner border border-hairline px-4 py-3 text-small">
-            <span>
-              <span className="font-semibold">Use my credit</span>{" "}
-              <span className="text-muted-foreground tabular-nums">{formatUSD(credit.creditCents)}</span>
-            </span>
-            <Switch checked={useCredit} onCheckedChange={setUseCredit} disabled={busy} aria-label={`Use my credit, ${formatUSD(credit.creditCents)}`} />
-          </label>
-        )}
-
-        <dl className="mx-5 mb-5 flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small">
-          {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
-          <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
-          <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
-          {/* Both lines keep their place, so the switch never makes the popup jump: credit shows
-              "—" while it's off, processing $0.00 when credit covers everything. */}
-          {credit.creditCents > 0 && <Row label="Clippifi credit" value={error || creditAppliedCents === 0 ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
-          <Row label="Processing (est.)" value={error ? "—" : creditOnly ? formatUSD(0) : `+${formatUSD(processingCents)}`} />
-          <div className="h-px bg-hairline" />
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="font-semibold">Total charged</dt>
-            <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : creditOnly ? formatUSD(0) : `≈ ${formatUSD(totalCents)}`}</dd>
-          </div>
-          <p className="text-caption text-muted-foreground">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
-        </dl>
-
-      {failed && (
-        <div role="alert" className="mx-5 mb-4 flex gap-3 rounded-inner bg-destructive-muted p-4 text-small">
-          <Warning className="mt-0.5 size-4 shrink-0 text-destructive" />
-          <span>
-            <span className="block font-semibold">Your payment didn&apos;t go through</span>
-            Your bank declined it. Nothing was charged. Try again, or pick another way to pay.
-          </span>
+        <div className="[grid-area:credit] md:px-1">
+          {credit.creditCents > 0 && (
+            <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner border border-hairline px-4 py-3 text-small">
+              <span>
+                <span className="font-semibold">Use my credit</span>{" "}
+                <span className="text-muted-foreground tabular-nums">{formatUSD(credit.creditCents)}</span>
+              </span>
+              <Switch checked={useCredit} onCheckedChange={setUseCredit} disabled={busy} aria-label={`Use my credit, ${formatUSD(credit.creditCents)}`} />
+            </label>
+          )}
         </div>
-      )}
 
-      {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9);
-          on desktop it simply sits under the summary in the right column. */}
-      <div className="sticky bottom-0 z-10 flex flex-col items-center gap-2 bg-popover px-5 pt-3 pb-5 md:static md:pt-0">
-        {/* Funding is a core money action: brand yellow (DESIGN.md → Buttons). */}
-        <Button variant="brand" size="lg" className="w-full" onClick={pay} disabled={Boolean(error) || busy} aria-describedby={error ? `${id}-amount-hint` : undefined}>
-          {busy ? <Spinner className="animate-spin" /> : <Lock />}
-          {status === "opening" ? "Opening payment…" : status === "confirming" ? "Confirming your payment…" : failed ? "Try again" : creditOnly ? "Fund with credit" : "Pay securely"}
-        </Button>
-        <p className="text-caption text-muted-foreground">
-          By paying you accept the{" "}
-          <Link href="/terms" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Terms of Service
-          </Link>
-          .
-        </p>
-      </div>
-      </div>
+        {/* The left pane's breakdown sits at its foot, so the total lines up with Pay. */}
+        <div className="flex flex-col justify-end px-5 pb-5 [grid-area:summary] md:px-6 md:pb-6">{summary}</div>
+
+        {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9);
+            on desktop it sits at the foot of the right pane, level with the total. */}
+        <div className="sticky bottom-0 z-10 flex flex-col justify-end gap-2 bg-popover px-5 pt-3 pb-5 [grid-area:pay] md:static md:px-6 md:pt-0 md:pb-6">
+          {failed && (
+            <div role="alert" className="mb-2 flex gap-3 rounded-inner bg-destructive-muted p-4 text-small">
+              <Warning className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <span>
+                <span className="block font-semibold">Your payment didn&apos;t go through</span>
+                Your bank declined it. Nothing was charged. Try again, or pick another way to pay.
+              </span>
+            </div>
+          )}
+          {/* Funding is a core money action: brand yellow (DESIGN.md: Buttons). */}
+          <Button variant="brand" size="lg" className="w-full" onClick={pay} disabled={Boolean(error) || busy} aria-describedby={error ? `${id}-amount-hint` : undefined}>
+            {busy ? <Spinner className="animate-spin" /> : <Lock />}
+            {status === "opening" ? "Opening payment…" : status === "confirming" ? "Confirming your payment…" : failed ? "Try again" : creditOnly ? "Fund with credit" : "Pay securely"}
+          </Button>
+          <p className="text-center text-caption text-muted-foreground">
+            By paying you accept the{" "}
+            <Link href="/terms" className="font-medium text-foreground underline-offset-4 hover:underline">
+              Terms of Service
+            </Link>
+            .
+          </p>
+        </div>
       </div>
     </Frame>
   );
 }
+
+// Grid areas for the checkout (phones: one column; desktop: the two panes).
+const AREAS_PHONE = "grid grid-cols-1 [grid-template-areas:'campaign'_'amount'_'quick'_'credit'_'summary'_'pay']";
+const AREAS_WIDE =
+  "md:grid-cols-2 md:grid-rows-[auto_auto_auto_1fr] md:[grid-template-areas:'campaign_amount'_'summary_quick'_'summary_credit'_'summary_pay']";
 
 // The popup's frame: our mark and the title on top (the dialog adds the close button), then the
 // content. The dialog itself scrolls on short screens.

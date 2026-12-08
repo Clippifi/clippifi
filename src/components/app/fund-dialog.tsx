@@ -52,7 +52,7 @@ export function FundDialog() {
         // Wide (two columns) only while choosing the amount; the receipt keeps the compact size.
         // Don't jump into the amount box on open: on phones that pops the keyboard over the popup.
         onOpenAutoFocus={(e) => e.preventDefault()}
-        className="flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-[32rem] md:has-[[data-fund-wide]]:max-w-[52rem]"
+        className="flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-[32rem] md:has-[[data-fund-wide]]:max-w-[52rem] md:has-[[data-fund-wide]]:bg-[linear-gradient(90deg,var(--color-muted)_50%,var(--color-popover)_50%)]"
       >
         {fromWizard || sample ? (
           <FundCheckout
