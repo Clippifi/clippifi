@@ -330,7 +330,7 @@ export function BrandCampaignPage({
           setRefund(cents);
           setState("refunding");
           setDialog(null);
-          toast.success("Refund requested");
+          toast.success("Refund requested", { description: "It comes to your credit in Billing after review." });
         }}
       />
     </div>
@@ -524,6 +524,14 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
           <dd className="text-stat font-semibold tabular-nums">{formatUSD(refundCents)}</dd>
         </div>
       </dl>
+      {/* Where the money goes (PRODUCT.md 2026-12-08): Billing credit, after review. */}
+      <p className="-mt-2 text-small text-muted-foreground">
+        Comes to your credit in{" "}
+        <Link href="/b/billing" className="font-medium text-foreground underline-offset-4 hover:underline">
+          Billing
+        </Link>{" "}
+        after review, within 5 business days.
+      </p>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-small font-semibold">
           Why? <span className="font-normal text-muted-foreground">Optional</span>

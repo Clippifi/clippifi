@@ -503,3 +503,22 @@ export function campaignProof(c: Campaign): CampaignProof {
   if (top.length === 0) return proof;
   return { ...proof, topClippers: top.map((p) => ({ id: p.handle, name: p.name, earnedCents: p.earnedCents })) };
 }
+
+/** Billing (D4.6, PRODUCT.md 2026-12-08): only money that left a campaign. Credit from refunds
+ *  of ended campaigns, withdrawals back to the bank the brand paid from. SAMPLE until E1/E2. */
+export type BillingEntry = {
+  id: string;
+  kind: "refund" | "used" | "withdrawal";
+  title: string;
+  at: string; // ISO date
+  amountCents: number; // + money in, − money out
+  status: "pending" | "credited" | "done" | "on_its_way" | "sent";
+};
+
+export const sampleBilling = {
+  bank: "GTBank ••••4821", // the account the brand paid from: refunds only ever go back here
+  entries: [
+    { id: "b2", kind: "withdrawal", title: "Withdrawal to GTBank ••••4821", at: "2026-11-06", amountCents: -15000, status: "sent" },
+    { id: "b1", kind: "refund", title: "Refund from Clip the Founders Podcast, season 2", at: "2026-11-02", amountCents: 46240, status: "credited" },
+  ] satisfies BillingEntry[],
+};
