@@ -9,6 +9,9 @@ import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/animate-ui/components/radix/switch";
+import { useBrandCredit } from "@/hooks/use-brand-credit";
+import { SAMPLE_NOW } from "@/lib/sample-data";
 import { brandFeeCents, MIN_CAMPAIGN_BUDGET_CENTS, processingEstimateCents } from "@/lib/brand-math";
 import { draftBanner, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
 import { formatCompact, formatRate, formatUSD } from "@/lib/format";
@@ -89,6 +92,10 @@ export function FundCheckout({
   const [status, setStatus] = useState<FundStatus>(demo === "pending" ? "pending" : demo === "paid" ? "paid" : "idle");
   const [failed, setFailed] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // The brand's Clippifi credit (Billing). SAMPLE until the ledger (E1).
+  const credit = useBrandCredit(SAMPLE_NOW.toISOString().slice(0, 10));
+  const [useCredit, setUseCredit] = useState(false);
+  const creditUsed = useRef(false);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   // A funded campaign is no longer a draft, so the next New campaign starts empty. Forgotten when
@@ -112,14 +119,29 @@ export function FundCheckout({
           : `Minimum is ${MIN_LABEL}`
         : null;
   const budgetCents = addCents ?? 0;
+  // Our 10% fee is on the whole budget, the part paid with credit included (PRODUCT.md 2026-12-08).
   const feeCents = brandFeeCents(budgetCents);
-  const processingCents = processingEstimateCents(budgetCents + feeCents);
-  const totalCents = budgetCents + feeCents + processingCents;
+  // Credit pays first when the brand switches it on (off by default); processing is only on
+  // what's left to pay by transfer or card.
+  const creditAppliedCents = useCredit ? Math.min(credit.creditCents, budgetCents + feeCents) : 0;
+  const toPayCents = budgetCents + feeCents - creditAppliedCents;
+  const processingCents = toPayCents > 0 ? processingEstimateCents(toPayCents) : 0;
+  const totalCents = toPayCents + processingCents;
+  const creditOnly = creditAppliedCents > 0 && toPayCents === 0;
   const views = campaign && campaign.rateCents > 0 ? estimateViews(budgetCents, campaign.rateCents) : null;
   const busy = status === "opening" || status === "confirming";
 
+  // Credit leaves the balance once the funding goes through (a "Used for …" row in Billing).
+  useEffect(() => {
+    if (status !== "paid" || creditUsed.current || creditAppliedCents <= 0 || !campaign) return;
+    creditUsed.current = true;
+    credit.use(creditAppliedCents, campaign.title);
+  }, [status, creditAppliedCents, campaign, credit]);
+
   function pay() {
     if (error || busy) return;
+    // Credit covers it all: nothing to pay through the gateway.
+    if (creditOnly) return setStatus("paid");
     setFailed(false);
     setStatus("opening");
     // SAMPLE: the gateway's window opens here (D4.3); its result is checked by our server before going live.
@@ -247,17 +269,28 @@ export function FundCheckout({
           ))}
         </div>
 
+        {credit.creditCents > 0 && (
+          <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner border border-hairline px-4 py-3 text-small">
+            <span>
+              <span className="font-semibold">Use my credit</span>{" "}
+              <span className="text-muted-foreground tabular-nums">{formatUSD(credit.creditCents)}</span>
+            </span>
+            <Switch checked={useCredit} onCheckedChange={setUseCredit} disabled={busy} aria-label={`Use my credit, ${formatUSD(credit.creditCents)}`} />
+          </label>
+        )}
+
         <dl className="mx-5 mb-5 flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small">
           {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
           <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
           <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
-          <Row label="Processing (est.)" value={error ? "—" : `+${formatUSD(processingCents)}`} />
+          {creditAppliedCents > 0 && <Row label="Clippifi credit" value={error ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
+          {!creditOnly && <Row label="Processing (est.)" value={error ? "—" : `+${formatUSD(processingCents)}`} />}
           <div className="h-px bg-hairline" />
           <div className="flex items-baseline justify-between gap-4">
             <dt className="font-semibold">Total charged</dt>
-            <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : `≈ ${formatUSD(totalCents)}`}</dd>
+            <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : creditOnly ? formatUSD(0) : `≈ ${formatUSD(totalCents)}`}</dd>
           </div>
-          <p className="text-caption text-muted-foreground">Exact amount shown at payment.</p>
+          <p className="text-caption text-muted-foreground">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
         </dl>
       </div>
 
@@ -276,7 +309,7 @@ export function FundCheckout({
         {/* Funding is a core money action: brand yellow (DESIGN.md → Buttons). */}
         <Button variant="brand" size="lg" className="w-full" onClick={pay} disabled={Boolean(error) || busy} aria-describedby={error ? `${id}-amount-hint` : undefined}>
           {busy ? <Spinner className="animate-spin" /> : <Lock />}
-          {status === "opening" ? "Opening payment…" : status === "confirming" ? "Confirming your payment…" : failed ? "Try again" : "Pay securely"}
+          {status === "opening" ? "Opening payment…" : status === "confirming" ? "Confirming your payment…" : failed ? "Try again" : creditOnly ? "Fund with credit" : "Pay securely"}
         </Button>
         <p className="text-caption text-muted-foreground">
           By paying you accept the{" "}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { MoneyHero } from "@/components/app/money-hero";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
@@ -12,9 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTabState } from "@/hooks/use-tab-state";
-import { campaignStateKey } from "@/lib/campaign-sync";
 import { formatDate, formatUSD } from "@/lib/format";
-import { sampleBrandCampaigns, type BillingEntry } from "@/lib/sample-brand";
+import { useBrandCredit } from "@/hooks/use-brand-credit";
+import type { BillingEntry } from "@/lib/sample-brand";
 import { parseAmountCents } from "@/lib/withdraw";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -34,49 +34,9 @@ const STATUS: Record<BillingEntry["status"], { label: string; variant: "info" | 
   sent: { label: "Sent", variant: "secondary" },
 };
 
-const noSubscribe = () => () => {};
-/** Refunds the brand requested on campaign pages (this device): they're Pending here. */
-function readRequestedRefunds(): string {
-  try {
-    return JSON.stringify(
-      sampleBrandCampaigns
-        .map(({ campaign }) => ({
-          id: campaign.id,
-          title: campaign.title,
-          state: localStorage.getItem(campaignStateKey(campaign.id)),
-          cents: localStorage.getItem(`clippifi:campaign-refund:${campaign.id}`),
-        }))
-        .filter((r) => r.state === '"refunding"' && r.cents !== null),
-    );
-  } catch {
-    return "[]";
-  }
-}
-
-export function BillingView({ bank, entries: base, today }: { bank: string; entries: BillingEntry[]; today: string }) {
-  const refundsRaw = useSyncExternalStore(noSubscribe, readRequestedRefunds, () => "[]");
-  const [withdrawals, setWithdrawals] = useTabState<{ id: string; at: string; cents: number }[]>("clippifi:billing:withdrawals", [], "device");
+export function BillingView({ today }: { today: string }) {
+  const { bank, entries, creditCents, pendingCents, withdraw } = useBrandCredit(today);
   const [open, setOpen] = useState(false);
-
-  const pendingRefunds: BillingEntry[] = (JSON.parse(refundsRaw) as { id: string; title: string; cents: string }[]).map((r) => ({
-    id: `refund-${r.id}`,
-    kind: "refund",
-    title: `Refund from ${r.title}`,
-    at: today,
-    amountCents: Number(r.cents),
-    status: "pending",
-  }));
-  const mine: BillingEntry[] = withdrawals.map((w) => ({
-    id: w.id,
-    kind: "withdrawal",
-    title: `Withdrawal to ${bank}`,
-    at: w.at,
-    amountCents: -w.cents,
-    status: "on_its_way",
-  }));
-  const entries = [...pendingRefunds, ...mine, ...base];
-  const creditCents = entries.filter((e) => e.status !== "pending").reduce((sum, e) => sum + e.amountCents, 0);
-  const pendingCents = pendingRefunds.reduce((sum, e) => sum + e.amountCents, 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -162,7 +122,7 @@ export function BillingView({ bank, entries: base, today }: { bank: string; entr
           creditCents={creditCents}
           onClose={() => setOpen(false)}
           onWithdraw={(cents) => {
-            setWithdrawals((list) => [{ id: `w-${Date.now()}`, at: today, cents }, ...list]);
+            withdraw(cents);
             setOpen(false);
             toast.success(`${formatUSD(cents)} on its way to ${bank}`);
           }}
