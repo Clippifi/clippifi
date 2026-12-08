@@ -83,6 +83,12 @@
 
 ## Design
 
+### Small copy fixes found by /qa (2026-12-08, low)
+
+**What:** (1) An unfinished draft's page leaves Brief, Tags and Materials blank but shows "—" for Rules; use "—" for all empty rows. (2) Finish ending says "Decide 4 clips first" while Pending shows 5 (one is under the minimum, so it doesn't need a decision); name which clips, or say "4 clips past the minimum".
+**Repro:** (1) New campaign → type a title → ← Campaigns → open the draft. (2) Season 4 → ⋯ → End campaign → Finish ending.
+**Effort:** S · **Priority:** P3
+
 ### "Ask Clippifi to step in" on clips a brand hasn't decided in 7 days
 
 **What:** In My clips, a clip waiting 7+ days for the brand gets an "Ask Clippifi to step in" button (FOUNDATION §5 escalation). Shown only when it applies; no upfront text.
