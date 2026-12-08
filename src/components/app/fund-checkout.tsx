@@ -242,7 +242,7 @@ export function FundCheckout({
           </span>
         </div>
 
-        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(ellipse_at_50%_20%,var(--color-brand-100),transparent_70%)] px-5 pt-4 pb-4 [grid-area:amount] md:px-6 md:pt-0 dark:bg-none">
+        <div className="flex flex-col items-center gap-2 bg-[radial-gradient(closest-side,var(--color-brand-100),transparent)] px-5 pt-4 pb-4 [grid-area:amount] md:px-6 md:pt-2 dark:bg-none">
           <label htmlFor={`${id}-amount`} className="text-small text-muted-foreground">
             {mode === "add" ? "Budget to add" : "Campaign budget"}
           </label>
