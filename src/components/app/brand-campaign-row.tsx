@@ -30,7 +30,9 @@ export type LocalDraftLinks = { edit: string; fund: string | null };
 export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCampaign; toReview?: number; local?: LocalDraftLinks }) {
   const withQuery = useQueryHref();
   const { campaign, status, clips, views } = item;
-  const href = local ? local.edit : `/b/campaigns/${campaign.id}`;
+  // Every row opens the campaign's page, drafts saved on this device included (they're shown from
+  // this device until the engine stores drafts).
+  const href = `/b/campaigns/${campaign.id}`;
   const rates = brandRates(campaign);
 
   const funded = status !== "draft" && status !== "awaiting_payment";
@@ -113,10 +115,16 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 export function NextStep({ status, toReview, href, campaignId }: { status: BrandCampaignStatus; toReview: number; href: string; campaignId: string }) {
   const withQuery = useQueryHref();
   if (status === "draft") {
+    // Same as a draft saved from the wizard: Edit back into it, Fund straight to payment.
     return (
-      <Button variant="brand" asChild className="shrink-0">
-        <Link href={withQuery(`?fund=${campaignId}`)}>Fund campaign</Link>
-      </Button>
+      <div className="flex gap-2">
+        <Button variant="secondary" asChild className="shrink-0">
+          <Link href={`/b/campaigns/new?campaign=${encodeURIComponent(campaignId)}`}>Edit</Link>
+        </Button>
+        <Button variant="brand" asChild className="shrink-0">
+          <Link href={withQuery(`?fund=${campaignId}`)}>Fund campaign</Link>
+        </Button>
+      </div>
     );
   }
   if (status === "awaiting_payment") {

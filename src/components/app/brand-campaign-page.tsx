@@ -43,7 +43,17 @@ const BADGE: Record<PageState, { label: string; variant: (typeof STATUS)[keyof t
 const TABS = ["details", "submissions", "creators"] as const;
 const REASONS = ["Fake or low-quality views", "I'll relaunch later", "Not performing", "Other"] as const;
 
-export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaignPageData; sampleNow: string }) {
+/** `links`: a draft saved from the wizard on this device (SAMPLE until E2): Edit reopens that draft,
+ *  and Fund opens the popup for it (null until the draft is complete enough to fund). */
+export function BrandCampaignPage({
+  data: raw,
+  sampleNow,
+  links,
+}: {
+  data: BrandCampaignPageData;
+  sampleNow: string;
+  links?: { edit: string; fund: string | null };
+}) {
   // SAMPLE: saved edits (Edit → Save changes) shown here and on the creator page (campaign-sync).
   const [edits] = useTabState<CampaignEdits | null>(campaignEditsKey(raw.item.campaign.id), null, "device");
   const data = useMemo(
@@ -82,9 +92,16 @@ export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaig
 
   const primary =
     state === "draft" ? (
-      <Button asChild variant="brand">
-        <Link href={withQuery(`?fund=${c.id}`)}>Fund campaign</Link>
-      </Button>
+      links && !links.fund ? (
+        // Not complete enough to fund yet: finish it in the wizard first.
+        <Button asChild variant="secondary">
+          <Link href={links.edit}>Finish setup</Link>
+        </Button>
+      ) : (
+        <Button asChild variant="brand">
+          <Link href={withQuery(links?.fund ?? `?fund=${c.id}`)}>Fund campaign</Link>
+        </Button>
+      )
     ) : state === "awaiting_payment" ? (
       <Button asChild variant="secondary">
         <Link href={withQuery(`?fund=${c.id}`)}>Check payment</Link>
@@ -111,7 +128,7 @@ export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaig
     ) : null;
 
   const canEdit = state === "draft" || running;
-  const editHref = `/b/campaigns/new?campaign=${encodeURIComponent(c.id)}`;
+  const editHref = links?.edit ?? `/b/campaigns/new?campaign=${encodeURIComponent(c.id)}`;
   // What creators see before joining (the creator page, joining switched off).
   const previewHref = `/b/campaigns/${encodeURIComponent(c.id)}/preview`;
   const menu = (running || state === "ending") && (
@@ -178,9 +195,11 @@ export function BrandCampaignPage({ data: raw, sampleNow }: { data: BrandCampaig
           </div>
         </div>
 
+        {/* Phones: the artwork as a proper picture above the title (wide screens show it in the
+            side card), not a logo-sized square. */}
+        <CampaignBanner banner={c.banner} className="rounded-card @3xl/campaign:hidden" />
         <div className="flex flex-col gap-4 @3xl/campaign:flex-row @3xl/campaign:items-start @3xl/campaign:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <CampaignBanner banner={c.banner} className="aspect-auto size-12 shrink-0 rounded-thumb @3xl/campaign:hidden" />
             <div className="flex min-w-0 flex-col gap-2">
               <h1 className="text-page font-bold tracking-[-0.025em] text-balance">{c.title}</h1>
               <div className="flex flex-wrap items-center gap-1.5">

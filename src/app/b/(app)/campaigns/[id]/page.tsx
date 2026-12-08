@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandCampaignPage } from "@/components/app/brand-campaign-page";
+import { LocalDraftCampaignPage } from "@/components/app/local-draft-campaign-page";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { Button } from "@/components/ui/button";
 import { brandCampaignPage } from "@/lib/sample-brand";
@@ -15,6 +16,15 @@ export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]"
 export default async function CampaignPage({ params }: PageProps<"/b/campaigns/[id]">) {
   const { id } = await params;
   const data = brandCampaignPage(id);
+  // A draft saved from the wizard on this device (SAMPLE until E2): shown from this browser.
+  if (!data && id.startsWith("draft-")) {
+    return (
+      <>
+        <LocalDraftCampaignPage draftId={decodeURIComponent(id.slice("draft-".length))} sampleNow={SAMPLE_NOW.toISOString()} />
+        <SampleNotice />
+      </>
+    );
+  }
   // Unknown, or another brand's: the same answer, so a campaign's existence never leaks.
   if (!data) {
     return (
