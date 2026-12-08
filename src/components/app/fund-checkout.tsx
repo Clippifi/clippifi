@@ -11,6 +11,7 @@ import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/animate-ui/components/radix/switch";
 import { useBrandCredit } from "@/hooks/use-brand-credit";
+import { useTabState } from "@/hooks/use-tab-state";
 import { SAMPLE_NOW } from "@/lib/sample-data";
 import { fundTotals, MIN_CAMPAIGN_BUDGET_CENTS } from "@/lib/brand-math";
 import { draftBanner, draftTerms, EMPTY_DRAFT, estimateViews, minBudgetCentsFor, parseDrafts, readDraftsRaw, storeDraft, type CampaignDraft } from "@/lib/campaign-draft";
@@ -87,14 +88,17 @@ export function FundCheckout({
   const fromDraft = given ? null : draftCampaign(stored, draftId);
   const campaign = given ?? fromDraft?.campaign ?? null;
   const missing = !given && stored !== undefined && !fromDraft;
-  const [typed, setAmount] = useState<string | null>(null);
+  // What the brand typed and the credit switch survive Back and reload in this tab (CLAUDE.md →
+  // State); forgotten once paid.
+  const formKey = `clippifi:fund:${mode}:${given?.id ?? draftId ?? "new"}`;
+  const [typed, setAmount, clearAmount] = useTabState<string | null>(`${formKey}:amount`, null);
   const amount = typed ?? (given && mode === "fund" ? dollars(given.budgetCents) : "1,000");
   const [status, setStatus] = useState<FundStatus>(demo === "pending" ? "pending" : demo === "paid" ? "paid" : "idle");
   const [failed, setFailed] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // The brand's Clippifi credit (Billing). SAMPLE until the ledger (E1).
   const credit = useBrandCredit(SAMPLE_NOW.toISOString().slice(0, 10));
-  const [useCredit, setUseCredit] = useState(false);
+  const [useCredit, setUseCredit, clearUseCredit] = useTabState(`${formKey}:credit`, false);
   const creditUsed = useRef(false);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -131,6 +135,11 @@ export function FundCheckout({
 
   // Credit leaves the balance once the funding goes through (a "Used for …" row in Billing).
   const usedCents = paidTotals?.creditAppliedCents ?? 0;
+  useEffect(() => {
+    if (status !== "paid") return;
+    clearAmount();
+    clearUseCredit();
+  }, [status, clearAmount, clearUseCredit]);
   useEffect(() => {
     if (status !== "paid" || creditUsed.current || usedCents <= 0 || !campaign) return;
     creditUsed.current = true;
