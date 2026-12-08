@@ -552,3 +552,8 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
   [data-icon="line"] {
   display: none;
 }
+/* Toasts show the filled status icon only: Sonner's own `[data-icon] { display: flex }` (meant
+   for its icon wrapper) also catches our two shapes, so the outlined one is hidden here. */
+[data-sonner-toast][data-styled="true"] [data-icon] > svg[data-icon="line"] {
+  display: none;
+}
