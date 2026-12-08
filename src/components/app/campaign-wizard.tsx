@@ -255,20 +255,22 @@ function Wizard({
     <div className="@container/wizard flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 border-b border-hairline bg-background/95 backdrop-blur">
         <div className="flex h-15 items-center justify-between gap-3 px-4 md:px-6">
-          <button
-            type="button"
-            onClick={back}
-            aria-label={index === 0 ? (editing ? "Back to the campaign" : "Back to Campaigns") : "Back"}
-            className="tap-target flex items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+          {/* Top left always leaves the wizard (the draft is kept as you type); the bottom bar's Back
+              steps through the wizard. Labelled on every screen size so the two never blur. */}
+          <Link
+            href={exitHref}
+            aria-label={editing ? "Leave the wizard, back to the campaign" : "Leave the wizard, back to Campaigns"}
+            className="tap-target flex shrink-0 items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
-            <span className="max-md:sr-only">{index === 0 ? (editing ? "Campaign" : "Campaigns") : "Back"}</span>
-          </button>
+            {editing ? "Campaign" : "Campaigns"}
+          </Link>
 
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
-            <span aria-live="polite" className="truncate text-small text-muted-foreground">
-              <span className="max-md:hidden">Step </span>
-              {index + 1} of {DRAFT_STEPS.length}
+            <span aria-live="polite" className="shrink-0 text-small whitespace-nowrap text-muted-foreground tabular-nums">
+              <span className="max-md:hidden">Step {index + 1} of {DRAFT_STEPS.length}</span>
+              <span className="md:hidden" aria-hidden>{index + 1}/{DRAFT_STEPS.length}</span>
+              <span className="sr-only md:hidden">Step {index + 1} of {DRAFT_STEPS.length}</span>
               <span className="max-md:sr-only">
                 {" "}· <span className="font-semibold text-foreground">{label}</span>
               </span>
@@ -396,7 +398,7 @@ function Wizard({
 // Four segments; a done step (or any step, once Review is reached) can be jumped to.
 function Progress({ index, reachedReview, onJump }: { index: number; reachedReview: boolean; onJump: (s: DraftStep) => void }) {
   return (
-    <ol className="flex w-24 shrink-0 gap-1 md:w-52">
+    <ol className="flex w-24 min-w-12 shrink gap-1 md:w-52">
       {DRAFT_STEPS.map((s, i) => {
         const can = i < index || reachedReview;
         return (
