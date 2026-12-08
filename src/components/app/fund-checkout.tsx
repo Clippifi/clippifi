@@ -231,7 +231,7 @@ export function FundCheckout({
     <Frame title={title}>
       <div data-fund-wide className={cn(AREAS_PHONE, AREAS_WIDE)}>
         {/* What you're funding: full-width artwork on phones; a small thumbnail beside the name on the left pane. */}
-        <div className="flex flex-col gap-3 px-5 pb-1 [grid-area:campaign] md:flex-row md:items-center md:gap-3 md:px-6 md:pt-1 md:pb-6">
+        <div className="flex flex-col gap-3 px-5 pb-1 [grid-area:campaign] md:flex-row md:items-center md:gap-3 md:self-start md:px-6 md:pt-2 md:pb-6">
           <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner md:aspect-video md:w-24 md:shrink-0 md:rounded-thumb" />
           <span className="min-w-0">
             <span className="block truncate text-body font-semibold md:line-clamp-2 md:whitespace-normal">{campaign.title}</span>
