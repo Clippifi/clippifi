@@ -84,23 +84,26 @@ export function BillingView({ bank, entries: base, today }: { bank: string; entr
         label="Credit"
         amount={formatUSD(creditCents)}
         action={
-          // Phones: stacked full width, the money action first; wider: side by side.
-          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+          // Two equal buttons side by side on phones too (76.png), the money action on the right;
+          // short labels so each fits half the width with room to breathe.
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:gap-2">
             <Button variant="secondary" size="lg" disabled={creditCents < MIN_WITHDRAW_CENTS} onClick={() => setOpen(true)}>
               <Bank />
               Withdraw
             </Button>
             {creditCents > 0 ? (
               <Button variant="brand" size="lg" asChild>
-                <Link href="/b/campaigns/new">
+                <Link href="/b/campaigns/new" aria-label="Use credit for a campaign">
                   <Plus />
-                  Use for a campaign
+                  <span className="sm:hidden">Use credit</span>
+                  <span className="max-sm:hidden">Use for a campaign</span>
                 </Link>
               </Button>
             ) : (
               <Button variant="brand" size="lg" disabled>
                 <Plus />
-                Use for a campaign
+                <span className="sm:hidden">Use credit</span>
+                <span className="max-sm:hidden">Use for a campaign</span>
               </Button>
             )}
           </div>
