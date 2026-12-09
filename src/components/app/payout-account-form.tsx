@@ -87,7 +87,7 @@ export function PayoutAccountForm({
             ))}
           </InputOTPGroup>
         </InputOTP>
-        <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+        <div className="flex justify-center gap-2">
           <Button variant="secondary" onClick={() => setStep("details")}>
             Back
           </Button>
@@ -169,7 +169,7 @@ export function PayoutAccountForm({
         We&apos;ll email you about the change.
       </Notice>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className="flex justify-end gap-2">
         <Button variant="secondary" asChild>
           <Link href="/c/earnings">Cancel</Link>
         </Button>
