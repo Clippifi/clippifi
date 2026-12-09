@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bestRateCents, ratesDiffer } from "@/lib/campaign-math";
 import { CampaignCard } from "@/components/app/campaign-card";
 import { CardRail } from "@/components/app/card-rail";
 import { IconTile } from "@/components/app/icon-tile";
+import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
 import { MoneyHero } from "@/components/app/money-hero";
-import { PlatformIcons, TikTokIcon } from "@/components/app/platform-icons";
+import { TikTokIcon } from "@/components/app/platform-icons";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
 import { ChevronRight, Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { formatCompact, formatRate, formatUSD, greetingFor, hourIn } from "@/lib/format";
+import { formatCompact, formatUSD, greetingFor, hourIn } from "@/lib/format";
 import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
 import {
@@ -87,30 +87,17 @@ export default async function HomePage() {
 
       <section className="flex flex-col gap-3">
         <SectionTitle title="Your campaigns" href="/c/campaigns" linkLabel="See all" />
-        <div className="flex flex-col gap-2 rounded-card bg-card p-2">
+        <div className="flex flex-col gap-3">
           {joined.map((c) => {
             const clips = sampleClips.filter((clip) => clip.campaignId === c.id);
-            const earned = clips.reduce((s, clip) => s + clip.earnedCents, 0);
             return (
-              <Link
+              <JoinedCampaignRow
                 key={c.id}
-                href={`/c/campaigns/${c.id}`}
-                className="group flex items-center gap-3 rounded-inner p-2 transition-colors hover:bg-muted/60"
-              >
-                <span
-                  className="size-14 shrink-0 rounded-inner"
-                  style={{ backgroundImage: `linear-gradient(135deg, ${c.banner.from}, ${c.banner.to})` }}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-body font-semibold">{c.title}</p>
-                  <p className="truncate text-caption text-muted-foreground tabular-nums">
-                    {c.brand.name} · {ratesDiffer(c) ? "up to " : ""}{formatRate(bestRateCents(c), "short")} · {clips.length} clip{clips.length === 1 ? "" : "s"} · earned{" "}
-                    {formatUSD(earned)}
-                  </p>
-                </div>
-                <PlatformIcons platforms={c.platforms} className="hidden sm:flex" />
-                <ChevronRight className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
-              </Link>
+                campaign={c}
+                clips={clips.length}
+                views={clips.reduce((s, clip) => s + clip.views, 0)}
+                earnedCents={clips.reduce((s, clip) => s + clip.earnedCents, 0)}
+              />
             );
           })}
         </div>
