@@ -329,7 +329,9 @@ function InvitedLine({ row }: { row: WaitlistRowData }) {
   );
 }
 
-function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCounts }: Omit<RowsProps, "rows" | "lastVisit"> & { row: WaitlistRowData }) {
+function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCounts, roomy = false }: Omit<RowsProps, "rows" | "lastVisit"> & { row: WaitlistRowData; roomy?: boolean }) {
+  // Phone cards get thumb-sized (44px) buttons; the desktop table keeps them compact.
+  const size = roomy ? "default" : "sm";
   const [busy, setBusy] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const brandClosed = row.role === "brand" && !brandsOpen;
@@ -357,14 +359,14 @@ function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCoun
     main = brandClosed ? (
       <Badge variant="secondary">Brands not open</Badge>
     ) : (
-      <Button variant="secondary" size="sm" disabled={busy} onClick={() => run(() => inviteOneAction(row.id, view), "Invited")} className="min-w-[5.5rem]">
+      <Button variant="secondary" size={size} disabled={busy} onClick={() => run(() => inviteOneAction(row.id, view), "Invited")} className="min-w-[5.5rem]">
         {busy ? <Spinner className="animate-spin" /> : <Send />}
         Invite
       </Button>
     );
   } else if (row.emailFailed) {
     main = (
-      <Button variant="secondary" size="sm" disabled={busy} onClick={() => run(() => resendAction(row.id, view), "Email sent")} className="min-w-[5.5rem]">
+      <Button variant="secondary" size={size} disabled={busy} onClick={() => run(() => resendAction(row.id, view), "Email sent")} className="min-w-[5.5rem]">
         {busy ? <Spinner className="animate-spin" /> : <Send />}
         Resend
       </Button>
@@ -374,11 +376,11 @@ function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCoun
   return (
     <div className="flex items-center justify-end gap-1">
       <div className="flex min-w-[5.5rem] justify-end">{main}</div>
-      <div className="w-8">
+      <div className={roomy ? "w-11" : "w-8"}>
         {canRevoke && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={`More for ${row.name || row.email}`}>
+              <Button variant="ghost" size={roomy ? "icon" : "icon-sm"} aria-label={`More for ${row.name || row.email}`}>
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -541,7 +543,7 @@ function PhoneCards(props: RowsProps) {
             </div>
           </div>
           <div className="mt-3 flex justify-end">
-            <RowActions row={row} {...props} />
+            <RowActions row={row} {...props} roomy />
           </div>
         </li>
       ))}
