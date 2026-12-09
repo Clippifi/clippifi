@@ -83,6 +83,12 @@
 
 ## Design
 
+### Tap targets: 44px on phones (2026-12-09, polish)
+
+**What:** Buttons are 40px tall (DESIGN.md default), under the 44px tap guideline; found by /design-review on the Withdraw popup. Decide app-wide whether `default` becomes 44px under 768px.
+**Why:** Easier taps on small phones; changes every screen at once, so it's a design-system choice, not a per-page fix.
+**Effort:** S · **Priority:** P3
+
 ### Small copy fixes found by /qa (2026-12-08, low)
 
 **What:** (1) An unfinished draft's page leaves Brief, Tags and Materials blank but shows "—" for Rules; use "—" for all empty rows. (2) Finish ending says "Decide 4 clips first" while Pending shows 5 (one is under the minimum, so it doesn't need a decision); name which clips, or say "4 clips past the minimum".
