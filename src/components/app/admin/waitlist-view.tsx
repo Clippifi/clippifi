@@ -161,10 +161,10 @@ export function WaitlistView({
                 Export
               </a>
             ) : (
-              <span aria-label="Export CSV">
+              <>
                 <Download />
                 Export
-              </span>
+              </>
             )}
           </Button>
         </div>
