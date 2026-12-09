@@ -173,7 +173,7 @@ function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
               href={video.shareUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative aspect-[9/16] overflow-hidden rounded-inner bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group relative aspect-[9/16] overflow-hidden rounded-inner bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {video.coverImageUrl && (
                 <Image

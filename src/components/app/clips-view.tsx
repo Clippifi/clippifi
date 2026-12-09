@@ -101,7 +101,7 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-full w-full gap-3 rounded-card bg-card p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.99]"
+      className="flex h-full w-full gap-3 rounded-card bg-card p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.99]"
     >
       <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">

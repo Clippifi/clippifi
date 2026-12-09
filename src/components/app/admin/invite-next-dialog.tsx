@@ -155,7 +155,7 @@ export function InviteNextDialog({
                     const v = Number.parseInt(e.target.value, 10);
                     if (Number.isFinite(v)) setN(Math.min(Math.max(v, 1), INVITE_BATCH_MAX));
                   }}
-                  className="h-9 w-14 rounded-inner border border-hairline bg-transparent text-center text-body font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="h-9 w-14 rounded-inner border border-hairline bg-transparent text-center text-body font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <Button variant="secondary" size="icon-sm" aria-label="One more" disabled={count >= max} onClick={() => setN(Math.min(max, count + 1))}>
                   <Plus />

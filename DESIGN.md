@@ -33,7 +33,7 @@ Pin new packages to a release at least two weeks old.
 ## 1. Principles
 
 1. **Content first.** The number or the clip is the hero of each card. Chrome is quiet.
-2. **Surfaces, not borders.** Separate things by shade, never by outlines (section 3).
+2. **Soft outlines, calm surfaces.** Cards are white on grey with a soft 1px outline, so parts read as parts (section 3).
 3. **One accent, on purpose.** Yellow marks Clippifi's core actions only (section 2).
 4. **Say what will happen.** Buttons name the action; empty states say what to do next;
    a disabled button says what's missing.
@@ -45,23 +45,27 @@ Pin new packages to a release at least two weeks old.
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `background` | `#F2F2F2` very light grey | `#1C1C1C` | Page canvas |
-| `card` | `#FFFFFF` | `#262626` | Raised surfaces: cards, sections, the mobile tab bar |
-| `muted` | `#EFEFEF` | `#333333` | Inner blocks inside cards, tracks, tiles, input fill |
-| `popover` | `#FFFFFF` | `#2E2E2E` | Menus, dialogs, drawers (with shadow) |
+| `card` | `#FFFFFF` | `#2A2A2A` | Raised surfaces: cards, sections, the mobile tab bar |
+| `card-border` | `#E0E0E0` | white 8% | The soft outline round every card, menu and popover |
+| `muted` | `#EFEFEF` | `#363636` | Inner blocks inside cards, tracks, tiles |
+| `field` | `#E6E6E6` | `#303030` | Controls (search, fields, switch tracks): one step darker than the surface under them. On the page this value; inside cards, dialogs and menus it becomes `muted` automatically |
+| `popover` | `#FFFFFF` | `#323232` | Menus, dialogs, drawers (with shadow) |
 | `foreground` | `#252525` charcoal | `#EDEDED` | Headings, primary text, icons |
-| `muted-foreground` | `#6B6B6B` | `#A3A3A3` | Descriptions, labels, meta, unselected nav |
+| `muted-foreground` | `#626262` | `#A3A3A3` | Descriptions, labels, meta, unselected nav |
 | `primary` | `#252525` | `#EDEDED` | Neutral main buttons |
 | `brand` | **`#FFE873`** | same | Core brand actions and brand moments, with charcoal on top |
 | `success` / `-muted` | `#1A8F4C` / `#E3F5EA` | `#4CC77A` | Money, rates, approved, paid, connected |
 | `warning` / `-muted` | `#A35B00` / `#FFF1D6` | `#F2B24C` | Pending, needs attention |
 | `destructive` / `-muted` | `#D70015` / `#FFE8E8` | `#F06A5E` | Rejected, failed, delete |
 | `info` / `-muted` | `#0A64D8` / `#E5EFFF` | `#5AA2F0` | Neutral notices |
-| `border` | charcoal 7% | white 7% | Inputs and table row dividers **only** |
+| `border` | charcoal 7% | white 7% | Inputs and table row dividers |
 
 **Yellow (brand) is only for money actions and brand moments.** Money actions: Start
 earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw, Fund
 campaign. Brand moments: the logo, the success tick, empty-state circles, the landing page
-and sign-up. Charts, progress bars, rings, radios, chips and badges are neutral or use
+and sign-up. Money bars and sliders (a campaign's budget paid out, the Fund amount, the
+earnings estimate) use the brand fill (`tone="brand"`: brand-500 in light, brand in dark).
+Charts, step bars, rings, radios, chips and badges are neutral or use
 their status colour (Joined is success, waiting is warning). **Everything routine is neutral:** Save changes,
 Continue/Back in forms, Cancel, Disconnect, filters, View details, Export use charcoal or
 grey. Never yellow text on a light surface, never more than one yellow button per view.
@@ -71,18 +75,20 @@ modes, so yellow is the only colour that carries the brand. Light: very light gr
 white cards, slightly darker grey inner boxes. Dark: neutral charcoal layers, never pure
 black, and off-white text, never pure white.
 
-## 3. Surfaces, not borders
+## 3. Surfaces and soft outlines
 
-- **No borders around cards, sections or containers.** Separate by background shade.
+- **Every card gets a soft 1px outline** (`card-border`, 2026-12-09, provisional), like the
+  reference dashboards: white on grey alone is too faint to divide content. It comes free:
+  `rounded-card bg-card`, `Card`, menus and popovers get it from `globals.css`; tinted cards
+  add `border border-card-border`. Contrast is checked: text 4.5:1+, controls stand apart
+  from the surface under them.
 - **Three layers:** page (`background`) → raised (`card`) → inner (`muted`). Each step is
   a slightly different shade from the one beneath it.
-- Borders exist only on **inputs** and **table row dividers**, at very low opacity (`border`).
 - **Floating things** (mobile tab bar, active tab pill, menus, dialogs, drawers, toasts)
   get a soft, low-opacity shadow instead of a border.
 - **No banners.** No tinted notification boxes on pages (notifications come later as their own feature). A state shows on the thing itself: a badge, a status tile that opens details, the header button. `Notice` is a one-line inline hint (small tone icon, bold title, muted rest).
 - The structural lines: a **faint vertical divider** between the desktop sidebar and
   the content, and the same line under the **top bar** (`--sidebar-border`, ~6% opacity).
-  Nothing else gets an edge line.
 - **Top bar:** fixed on every app page (56px desktop, 64px phones). Right side: the page's
   **one main button** (`HeaderAction`: New campaign, Add budget, Submit a clip…) then the
   account. Phones add the logo on the left. A page's **primary underline tabs** stick right
@@ -106,7 +112,7 @@ black, and off-white text, never pure white.
   check, never a flat seal.
 - **Bottom haze (Discover):** a very light fade of the page colour (70% at the edge) pinned to
   the bottom of the screen, so cards rise out of it while scrolling. No blur; clicks pass through.
-- **Progress bars** use Animate UI `Progress` (recessed track, lit brand fill).
+- **Progress bars** use Animate UI `Progress` (recessed track). Brand fill for money, neutral for steps.
 - **Page width:** every app page shares one column, **at most 1400px wide and centred**
   inside the page padding, so moving between Home, Discover, a campaign and My clips never
   changes the frame, and big screens (1920px and up) don't stretch cards, charts and lists.
@@ -126,8 +132,8 @@ black, and off-white text, never pure white.
   symbol in the icon column when collapsed. Collapsed shows only the symbol logo,
   centred icons with room for their fills, labels as tooltips; no text is ever cut off.
 
-**Before finishing any UI work, check:** is there a visible border around a card or
-container? If yes, replace it with a shade difference.
+**Before finishing any UI work, check:** does every card have its soft outline, and does
+each control stand apart from the surface under it (no grey field on the grey page)?
 
 ## 4. Type
 
@@ -249,5 +255,5 @@ it. No apologies, no jargon.
 ## 10. Accessibility
 
 Text contrast at least 4.5:1 in both themes (charcoal on yellow passes; white on yellow
-fails). Visible focus rings, for the keyboard only: soft charcoal (`--ring`), never yellow, and hidden after a mouse or finger press (`FocusModality` + `html[data-input="pointer"]` in globals.css; text fields keep theirs). Hit targets 40px+ (48px on touch). Every icon-only button
+fails). Visible focus rings, for the keyboard only: a thin 2px soft charcoal ring (`ring-2`, `--ring`), never wider, never yellow, and hidden after a mouse or finger press (`FocusModality` + `html[data-input="pointer"]` in globals.css; text fields keep theirs). Hit targets 40px+ (48px on touch). Every icon-only button
 has a label. Status never relies on colour alone.

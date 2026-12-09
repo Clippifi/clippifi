@@ -4,10 +4,10 @@ import { usePathname } from "next/navigation";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ComponentProps } from "react";
 
-// Inside the app, creator (/c) and brand (/b) alike, the theme follows the system, with one
+// Inside the app, creator (/c), brand (/b) and admin alike, the theme follows the system, with one
 // switch in either Settings (it's one person's account, so one choice). The public site
 // (landing, legal, sign-in) is always light.
-const APP_ROUTES = /^\/(c|b)(\/|$)/;
+const APP_ROUTES = /^\/(c|b|admin)(\/|$)/;
 
 export function ThemeProvider(props: ComponentProps<typeof NextThemesProvider>) {
   const pathname = usePathname();

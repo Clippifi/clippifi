@@ -76,7 +76,7 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
     <Link
       href={`/c/campaigns/${campaign.id}`}
       className={cn(
-        "group @container relative flex flex-col sm:min-h-[330px] overflow-hidden rounded-card bg-card p-1 outline-none transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group @container relative flex flex-col sm:min-h-[330px] overflow-hidden rounded-card bg-card p-1 outline-none transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
     >
@@ -137,7 +137,7 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
     <Link
       href={`/c/campaigns/${campaign.id}`}
       className={cn(
-        "flex flex-col gap-3 rounded-card bg-card p-4 outline-none transition-transform duration-150 ease-out focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.99]",
+        "flex flex-col gap-3 rounded-card bg-card p-4 outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.99]",
         className,
       )}
     >

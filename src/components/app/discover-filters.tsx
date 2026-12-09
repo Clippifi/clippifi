@@ -57,7 +57,7 @@ export function ActiveFilterChips({ filters, onChange }: { filters: DiscoverFilt
           type="button"
           onClick={() => onChange({ ...filters, [chip.key]: DEFAULT_FILTERS[chip.key] })}
           aria-label={`Remove filter: ${chip.label}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-2.5 pl-3.5 text-caption font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-2.5 pl-3.5 text-caption font-medium text-background outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {chip.label}
           <Close className="size-3.5" />

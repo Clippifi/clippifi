@@ -124,7 +124,7 @@ export function ThumbnailField({ id, value, onChange, error: required }: { id: s
           data-invalid={required ? true : undefined}
           className={cn(
             "flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-inner bg-muted px-6 text-center outline-none transition-colors",
-            "hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)] focus-visible:ring-3 focus-visible:ring-ring/50",
+            "hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)] focus-visible:ring-2 focus-visible:ring-ring/50",
             "data-invalid:shadow-[inset_0_0_0_1.5px_var(--destructive)]",
             "data-dragging:bg-muted data-dragging:shadow-[inset_0_0_0_2px_var(--foreground)]",
           )}

@@ -56,7 +56,7 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
           </span>
           <span className="shrink-0 text-[1.25rem] font-bold text-success tabular-nums">{formatUSD(earned)}</span>
         </div>
-        <Slider value={[views]} min={0} max={maxViews} step={500} onValueChange={([v]) => setWanted(v)} aria-label="Views on one clip" />
+        <Slider tone="brand" value={[views]} min={0} max={maxViews} step={500} onValueChange={([v]) => setWanted(v)} aria-label="Views on one clip" />
         <p className="line-clamp-2 min-h-8 text-fine leading-4 text-muted-foreground">
           {earned === 0
             ? `Earnings start at ${formatCount(viewsToMinimum(rate.minPayoutCents, rate.rateCents))} views.`

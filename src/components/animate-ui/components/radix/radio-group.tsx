@@ -23,7 +23,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
   return (
     <RadioGroupItemPrimitive
       className={cn(
-        'relative aspect-square size-[1.375rem] shrink-0 rounded-full border-[1.5px] border-hairline bg-card transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:border-primary data-[state=checked]:bg-primary',
+        'relative aspect-square size-[1.375rem] shrink-0 rounded-full border-[1.5px] border-hairline bg-card transition-[background-color,border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:border-primary data-[state=checked]:bg-primary',
         className,
       )}
       {...props}

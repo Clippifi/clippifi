@@ -45,7 +45,7 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
     <div className="@container/row">
       {/* The whole card opens the campaign: the title's link stretches over it, and hovering lifts
           it like the campaign cards on Discover. The buttons sit above that link and keep their own jobs. */}
-      <article className="relative flex flex-col gap-3 rounded-card bg-card p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-3 has-[a[data-card-link]:focus-visible]:ring-ring/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
+      <article className="relative flex flex-col gap-3 rounded-card bg-card p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
         <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
           <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
         </div>

@@ -11,8 +11,12 @@ function Slider({
   min = 0,
   max = 100,
   "aria-label": ariaLabel,
+  tone = "neutral",
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /** "brand" for money amounts (fund, earnings); "neutral" (default) for everything else. */
+  tone?: "brand" | "neutral"
+}) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -42,7 +46,7 @@ function Slider({
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute bg-foreground select-none data-horizontal:h-full data-vertical:w-full"
+          className={cn("absolute select-none data-horizontal:h-full data-vertical:w-full", tone === "brand" ? "bg-brand-500 dark:bg-brand" : "bg-foreground")}
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
@@ -51,7 +55,7 @@ function Slider({
           key={index}
           // The handle is what screen readers announce (role="slider"), so it carries the label.
           aria-label={ariaLabel}
-          className="relative block size-6 shrink-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2),0_4px_12px_rgb(0_0_0/0.12)] transition-[box-shadow,transform] duration-150 select-none after:absolute after:-inset-3 [@media(hover:hover)]:hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-6 shrink-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2),0_4px_12px_rgb(0_0_0/0.12)] transition-[box-shadow,transform] duration-150 select-none after:absolute after:-inset-3 [@media(hover:hover)]:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

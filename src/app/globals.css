@@ -64,7 +64,7 @@
   --secondary: #efefef;
   --secondary-foreground: #252525;
   --muted: #efefef;
-  --muted-foreground: #6b6b6b;
+  --muted-foreground: #626262;
   --accent: #efefef;
   --accent-foreground: #252525;
   --brand: var(--color-brand-400);
@@ -82,6 +82,11 @@
   --border: rgb(37 37 37 / 7%);
   --hairline: rgb(37 37 37 / 12%);
   --input: #efefef;
+  /* Controls (search, switches, fields) sit one step darker than the surface under them:
+     this on the grey page; inside cards and dialogs the rule below swaps in --muted. */
+  --field: #e6e6e6;
+  /* Soft outline round every card, so parts read as parts (white on grey alone is too faint). */
+  --card-border: #e0e0e0;
   --ring: rgb(37 37 37 / 45%); /* focus rings: soft charcoal; yellow is kept for core brand actions */
   /* Charts */
   --chart-1: #252525;
@@ -105,15 +110,15 @@
   /* Lifted, desaturated dark: soft charcoal layers, never pure black or pure white. */
   --background: #1c1c1c;
   --foreground: #ededed;
-  --card: #262626;
+  --card: #2a2a2a;
   --card-foreground: #ededed;
-  --popover: #2e2e2e;
+  --popover: #323232;
   --popover-foreground: #ededed;
   --primary: #ededed;
   --primary-foreground: #1c1c1c;
-  --secondary: #333333;
+  --secondary: #363636;
   --secondary-foreground: #ededed;
-  --muted: #333333;
+  --muted: #363636;
   --muted-foreground: #a3a3a3;
   --accent: #333333;
   --accent-foreground: #ededed;
@@ -129,7 +134,9 @@
   --info-muted: rgb(90 162 240 / 15%);
   --border: rgb(255 255 255 / 7%);
   --hairline: rgb(255 255 255 / 13%);
-  --input: #333333;
+  --input: #363636;
+  --field: #303030;
+  --card-border: rgb(255 255 255 / 8%);
   --ring: rgb(237 237 237 / 50%);
   --chart-1: #ededed;
   --chart-2: var(--color-brand-400);
@@ -181,7 +188,9 @@
   --color-info-muted: var(--info-muted);
   --color-border: var(--border);
   --color-hairline: var(--hairline);
-  --color-input: var(--input);
+  --color-input: var(--field);
+  --color-field: var(--field);
+  --color-card-border: var(--card-border);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -568,4 +577,19 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
 /* type="search" adds its own clear button in some browsers; ours is already there. */
 [data-slot="input-group-control"]::-webkit-search-cancel-button {
   appearance: none;
+}
+
+/* One step darker than the surface: inside white cards, dialogs, drawers and menus a control
+   uses the inner-box grey; on the page it keeps the darker --field (DESIGN.md → Colour). */
+:where(.bg-card, .bg-popover, [data-slot="card"], [data-slot="dialog-content"], [data-slot="drawer-content"],
+  [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"]) {
+  --field: var(--muted);
+}
+
+/* Every card surface gets the soft outline (DESIGN.md → Surfaces). In the base layer with no
+   specificity, so a card that sets its own border (border-hairline, border-0) keeps it. */
+@layer base {
+  :where(.rounded-card.bg-card, [data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"]) {
+    border: 1px solid var(--card-border);
+  }
 }

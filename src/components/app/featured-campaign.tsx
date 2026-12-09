@@ -14,7 +14,7 @@ export function FeaturedCampaign({ campaign }: { campaign: Campaign }) {
   return (
     <Link
       href={`/c/campaigns/${campaign.id}`}
-      className="group relative flex aspect-[5/4] h-full flex-col justify-end overflow-hidden rounded-card p-5 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:aspect-video sm:p-8 md:aspect-auto md:min-h-[460px] md:p-10 lg:min-h-[500px] lg:p-12"
+      className="group relative flex aspect-[5/4] h-full flex-col justify-end overflow-hidden rounded-card p-5 text-white outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:aspect-video sm:p-8 md:aspect-auto md:min-h-[460px] md:p-10 lg:min-h-[500px] lg:p-12"
       style={{ backgroundImage: `linear-gradient(135deg, ${campaign.banner.from} 0%, ${campaign.banner.to} 100%)` }}
     >
       <div className="relative flex max-w-xl flex-col gap-2.5 sm:gap-3">

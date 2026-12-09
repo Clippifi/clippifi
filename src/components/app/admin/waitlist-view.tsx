@@ -184,7 +184,7 @@ export function WaitlistView({
 
       <PinnedToolbar under="tabs">
         <div className="flex flex-wrap items-center gap-2">
-          <InputGroup className="h-10 min-w-0 flex-1 basis-56 rounded-full border-transparent bg-muted has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25 sm:max-w-80">
+          <InputGroup className="h-10 min-w-0 flex-1 basis-56 rounded-full border-transparent bg-field has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25 sm:max-w-80">
             <InputGroupAddon>
               <Search className="text-muted-foreground" />
             </InputGroupAddon>

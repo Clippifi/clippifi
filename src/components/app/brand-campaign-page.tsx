@@ -430,7 +430,7 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
             <li key={p.handle} className="w-[min(80%,19rem)] shrink-0 snap-start @4xl/campaign:w-auto">
               <Link
                 href={`/b/campaigns/${encodeURIComponent(data.item.campaign.id)}?tab=submissions&status=${p.bestClip?.status ?? "pending"}&q=${encodeURIComponent(p.handle)}`}
-                className="group flex h-full gap-3 rounded-card bg-card p-2 transition-transform duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group flex h-full gap-3 rounded-card bg-card p-2 transition-transform duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {/* Their best clip, whole: TikTok covers are 9:16, so the cover stands tall at the
                     side instead of being cropped into a wide box (like the review cards). */}

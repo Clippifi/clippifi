@@ -42,7 +42,7 @@ const LIST: Record<TabsVariant, string> = {
   // Never wider than the page: a row that can't fit scrolls inside its own lane (no scrollbar),
   // with a fade at the edge that has more (data-more), instead of running off the screen.
   segmented: cn(
-    "inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+    "inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-field p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
     "data-[more=end]:[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]",
     "data-[more=start]:[mask-image:linear-gradient(to_left,black_calc(100%-28px),transparent)]",
     "data-[more=both]:[mask-image:linear-gradient(to_right,transparent,black_28px,black_calc(100%-28px),transparent)]",
@@ -101,9 +101,9 @@ function TabsTrigger({ value, className, children, ...props }: React.ComponentPr
       className={cn(
         "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 text-small font-medium whitespace-nowrap text-muted-foreground outline-none select-none",
         "transition-colors duration-150 hover:text-foreground data-[state=active]:text-foreground",
-        "focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "[&_[data-count]]:tabular-nums [&_[data-count]]:opacity-55",
+        "[&_[data-count]]:tabular-nums [&_[data-count]]:font-normal [&_[data-count]]:text-muted-foreground",
         TRIGGER[variant],
         className,
       )}

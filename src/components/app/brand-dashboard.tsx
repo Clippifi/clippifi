@@ -665,7 +665,7 @@ function MetricCard({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${label}: details`}
-        className="absolute inset-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
       />
       <div className="pointer-events-none relative flex min-w-0 items-center gap-1.5 lg:col-span-2">
         <h3 className="truncate text-small text-muted-foreground">{label}</h3>
@@ -819,7 +819,7 @@ function ListCard({
     <section
       aria-label={title}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-card p-4",
+        "flex min-w-0 flex-col gap-4 rounded-card border border-card-border p-4",
         TINT[tint],
         className,
       )}

@@ -267,10 +267,11 @@ export function FundCheckout({
               aria-invalid={Boolean(error)}
               aria-describedby={`${id}-amount-hint`}
               disabled={busy}
-              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-[3rem] [field-sizing:content] leading-none font-semibold tracking-[-0.03em] tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-[3rem] [field-sizing:content] leading-none font-semibold tracking-[-0.03em] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             />
           </div>
           <Slider
+            tone="brand"
             aria-label={mode === "add" ? "Budget to add" : "Campaign budget"}
             min={minCents / 100}
             max={Math.max(SLIDER_MAX_DOLLARS, budgetCents / 100)}

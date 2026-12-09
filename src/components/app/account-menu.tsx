@@ -67,7 +67,7 @@ export function AccountMenu({
         onPointerLeave={hoverClose}
         // With a mouse it's already open from hovering: a click shouldn't close it again.
         onPointerDown={(e) => e.pointerType === "mouse" && e.preventDefault()}
-        className="tap-target flex items-center gap-2 rounded-full border border-sidebar-border bg-muted py-1 pr-1 pl-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:pr-3"
+        className="tap-target flex items-center gap-2 rounded-full border border-sidebar-border bg-muted py-1 pr-1 pl-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:pr-3"
       >
         <UserAvatar user={user} className="size-8" />
         <span className="hidden max-w-48 truncate text-small font-medium sm:block">{name || user.email}</span>

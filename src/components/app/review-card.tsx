@@ -138,7 +138,7 @@ export function ClipVideo({
           type="button"
           onClick={() => (clip.tiktokId && !thumb ? setPlaying(true) : onPlay())}
           aria-label={`Play ${clip.creatorName}'s clip`}
-          className="absolute inset-0 flex items-center justify-center outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+          className="absolute inset-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
         >
           <span className={cn("flex items-center justify-center rounded-full bg-white/22 backdrop-blur-sm transition-transform hover:scale-105", thumb ? "size-11" : "size-14")}>
             <Play className={cn("translate-x-px", thumb ? "size-4" : "size-6")} />
@@ -149,7 +149,7 @@ export function ClipVideo({
         <button
           type="button"
           onClick={onOpenTikTok}
-          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-fine font-medium whitespace-nowrap backdrop-blur-sm outline-none hover:bg-black/70 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-fine font-medium whitespace-nowrap backdrop-blur-sm outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <TikTokIcon className="size-3.5" />
           Open on TikTok
@@ -176,7 +176,7 @@ function CopyCode({ code }: { code: string }) {
               toast.error("Couldn't copy. Select the ID and copy it instead.");
             }
           }}
-          className="tap-target relative inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-fine text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="tap-target relative inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-fine text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {code}
           <Copy className="size-3" />
@@ -233,7 +233,7 @@ function Tile({
     <button
       type="button"
       onClick={onOpen}
-      className={cn(cls, "rounded-thumb transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 @3xl/card:hover:bg-muted")}
+      className={cn(cls, "rounded-thumb transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 @3xl/card:hover:bg-muted")}
     >
       {body}
     </button>
@@ -411,7 +411,7 @@ export function ReviewCard({
               id={`${id}-name`}
               ref={headingRef}
               tabIndex={-1}
-              className="truncate rounded-thumb text-body font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="truncate rounded-thumb text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               @{clip.handle}
             </h3>

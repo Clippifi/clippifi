@@ -26,7 +26,7 @@ export function BudgetMeter({
         </p>
         {aside}
       </div>
-      <Progress value={pct > 0 ? Math.max(pct, 3) : 0} aria-label="Budget paid out" />
+      <Progress tone="brand" value={pct > 0 ? Math.max(pct, 3) : 0} aria-label="Budget paid out" />
     </div>
   );
 }
