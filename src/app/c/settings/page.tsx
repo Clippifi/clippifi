@@ -4,6 +4,7 @@ import { SignOutButton, ThemeChooser } from "@/components/app/settings-controls"
 import { UserAvatar } from "@/components/app/user-avatar";
 import Link from "next/link";
 import { IconTile } from "@/components/app/icon-tile";
+import { NameForm } from "@/components/app/name-form";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { ChevronRight } from "@/components/icons";
 import { requireSession } from "@/server/session";
@@ -28,6 +29,7 @@ export default async function SettingsPage() {
             </div>
             <SignOutButton />
           </div>
+          <NameForm mode="settings" current={user.name} />
         </SettingsSection>
         <SettingsSection title="Connections" description="The accounts you post from. We only read your profile and videos.">
           <Link

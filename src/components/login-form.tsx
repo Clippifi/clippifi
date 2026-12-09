@@ -27,10 +27,11 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
   const [busy, setBusy] = useState<"google" | "send" | "verify" | null>(null);
   const { data: session } = authClient.useSession();
 
-  // Already signed in: go straight to the app.
+  // Already signed in: go straight to the app (or to the name question, when there's no name).
+  // While a code is being checked, verifyCode decides where to go instead.
   useEffect(() => {
-    if (session) router.replace(AFTER_SIGN_IN);
-  }, [session, router]);
+    if (session && busy !== "verify") router.replace(session.user.name?.trim() ? AFTER_SIGN_IN : "/welcome");
+  }, [session, router, busy]);
 
   async function continueWithGoogle() {
     setBusy("google");
@@ -63,7 +64,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
 
   async function verifyCode(value: string) {
     setBusy("verify");
-    const { error } = await authClient.signIn.emailOtp({ email: email.trim(), otp: value });
+    const { data, error } = await authClient.signIn.emailOtp({ email: email.trim(), otp: value });
     if (error) {
       toast.error(error.message ?? "That code didn't work. Check it and try again.");
       setCode("");
@@ -73,7 +74,8 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
     clearStep();
     clearEmail();
     // A new sign-in starts clean: nothing another account left in this browser carries over.
-    router.push(AFTER_SIGN_IN);
+    // Email codes bring no name (Google does): ask once, on its own screen.
+    router.push(data?.user?.name?.trim() ? AFTER_SIGN_IN : "/welcome");
     router.refresh();
   }
 

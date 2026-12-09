@@ -49,12 +49,6 @@
 
 ## Onboarding
 
-### Ask for a name at sign-up
-
-**What:** Email-code sign-ups never give a name (only Google does), so the account menu falls back to the email. Ask for a first name once, right after the first sign-in (one field, skippable), and let Settings edit it.
-**Why:** The top-right account shows the person's name; brands and Clippifi support also need a name to address people.
-**Effort:** S · **Priority:** P2 · **Depends on:** none.
-
 ### Guided "first dollar" path for new clippers
 
 **What:** A step-by-step onboarding path that takes a new clipper from sign-up to their first payout (link TikTok, pick a campaign, post within 30 minutes, submit, reach the minimum).
