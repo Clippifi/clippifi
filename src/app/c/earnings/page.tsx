@@ -7,7 +7,9 @@ import {
   SAMPLE_NOW,
   SAMPLE_TRANSFER_FEE_NGN,
   SAMPLE_IDENTITY_VERIFIED,
-  SAMPLE_WITHDRAWALS_TODAY,
+  SAMPLE_VERIFIED_NAME,
+  SAMPLE_WITHDRAWN_TODAY_CENTS,
+  NIGERIAN_BANKS,
   sampleClips,
   sampleCreatorSummary,
   samplePayoutAccount,
@@ -19,7 +21,9 @@ export const metadata: Metadata = { title: "Earnings — Clippifi" };
 
 export default async function EarningsPage({ searchParams }: PageProps<"/c/earnings">) {
   // ?tab=withdrawals opens straight onto withdrawals (for links from emails and notifications).
-  const { tab } = await searchParams;
+  const { tab, first } = await searchParams;
+  // SAMPLE: ?first=1 shows a creator who has never withdrawn (no identity check, no bank yet).
+  const firstTime = first === "1";
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -31,9 +35,12 @@ export default async function EarningsPage({ searchParams }: PageProps<"/c/earni
         clips={sampleClips}
         rounds={sampleRounds}
         withdrawals={sampleWithdrawals}
-        account={samplePayoutAccount}
-        withdrawalsToday={SAMPLE_WITHDRAWALS_TODAY}
-        identityVerified={SAMPLE_IDENTITY_VERIFIED}
+        account={firstTime ? null : samplePayoutAccount}
+        withdrawnTodayCents={SAMPLE_WITHDRAWN_TODAY_CENTS}
+        identityVerified={firstTime ? false : SAMPLE_IDENTITY_VERIFIED}
+        verifiedName={SAMPLE_VERIFIED_NAME}
+        banks={NIGERIAN_BANKS}
+        first={firstTime}
         ngnPerUsd={SAMPLE_NGN_PER_USD}
         feeNaira={SAMPLE_TRANSFER_FEE_NGN}
         now={SAMPLE_NOW}

@@ -11,22 +11,24 @@ import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDay } from "@/lib/format";
+import { SUPPORT_EMAIL } from "@/lib/site";
+import { sameOwner } from "@/lib/withdraw";
 
 const fieldClass = "h-11 w-full rounded-inner border-hairline bg-transparent px-3.5 text-body dark:bg-transparent";
 const selectClass = `${fieldClass} data-[size=default]:h-11`;
 
-// Add or change the bank account withdrawals go to (FOUNDATION.md §9). The bank's own name
-// for the account is looked up and must match the creator's verified identity (KYC), a fresh
-// email code confirms the change, and the new account starts receiving withdrawals 48 hours later.
+// Switch the bank account withdrawals go to (the first one is added inside Withdraw). The bank's
+// name for the account is shown; it must be the creator's own (checked quietly against the verified
+// name), a fresh email code confirms the switch, and the new account receives money 48 hours later.
 export function PayoutAccountForm({
   banks,
   email,
-  currentPayoutName,
+  verifiedName,
   now,
 }: {
   banks: string[];
   email: string;
-  currentPayoutName: string | null;
+  verifiedName: string;
   now: Date;
 }) {
   // Kept in the tab, so leaving to find the account number (or a reload) doesn't empty the form.
@@ -40,13 +42,15 @@ export function PayoutAccountForm({
   const complete = bank !== "" && /^\d{10}$/.test(number);
   const resolved = complete && lookup?.key === key ? lookup.name : null;
   const checking = complete && !resolved;
+  const own = resolved !== null && sameOwner(resolved, verifiedName);
 
-  // SAMPLE: a stand-in for the bank's name lookup (Flutterwave resolve) until the engine exists (E5).
+  // SAMPLE: a stand-in for the bank's name lookup (Yellow Card "Resolve Bank Account") until the engine exists (E5).
+  // Numbers starting with 9 come back in someone else's name, to show that case.
   useEffect(() => {
     if (!complete) return;
-    const timer = setTimeout(() => setLookup({ key, name: currentPayoutName ?? "ADA OKAFOR" }), 700);
+    const timer = setTimeout(() => setLookup({ key, name: number.startsWith("9") ? "EMEKA OKAFOR" : verifiedName.toUpperCase() }), 700);
     return () => clearTimeout(timer);
-  }, [complete, key, currentPayoutName]);
+  }, [complete, key, number, verifiedName]);
 
   const unlockOn = formatDay(new Date(now.getTime() + 48 * 60 * 60 * 1000), "UTC");
 
@@ -145,31 +149,31 @@ export function PayoutAccountForm({
             Checking the account with {bank}…
           </p>
         )}
-        {resolved && (
-          <div className="flex items-center gap-3 rounded-inner border border-hairline px-3.5 py-3" role="status">
-            <CheckCircle className="size-5 shrink-0 text-success" />
-            <div className="min-w-0">
-              <p className="text-fine text-muted-foreground">Name on this account</p>
-              <p className="truncate text-body font-semibold">{resolved}</p>
-            </div>
-          </div>
+        {resolved && own && (
+          <p className="flex items-center gap-2 text-small font-semibold" role="status">
+            <CheckCircle className="size-4 shrink-0 text-success" />
+            <span className="truncate">{resolved}</span>
+          </p>
+        )}
+        {resolved && !own && (
+          <p className="text-small text-destructive" role="status">
+            Use a bank account in your name.{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted-foreground underline-offset-4 hover:underline">
+              Contact Clippifi
+            </a>
+          </p>
         )}
       </section>
 
-      {resolved && (
-        <Notice tone="info" title="Must match your verified ID.">
-          So only you can be paid.
-        </Notice>
-      )}
-      <Notice tone="info" title="New accounts wait 48 hours.">
-        Re-adding one restarts the wait.
+      <Notice tone="info" title="A new account receives money 48 hours after you switch.">
+        We&apos;ll email you about the change.
       </Notice>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" asChild>
           <Link href="/c/earnings">Cancel</Link>
         </Button>
-        <Button disabled={!resolved} onClick={() => setStep("code")}>
+        <Button disabled={!own} onClick={() => setStep("code")}>
           Continue
         </Button>
       </div>

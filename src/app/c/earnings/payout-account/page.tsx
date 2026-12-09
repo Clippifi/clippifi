@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { PayoutAccountForm } from "@/components/app/payout-account-form";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { ChevronRight } from "@/components/icons";
-import { NIGERIAN_BANKS, SAMPLE_NOW, samplePayoutAccount } from "@/lib/sample-data";
+import { NIGERIAN_BANKS, SAMPLE_NOW, SAMPLE_VERIFIED_NAME } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
 
 export const metadata: Metadata = { title: "Payout account — Clippifi" };
@@ -18,10 +18,10 @@ export default async function PayoutAccountPage() {
           <ChevronRight className="size-4 rotate-180" />
           Earnings
         </Link>
-        <PageHeader title="Payout account" />
+        <PageHeader title="Change payout account" />
         <SampleNotice />
       </div>
-      <PayoutAccountForm banks={NIGERIAN_BANKS} email={user.email} currentPayoutName={samplePayoutAccount?.accountName ?? null} now={SAMPLE_NOW} />
+      <PayoutAccountForm banks={NIGERIAN_BANKS} email={user.email} verifiedName={SAMPLE_VERIFIED_NAME} now={SAMPLE_NOW} />
     </div>
   );
 }

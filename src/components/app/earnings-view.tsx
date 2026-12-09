@@ -9,8 +9,8 @@ import { IconTile } from "@/components/app/icon-tile";
 import { StickyTabs } from "@/components/app/header-action";
 import { MoneyHero } from "@/components/app/money-hero";
 import { StatTile, StatTiles } from "@/components/app/stat-tile";
-import { WithdrawSheet } from "@/components/app/withdraw-sheet";
-import { Bank, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, User, Wallet } from "@/components/icons";
+import { usePayoutSetup, WithdrawSheet, type PayoutSetup } from "@/components/app/withdraw-sheet";
+import { Bank, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDay, formatNGN, formatUSD } from "@/lib/format";
@@ -30,11 +30,14 @@ export function EarningsView({
   rounds,
   withdrawals,
   account,
-  withdrawalsToday,
+  withdrawnTodayCents,
   identityVerified,
+  verifiedName,
+  banks,
   ngnPerUsd,
   feeNaira,
   now,
+  first = false,
   initialTab = "unlocking",
 }: {
   summary: { lifetimeCents: number; availableCents: number; pendingCents: number; inTransitCents: number; nextUnlock: { amountCents: number; on: Date } };
@@ -42,14 +45,19 @@ export function EarningsView({
   rounds: EarningRound[];
   withdrawals: Withdrawal[];
   account: PayoutAccount | null;
-  withdrawalsToday: number;
+  withdrawnTodayCents: number;
   identityVerified: boolean;
+  verifiedName: string;
+  banks: string[];
   ngnPerUsd: number;
   feeNaira: number;
   now: Date;
+  /** SAMPLE: ?first=1 shows a creator who has never withdrawn. */
+  first?: boolean;
   initialTab?: EarningsTab;
 }) {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [setup] = usePayoutSetup(identityVerified, account, first);
   // The tab lives in the web address (?tab=withdrawals), so Back and reload keep it.
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["unlocking", "withdrawals"] as const).withDefault(initialTab));
   // Money held until a clip is fixed: said on the Pending figure, with the way to fix it (no banner).
@@ -131,7 +139,7 @@ export function EarningsView({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
             {/* Phones: the account comes first, so where the money goes is never buried. */}
             <div className="lg:order-2">
-              <PayoutAccountCard account={account} identityVerified={identityVerified} now={now} />
+              <PayoutAccountCard account={account} bank={setup.bank} now={now} />
             </div>
             <div className="lg:order-1">
               <Withdrawals withdrawals={withdrawals} />
@@ -144,12 +152,15 @@ export function EarningsView({
         open={withdrawOpen}
         onOpenChange={setWithdrawOpen}
         availableCents={summary.availableCents}
-        withdrawalsToday={withdrawalsToday}
+        withdrawnTodayCents={withdrawnTodayCents}
         identityVerified={identityVerified}
         account={account}
+        verifiedName={verifiedName}
+        banks={banks}
         ngnPerUsd={ngnPerUsd}
         feeNaira={feeNaira}
         now={now}
+        first={first}
       />
     </div>
   );
@@ -230,7 +241,7 @@ function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[];
 }
 
 const WITHDRAWAL_STATUS = {
-  requested: { label: "Requested", variant: "secondary" },
+  requested: { label: "Processing", variant: "secondary" },
   sent: { label: "On its way", variant: "info" },
   paid: { label: "Paid", variant: "success" },
   failed: { label: "Failed", variant: "destructive" },
@@ -250,9 +261,9 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
               <li key={w.id} className="flex flex-col gap-2 px-3.5 py-3">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-body font-semibold tabular-nums">{formatNGN(w.naira)}</p>
+                    <p className="text-body font-semibold tabular-nums">{formatUSD(w.amountCents)}</p>
                     <p className="text-caption text-muted-foreground tabular-nums">
-                      {formatUSD(w.amountCents)} · {formatDate(w.requestedAt, "UTC")}
+                      {formatNGN(w.naira)} · {formatDate(w.requestedAt, "UTC")}
                     </p>
                   </div>
                   <Badge variant={status.variant}>{status.label}</Badge>
@@ -280,12 +291,13 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
   );
 }
 
-function PayoutAccountCard({ account, identityVerified, now }: { account: PayoutAccount | null; identityVerified: boolean; now: Date }) {
-  const waiting = account && account.withdrawalsFrom.getTime() > now.getTime();
+function PayoutAccountCard({ account, bank, now }: { account: PayoutAccount | null; bank: PayoutSetup["bank"]; now: Date }) {
+  // Only an account the creator switched to waits; the first one is ready at once.
+  const waiting = account && bank?.last4 === account.last4 && account.withdrawalsFrom.getTime() > now.getTime();
   return (
     <section className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-5">
       <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Payout account</h2>
-      {account ? (
+      {bank ? (
         <Link
           href="/c/earnings/payout-account"
           className="group flex items-center gap-3 rounded-inner border border-hairline p-3 transition-colors hover:bg-muted/50"
@@ -295,37 +307,17 @@ function PayoutAccountCard({ account, identityVerified, now }: { account: Payout
           </IconTile>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-body font-semibold">
-              {account.bank} •••• {account.last4}
+              {bank.bank} •••• {bank.last4}
             </span>
-            <span className="block truncate text-caption text-muted-foreground">{account.accountName}</span>
+            <span className="block truncate text-caption text-muted-foreground">{bank.accountName}</span>
           </span>
-          {waiting ? <Badge variant="info">From {day(account.withdrawalsFrom)}</Badge> : <Badge variant="success">Ready</Badge>}
+          {waiting && account && <Badge variant="info">From {day(account.withdrawalsFrom)}</Badge>}
           <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
         </Link>
       ) : (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-small text-muted-foreground">Add the bank account your money should go to.</p>
-          <Button asChild>
-            <Link href="/c/earnings/payout-account">Add payout account</Link>
-          </Button>
-        </div>
+        <p className="text-small text-muted-foreground">You&apos;ll add your bank the first time you withdraw.</p>
       )}
-      <div className="flex items-center gap-3 rounded-inner border border-hairline p-3">
-        <IconTile tone="muted" size="sm">
-          <User />
-        </IconTile>
-        <span className="min-w-0 flex-1">
-          <span className="block text-body font-semibold">Identity</span>
-          <span className="block text-caption text-muted-foreground">
-            {identityVerified ? "Checked by our payment partner" : "Needed once, before your first payout"}
-          </span>
-        </span>
-        {/* SAMPLE: the identity check opens with real payouts (E5); the payment partner runs it. */}
-        {identityVerified ? <Badge variant="success">Verified</Badge> : <Badge variant="warning">To do</Badge>}
-      </div>
-      <p className="text-caption leading-[1.125rem] text-muted-foreground">
-        Nigerian banks for now, in your verified name.
-      </p>
+      <p className="text-caption leading-[1.125rem] text-muted-foreground">Nigerian banks for now.</p>
     </section>
   );
 }

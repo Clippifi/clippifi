@@ -489,12 +489,16 @@ export const samplePayoutAccount: PayoutAccount = {
   withdrawalsFrom: ago(10),
 };
 
-/** Already sent today, counted against the $1,000 daily limit. */
-export const SAMPLE_WITHDRAWALS_TODAY = 0; // one payout a day (FOUNDATION.md §9)
-export const SAMPLE_IDENTITY_VERIFIED = true; // KYC by the payment provider, before the first payout
-export const SAMPLE_TRANSFER_FEE_NGN = 50;
+/** Already withdrawn today, counted against the $350 daily limit (any number of payouts). */
+export const SAMPLE_WITHDRAWN_TODAY_CENTS = 0;
+/** Identity checked once, at the first withdrawal, by the KYC service's widget (Clippifi runs it). */
+export const SAMPLE_IDENTITY_VERIFIED = true;
+/** The verified name from the identity check: bank accounts must be in this name (checked silently). */
+export const SAMPLE_VERIFIED_NAME = "Ada Chioma Okafor";
+/** The payment partner's payout fee (Yellow Card's published ₦100 per Nigerian bank payout). */
+export const SAMPLE_TRANSFER_FEE_NGN = 100;
 
-// Until the engine reads Flutterwave's bank list, the form uses these Nigerian banks.
+// Until the engine reads the payment partner's bank list (Yellow Card "Get Networks"), the forms use these.
 export const NIGERIAN_BANKS = [
   "Access Bank", "Ecobank", "Fidelity Bank", "First Bank", "FCMB", "GTBank", "Kuda", "Moniepoint",
   "Opay", "PalmPay", "Polaris Bank", "Stanbic IBTC", "Sterling Bank", "UBA", "Union Bank", "Wema Bank", "Zenith Bank",
