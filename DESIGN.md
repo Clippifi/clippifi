@@ -44,7 +44,7 @@ Pin new packages to a release at least two weeks old.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#F5F5F5` very light grey | `#1C1C1C` | Page canvas |
+| `background` | `#F2F2F2` very light grey | `#1C1C1C` | Page canvas |
 | `card` | `#FFFFFF` | `#262626` | Raised surfaces: cards, sections, the mobile tab bar |
 | `muted` | `#EFEFEF` | `#333333` | Inner blocks inside cards, tracks, tiles, input fill |
 | `popover` | `#FFFFFF` | `#2E2E2E` | Menus, dialogs, drawers (with shadow) |
