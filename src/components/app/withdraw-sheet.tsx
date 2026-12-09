@@ -293,7 +293,7 @@ function AmountPanel({
           </Button>
         </div>
         {/* Space kept for the one line, so nothing jumps. */}
-        <p id="withdraw-amount-note" aria-live="polite" className={problem ? "min-h-[1.125rem] text-caption text-destructive" : "min-h-[1.125rem] text-caption text-muted-foreground"}>
+        <p id="withdraw-amount-note" aria-live="polite" className={problem ? "min-h-[1.125rem] text-caption text-pretty text-destructive" : "min-h-[1.125rem] text-caption text-pretty text-muted-foreground"}>
           {problem ?? (firstTime ? "First time? We'll ask for your BVN and bank once. About 2 minutes." : "")}
         </p>
       </div>
@@ -367,7 +367,7 @@ function Summary({ to, quote }: { to: string; quote: QuoteState }) {
           </dd>
         </div>
       </dl>
-      <p className="px-0.5 text-fine leading-4 text-muted-foreground" aria-live="polite">
+      <p className="px-0.5 text-fine leading-4 text-pretty text-muted-foreground" aria-live="polite">
         {quote.updated ? (
           <span className="font-medium text-foreground">Rate updated. </span>
         ) : null}
