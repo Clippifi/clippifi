@@ -24,7 +24,7 @@ export default async function PrivateBetaPage({ searchParams }: PageProps<"/priv
           </p>
         </div>
         <WaitlistForm defaultEmail={typeof email === "string" ? email : ""} />
-        <p className="text-[0.8125rem] text-muted-foreground">
+        <p className="text-[0.8125rem] text-balance text-muted-foreground">
           Already invited?{" "}
           <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
             Sign in
