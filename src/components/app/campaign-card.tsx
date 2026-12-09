@@ -98,7 +98,7 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
         ) : (
           campaign.fastReview &&
           !campaign.joined && (
-            <Badge variant="brand" className="absolute top-3 right-3 font-semibold">
+            <Badge variant="outline" className="absolute top-3 right-3 font-semibold">
               <Lightning /> Fast review
             </Badge>
           )
@@ -158,7 +158,7 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-1">
             <PlatformIcons platforms={campaign.platforms} />
             {campaign.joined ? (
-              <Badge variant="brand">
+              <Badge variant="success">
                 <CheckCircle /> Joined
               </Badge>
             ) : almostFull ? (
@@ -167,7 +167,7 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
               </Badge>
             ) : (
               campaign.fastReview && (
-                <Badge variant="brand">
+                <Badge variant="secondary">
                   <Lightning /> Fast review
                 </Badge>
               )

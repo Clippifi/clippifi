@@ -411,7 +411,7 @@ function Progress({ index, reachedReview, onJump }: { index: number; reachedRevi
               aria-current={i === index ? "step" : undefined}
               className="group flex h-6 w-full items-center disabled:cursor-default"
             >
-              <span className={cn("h-1.5 w-full rounded-full transition-colors", i <= index ? "bg-brand-500" : "bg-muted", can && "group-hover:opacity-75")} />
+              <span className={cn("h-1.5 w-full rounded-full transition-colors", i <= index ? "bg-foreground" : "bg-muted", can && "group-hover:opacity-75")} />
             </button>
           </li>
         );

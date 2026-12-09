@@ -22,7 +22,7 @@ function Progress({ className, ...props }: ProgressProps) {
     >
       <ProgressIndicatorPrimitive
         initial={{ x: '-100%' }}
-        className="h-full w-full flex-1 rounded-full bg-[linear-gradient(180deg,var(--color-brand-300)_0%,var(--color-brand-400)_45%,var(--color-brand-500)_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.8),inset_0_-1px_0_rgb(146_104_0/0.3)]"
+        className="h-full w-full flex-1 rounded-full bg-foreground"
       />
     </ProgressPrimitive>
   );

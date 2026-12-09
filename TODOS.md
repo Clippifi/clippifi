@@ -75,6 +75,42 @@
 **Priority:** P2
 **Depends on:** v1 money loop shipped.
 
+## Admin
+
+### Upgrade Resend before inviting in bulk (from /autoplan Eng)
+
+**What:** We're on the Resend free plan (100 emails a day, all email combined). Until we upgrade, invites are capped at 30 a day (`INVITE_DAILY_CAP=30`). Upgrade to a paid plan before inviting more than about 30 people a day, then raise the cap.
+**Why:** Invite emails and sign-in codes share one limit. Every invitee also needs a sign-in code, so 30 invites leave room for their codes plus everyone else's. A higher cap could use up the day's emails, and then nobody, founders included, could sign in until the next day.
+**Context:** Admin plan private-docs/docs/designs/admin.md §6b (email quota guard).
+**Effort:** S (human) · **Priority:** P1 · **Depends on:** nothing; do before the first "Invite next N".
+
+### Daily email digest of new waitlist sign-ups (from /autoplan CEO, X3)
+
+**What:** One email a day to admins listing new waitlist sign-ups (creators/brands, count, names).
+**Why:** The co-founder follows sign-ups without opening the admin page.
+**Context:** Deferred because it needs a scheduler (Vercel cron). Admin plan: private-docs/docs/designs/admin.md §5 (A1).
+**Effort:** M (human) / S (CC) · **Priority:** P3 · **Depends on:** admin waitlist page.
+
+### Bulk row selection on the admin waitlist (from /autoplan CEO voice)
+
+**What:** Tick boxes to pick waitlist rows and invite them together.
+**Why:** Hand-picked batches; "Invite next N" covers oldest-first batches already.
+**Effort:** S / S · **Priority:** P3 · **Depends on:** admin waitlist page.
+
+### Waitlist source tracking (from /autoplan CEO, X4)
+
+**What:** Record where each waitlist sign-up came from (link, campaign, referrer) and show it on the admin waitlist.
+**Why:** Know which channels bring creators and brands before launch.
+**Context:** Touches the public waitlist form and the `waitlist` schema; outside the first admin slice.
+**Effort:** M / S · **Priority:** P3 · **Depends on:** admin waitlist page.
+
+### Step-up confirmation for admin money actions (from /autoplan CEO, X5)
+
+**What:** Admins sign in with a second factor (passkey), and re-enter a code before money actions (refunds, reversals, payout retries). Release gate for engine E5.
+**Why:** A stolen admin session can't move money.
+**Context:** No admin money actions exist until engine E5. Admin plan §3, §6.
+**Effort:** M / S · **Priority:** P2 · **Depends on:** engine E5.
+
 ## Design
 
 ### Tap targets: 44px on phones (2026-12-09, polish)

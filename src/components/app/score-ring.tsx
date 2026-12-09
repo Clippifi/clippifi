@@ -19,7 +19,7 @@ export default function ScoreRing({
   className?: string;
 }) {
   const progress = Math.min(Math.max(value / max, 0), 1);
-  const color = "var(--color-brand-500)";
+  const color = "var(--foreground)";
   const ring = { cx: "50%", cy: "50%", startAngle: 90, endAngle: -270, dataKey: "value", stroke: "none", isAnimationActive: false } as const;
   return (
     <div className={cn("relative size-28 shrink-0", className)} role="img" aria-label={`${label}: ${display ?? value}`}>

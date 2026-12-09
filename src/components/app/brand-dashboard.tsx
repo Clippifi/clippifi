@@ -410,7 +410,7 @@ export function BrandDashboard({
 
       {/* Needs you: straight after the summary on phones; first of the three list cards on wide screens. */}
       <ListCard
-        tint="brand"
+        tint="muted"
         icon={<CheckCircle />}
         title="Needs you"
         className="xl:order-1"
@@ -561,7 +561,7 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
     {
       label: "Waiting for review",
       cents: paid.waitingCents,
-      dot: "bg-brand-500",
+      dot: "bg-warning",
     },
     { label: "Left", cents: paid.leftCents, dot: "bg-foreground/15" },
   ];
@@ -793,8 +793,8 @@ function changeSentence(
 
 // Bionis's insight card: a soft tint of the card's colour fading down from the header, then rows.
 const TINT = {
-  brand:
-    "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--brand)_24%,var(--card))_0%,var(--card)_110px)]",
+  muted:
+    "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--foreground)_6%,var(--card))_0%,var(--card)_110px)]",
   info: "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--info)_10%,var(--card))_0%,var(--card)_110px)]",
   success:
     "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--success)_10%,var(--card))_0%,var(--card)_110px)]",

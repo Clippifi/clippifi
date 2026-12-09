@@ -44,13 +44,13 @@ Pin new packages to a release at least two weeks old.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#F6F5F1` warm off-white | `#1E1E1D` | Page canvas |
-| `card` | `#FFFFFF` | `#282826` | Raised surfaces: cards, sections, the mobile tab bar |
-| `muted` | `#EFEDE7` | `#33332F` | Inner blocks inside cards, tracks, tiles, input fill |
-| `popover` | `#FFFFFF` | `#2F2F2D` | Menus, dialogs, drawers (with shadow) |
-| `foreground` | `#252525` charcoal | `#ECEBE7` | Headings, primary text, icons |
-| `muted-foreground` | `#6F6D67` | `#A3A29C` | Descriptions, labels, meta, unselected nav |
-| `primary` | `#252525` | `#ECEBE7` | Neutral main buttons |
+| `background` | `#F5F5F5` very light grey | `#1C1C1C` | Page canvas |
+| `card` | `#FFFFFF` | `#262626` | Raised surfaces: cards, sections, the mobile tab bar |
+| `muted` | `#EFEFEF` | `#333333` | Inner blocks inside cards, tracks, tiles, input fill |
+| `popover` | `#FFFFFF` | `#2E2E2E` | Menus, dialogs, drawers (with shadow) |
+| `foreground` | `#252525` charcoal | `#EDEDED` | Headings, primary text, icons |
+| `muted-foreground` | `#6B6B6B` | `#A3A3A3` | Descriptions, labels, meta, unselected nav |
+| `primary` | `#252525` | `#EDEDED` | Neutral main buttons |
 | `brand` | **`#FFE873`** | same | Core brand actions and brand moments, with charcoal on top |
 | `success` / `-muted` | `#1A8F4C` / `#E3F5EA` | `#4CC77A` | Money, rates, approved, paid, connected |
 | `warning` / `-muted` | `#A35B00` / `#FFF1D6` | `#F2B24C` | Pending, needs attention |
@@ -58,15 +58,18 @@ Pin new packages to a release at least two weeks old.
 | `info` / `-muted` | `#0A64D8` / `#E5EFFF` | `#5AA2F0` | Neutral notices |
 | `border` | charcoal 7% | white 7% | Inputs and table row dividers **only** |
 
-**Yellow (brand) is for actions that serve Clippifi's purpose**, the money loop:
-Start earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw,
-Fund campaign. Also the logo tile, budget/progress bars, the "Live" chip, empty-state
-circles and celebratory moments. **Everything routine is neutral:** Save changes,
+**Yellow (brand) is only for money actions and brand moments.** Money actions: Start
+earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw, Fund
+campaign. Brand moments: the logo, the success tick, empty-state circles, the landing page
+and sign-up. Charts, progress bars, rings, radios, chips and badges are neutral or use
+their status colour (Joined is success, waiting is warning). **Everything routine is neutral:** Save changes,
 Continue/Back in forms, Cancel, Disconnect, filters, View details, Export use charcoal or
 grey. Never yellow text on a light surface, never more than one yellow button per view.
 
-**Dark mode is lifted and desaturated**: soft charcoal layers, never pure black, and
-off-white text, never pure white. Easier on the eyes and more professional.
+**Plain neutrals, no warm tint** (2026-12-09, provisional): greys are true neutral in both
+modes, so yellow is the only colour that carries the brand. Light: very light grey page,
+white cards, slightly darker grey inner boxes. Dark: neutral charcoal layers, never pure
+black, and off-white text, never pure white.
 
 ## 3. Surfaces, not borders
 

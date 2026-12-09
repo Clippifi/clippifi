@@ -25,7 +25,7 @@ export default function TrendChart({
   kind?: "area" | "bar" | "spark";
   className?: string;
 }) {
-  const config = { value: { label: unit === "cents" ? "Spent" : "Views", color: "var(--color-brand-500)" } } satisfies ChartConfig;
+  const config = { value: { label: unit === "cents" ? "Spent" : "Views", color: "var(--foreground)" } } satisfies ChartConfig;
   const tooltip = (
     <ChartTooltip
       cursor={false}

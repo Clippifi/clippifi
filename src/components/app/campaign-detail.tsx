@@ -235,7 +235,7 @@ function StatusRow({ campaign, accepting, joined, now }: { campaign: Campaign; a
           </Badge>
         )}
         {joined && (
-          <Badge variant="brand" className="h-7 px-2.5 text-caption">
+          <Badge variant="success" className="h-7 px-2.5 text-caption">
             <CheckCircle /> Joined
           </Badge>
         )}

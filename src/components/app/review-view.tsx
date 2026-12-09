@@ -271,7 +271,7 @@ export function ReviewView({
         <Button variant="secondary" size="icon" aria-label="Sort, filter and actions" className="relative">
           <Sliders />
           {((campaign !== "all" && !lockedCampaign) || show !== "all") && (
-            <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-brand ring-2 ring-secondary" />
+            <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-foreground ring-2 ring-secondary" />
           )}
         </Button>
       </DropdownMenuTrigger>

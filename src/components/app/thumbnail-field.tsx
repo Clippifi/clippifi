@@ -126,7 +126,7 @@ export function ThumbnailField({ id, value, onChange, error: required }: { id: s
             "flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-inner bg-muted px-6 text-center outline-none transition-colors",
             "hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)] focus-visible:ring-3 focus-visible:ring-ring/50",
             "data-invalid:shadow-[inset_0_0_0_1.5px_var(--destructive)]",
-            "data-dragging:bg-brand-100 data-dragging:shadow-[inset_0_0_0_2px_var(--foreground)]",
+            "data-dragging:bg-muted data-dragging:shadow-[inset_0_0_0_2px_var(--foreground)]",
           )}
         >
           <span className="flex size-11 items-center justify-center rounded-full bg-card shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
