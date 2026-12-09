@@ -7,8 +7,19 @@ const isLocalTestAddress = (to: string) =>
   process.env.NODE_ENV === "development" && to.trim().toLowerCase().endsWith("@clippifi.test");
 
 // Sends transactional email through Resend's HTTP API. Without RESEND_API_KEY
-// (local dev) the email is printed to the terminal instead.
-export async function sendEmail({ to, subject, text }: { to: string; subject: string; text: string }) {
+// (local dev) the email is printed to the terminal instead. Throws when Resend refuses it.
+// `idempotencyKey` makes a retried send (same key within 24 hours) go out only once.
+export async function sendEmail({
+  to,
+  subject,
+  text,
+  idempotencyKey,
+}: {
+  to: string;
+  subject: string;
+  text: string;
+  idempotencyKey?: string;
+}) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey || isLocalTestAddress(to)) {
     console.info(`\n[email] to ${to}: ${subject}\n${text}\n`);
@@ -16,7 +27,11 @@ export async function sendEmail({ to, subject, text }: { to: string; subject: st
   }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
     body: JSON.stringify({
       from: process.env.EMAIL_FROM ?? "Clippifi <onboarding@resend.dev>",
       to,
@@ -26,3 +41,5 @@ export async function sendEmail({ to, subject, text }: { to: string; subject: st
   });
   if (!res.ok) throw new Error(`Resend failed (${res.status}): ${await res.text()}`);
 }
+
+export type SendEmail = typeof sendEmail;

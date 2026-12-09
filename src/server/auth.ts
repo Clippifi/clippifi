@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { BETA_MESSAGE, normalizeEmail } from "@/lib/access-rules";
 import { isApprovedEmail, REVIEWER_CODE, REVIEWER_EMAIL } from "@/server/access";
 import { hit } from "@/server/rate-limit";
+import { markJoinedAfterSignIn } from "@/server/admin-waitlist";
 
 // Read a setting with stray spaces from copy-pasting removed.
 const env = (name: string) => process.env[name]?.trim() || undefined;
@@ -140,6 +141,11 @@ export const auth = betterAuth({
           if (!owner || !(await isApprovedEmail(owner.email))) {
             throw new APIError("FORBIDDEN", { message: BETA_MESSAGE, code: "PRIVATE_BETA" });
           }
+        },
+        // First sign-in of an invited email: its waitlist row becomes Joined. Never blocks
+        // sign-in: a failure here is logged and the person gets in anyway.
+        after: async (newSession) => {
+          await markJoinedAfterSignIn(db, newSession.userId);
         },
       },
     },

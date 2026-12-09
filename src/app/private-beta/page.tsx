@@ -28,7 +28,8 @@ export default async function PrivateBetaPage({ searchParams }: PageProps<"/priv
           Already invited?{" "}
           <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
             Sign in
-          </Link>
+          </Link>{" "}
+          with the email we invited.
         </p>
       </section>
     </main>

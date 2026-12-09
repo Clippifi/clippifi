@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAllowedEmail, normalizeEmail, privateBetaOn, reviewerCode } from "./access-rules";
+import { isAllowedEmail, normalizeEmail, parseAdminEmails, privateBetaOn, reviewerCode } from "./access-rules";
 
 const base = { privateBeta: true, reviewerEmail: "tiktok-review@clippifi.com", production: true, onAllowlist: async () => false };
 
@@ -50,5 +50,39 @@ describe("reviewerCode", () => {
     expect(reviewerCode("12345")).toBeUndefined();
     expect(reviewerCode("abcdef")).toBeUndefined();
     expect(reviewerCode(undefined)).toBeUndefined();
+  });
+});
+
+describe("parseAdminEmails", () => {
+  it("trims, lowercases and drops empties", () => {
+    expect(parseAdminEmails(" A@x.com, b@Y.com ,,")).toEqual(["a@x.com", "b@y.com"]);
+  });
+  it("means nobody when empty or missing", () => {
+    expect(parseAdminEmails("")).toEqual([]);
+    expect(parseAdminEmails(undefined)).toEqual([]);
+    expect(parseAdminEmails(" , ")).toEqual([]);
+  });
+});
+
+describe("admins and the private beta", () => {
+  it("lets an admin in without the allowlist", async () => {
+    const allowed = await isAllowedEmail({
+      email: "Boss@X.com",
+      privateBeta: true,
+      production: true,
+      adminEmails: ["boss@x.com"],
+      onAllowlist: async () => false,
+    });
+    expect(allowed).toBe(true);
+  });
+  it("still checks the allowlist for everyone else", async () => {
+    const allowed = await isAllowedEmail({
+      email: "someone@x.com",
+      privateBeta: true,
+      production: true,
+      adminEmails: ["boss@x.com"],
+      onAllowlist: async () => false,
+    });
+    expect(allowed).toBe(false);
   });
 });

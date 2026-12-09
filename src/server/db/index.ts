@@ -8,7 +8,7 @@ import * as schema from "./schema";
 // DATABASE_URL set (Vercel, CI): real Postgres on Neon.
 // Not set (local dev): embedded Postgres (PGlite) in ./.data/pglite (or PGLITE_PATH), no Docker.
 // Run `npm run db:migrate` to apply migrations to whichever one is active.
-type Database = ReturnType<typeof drizzlePostgres<typeof schema>>;
+export type Database = ReturnType<typeof drizzlePostgres<typeof schema>>;
 
 function createDb(): Database {
   const url = process.env.DATABASE_URL;

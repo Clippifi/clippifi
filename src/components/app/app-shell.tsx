@@ -8,7 +8,8 @@ import { MobileTabBar } from "@/components/app/mobile-tab-bar";
 import type { AppMode } from "@/components/app/nav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { samplePendingReviews } from "@/lib/sample-brand";
-import { BRAND_MODE } from "@/server/access";
+import { notFound } from "next/navigation";
+import { BRAND_MODE, isAdminEmail } from "@/server/access";
 import { StorageOwner } from "@/components/storage-owner";
 import { requireSession } from "@/server/session";
 
@@ -16,6 +17,9 @@ import { requireSession } from "@/server/session";
 // screens, floating tab bar on phones, one content column.
 export async function AppShell({ mode, children }: { mode: AppMode; children: React.ReactNode }) {
   const { user } = await requireSession();
+  const isAdmin = isAdminEmail(user.email);
+  // The admin area isn't advertised: anyone else gets a 404.
+  if (mode === "admin" && !isAdmin) notFound();
   // SAMPLE: the engine counts submissions waiting for this brand's review.
   const reviewCount = mode === "brand" ? samplePendingReviews.length : 0;
 
@@ -32,7 +36,7 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
           </Link>
           <div className="ml-auto flex min-w-0 items-center gap-3">
             <HeaderActionSlot />
-            <AccountMenu mode={mode} canSwitch={BRAND_MODE} user={{ name: user.name, email: user.email, image: user.image }} />
+            <AccountMenu mode={mode} canSwitch={BRAND_MODE} isAdmin={isAdmin} user={{ name: user.name, email: user.email, image: user.image }} />
           </div>
         </header>
         {/* Bottom padding on phones leaves room for the floating tab bar. Every page shares one

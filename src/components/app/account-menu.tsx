@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MODE_ROOT, type AppMode } from "@/components/app/nav";
 import { UserAvatar } from "@/components/app/user-avatar";
-import { ChevronDown, LogOut, Settings, SwitchMode } from "@/components/icons";
+import { ChevronDown, LogOut, Settings, ShieldCheck, SwitchMode } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,9 +21,19 @@ export type AccountUser = { name: string; email: string; image?: string | null }
 // The account, top right of every app page (user, 2026-12-04: at the bottom of the sidebar it
 // was too hidden). Avatar and name; phones show the avatar only. Opens Settings, the other mode
 // and Sign out.
-export function AccountMenu({ mode, user, canSwitch }: { mode: AppMode; user: AccountUser; canSwitch: boolean }) {
+export function AccountMenu({
+  mode,
+  user,
+  canSwitch,
+  isAdmin = false,
+}: {
+  mode: AppMode;
+  user: AccountUser;
+  canSwitch: boolean;
+  isAdmin?: boolean;
+}) {
   const router = useRouter();
-  const other: AppMode = mode === "brand" ? "creator" : "brand";
+  const other: AppMode = mode === "brand" ? "creator" : "brand"; // admin has no "other": Back to app is in its sidebar
   // Email-code sign-ins have no name yet (only Google gives one), so the email stands in.
   const name = user.name.trim();
 
@@ -78,17 +88,26 @@ export function AccountMenu({ mode, user, canSwitch }: { mode: AppMode; user: Ac
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={`${MODE_ROOT[mode]}/settings`}>
+          <Link href={`${MODE_ROOT[mode === "admin" ? "creator" : mode]}/settings`}>
             <Settings />
             Settings
           </Link>
         </DropdownMenuItem>
         {/* One account, two modes. */}
-        {canSwitch && (
+        {canSwitch && mode !== "admin" && (
           <DropdownMenuItem asChild>
             <Link href={MODE_ROOT[other]}>
               <SwitchMode />
               {other === "brand" ? "Switch to brand" : "Switch to creator"}
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {/* Founders only (ADMIN_EMAILS); everyone else never sees it. */}
+        {isAdmin && mode !== "admin" && (
+          <DropdownMenuItem asChild>
+            <Link href="/admin">
+              <ShieldCheck />
+              Admin
             </Link>
           </DropdownMenuItem>
         )}

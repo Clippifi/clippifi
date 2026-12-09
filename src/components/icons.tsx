@@ -60,6 +60,10 @@ import {
   TrendDown as TrendDownIcon,
   TrendUp as TrendUpIcon,
   UploadSimple,
+  DownloadSimple,
+  UsersThree,
+  UserMinus as UserMinusIcon,
+  PaperPlaneTilt,
   User as UserIcon,
   VideoCamera,
   Wallet as WalletIcon,
@@ -215,6 +219,10 @@ export const Timer = make(TimerIcon, "Timer");
 export const TrendDown = make(TrendDownIcon, "TrendDown", "bold");
 export const TrendUp = make(TrendUpIcon, "TrendUp", "bold");
 export const Upload = make(UploadSimple, "Upload", "bold");
+export const Download = make(DownloadSimple, "Download", "bold");
+export const Users = make(UsersThree, "Users");
+export const UserMinus = make(UserMinusIcon, "UserMinus");
+export const Send = make(PaperPlaneTilt, "Send");
 export const User = make(UserIcon, "User");
 export const Video = make(VideoCamera, "Video");
 export const Crop = make(CropIcon, "Crop", "bold");

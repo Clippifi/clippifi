@@ -4,7 +4,12 @@ import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 const HEADER_ACTION_ID = "app-header-action";
-const noSubscribe = () => () => {};
+// The slot is already on the page when a page hydrates, but React only reads it again on a
+// re-render; one check straight after mounting finds it without waiting for one.
+const checkOnce = (onChange: () => void) => {
+  queueMicrotask(onChange);
+  return () => {};
+};
 
 /** Where the top bar keeps the page's main button (AppShell renders it beside the account). */
 export function HeaderActionSlot() {
@@ -17,7 +22,7 @@ export function HeaderActionSlot() {
  */
 export function HeaderAction({ children }: { children: React.ReactNode }) {
   const target = useSyncExternalStore(
-    noSubscribe,
+    checkOnce,
     () => document.getElementById(HEADER_ACTION_ID),
     () => null,
   );

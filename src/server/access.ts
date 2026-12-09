@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import { betaAllowlist } from "@/server/db/schema";
-import { isAllowedEmail, normalizeEmail, privateBetaOn, reviewerCode } from "@/lib/access-rules";
+import { isAllowedEmail, normalizeEmail, parseAdminEmails, privateBetaOn, reviewerCode } from "@/lib/access-rules";
 
 // The private beta switch. To launch publicly, set PRIVATE_BETA=false; nothing else changes.
 // Missing or any other value keeps the site invite-only.
@@ -18,12 +18,17 @@ export const BRAND_MODE = process.env.VERCEL_ENV !== "production" || process.env
 export const REVIEWER_EMAIL = process.env.REVIEWER_EMAIL?.trim().toLowerCase() || undefined;
 export const REVIEWER_CODE = reviewerCode(process.env.REVIEWER_CODE);
 
+// Who can open /admin. Set in Vercel, never in code (the repository is public).
+export const ADMIN_EMAILS = parseAdminEmails(process.env.ADMIN_EMAILS);
+export const isAdminEmail = (email: string) => ADMIN_EMAILS.includes(normalizeEmail(email));
+
 /** Whether this email may sign up, sign in and use the app. */
 export async function isApprovedEmail(email: string): Promise<boolean> {
   return isAllowedEmail({
     email,
     privateBeta: PRIVATE_BETA,
     reviewerEmail: REVIEWER_EMAIL,
+    adminEmails: ADMIN_EMAILS,
     production: process.env.NODE_ENV === "production",
     onAllowlist: async () => {
       const [row] = await db
