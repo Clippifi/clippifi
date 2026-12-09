@@ -151,7 +151,23 @@ export function WaitlistView({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <PageHeader title="Waitlist" info="People who joined on clippifi.com. Invite adds them to the private beta and emails them." />
+        <div className="flex items-end justify-between gap-3">
+          <PageHeader title="Waitlist" info="People who joined on clippifi.com. Invite adds them to the private beta and emails them." />
+          {/* Export downloads exactly what the tabs, role and search show. A quiet page action on the title row: the top bar keeps only the main one. */}
+          <Button variant="ghost" size="sm" disabled={total === 0} asChild={total > 0} className="h-9 shrink-0">
+            {total > 0 ? (
+              <a href={exportHref} download aria-label="Export CSV">
+                <Download />
+                Export
+              </a>
+            ) : (
+              <span aria-label="Export CSV">
+                <Download />
+                Export
+              </span>
+            )}
+          </Button>
+        </div>
         {/* Quiet line, only when new people joined since this admin last looked. */}
         {lastVisit && newCount > 0 && (
           <p className="text-small text-muted-foreground">
@@ -205,7 +221,7 @@ export function WaitlistView({
               </InputGroupAddon>
             )}
           </InputGroup>
-          <div className="flex items-center gap-2 sm:ml-auto">
+          <div className="sm:ml-auto">
             <Tabs value={filters.role} onValueChange={(v) => setFilters({ role: v as WaitlistRoleFilter, cursor: null })}>
               <TabsList variant="segmented" aria-label="Role">
                 {WAITLIST_ROLES.map((r) => (
@@ -215,26 +231,6 @@ export function WaitlistView({
                 ))}
               </TabsList>
             </Tabs>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={total === 0}
-              asChild={total > 0}
-              className="h-10"
-            >
-              {total > 0 ? (
-                <a href={exportHref} download>
-                  <Download />
-                  <span className="hidden sm:inline">Export</span>
-                  <span className="sr-only sm:hidden">Export CSV</span>
-                </a>
-              ) : (
-                <>
-                  <Download />
-                  <span className="hidden sm:inline">Export</span>
-                </>
-              )}
-            </Button>
           </div>
         </div>
       </PinnedToolbar>
