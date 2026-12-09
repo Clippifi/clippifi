@@ -77,9 +77,9 @@ export function TopClippers({ campaign, clippers, joined }: { campaign: Campaign
   const average = campaign.creators > 0 ? Math.round(campaign.spentCents / campaign.creators) : 0;
   return (
     <CampaignSection title="Top clippers" aside={`${formatUSD(average)} average`}>
-      <ol className="grid grid-cols-3 divide-x divide-hairline rounded-inner border border-hairline">
+      <ol className="grid grid-cols-3 gap-2">
         {clippers.map((clipper, i) => (
-          <li key={clipper.id} className="flex min-w-0 flex-col items-center gap-1.5 px-2 py-4 text-center">
+          <li key={clipper.id} className="flex min-w-0 flex-col items-center gap-1.5 rounded-inner bg-muted px-2 py-4 text-center">
             <span className="relative">
               {/* Seeded by their handle, so their gradient matches the brand's podium. */}
               <UserAvatar user={{ name: clipper.id }} className="size-12" />
@@ -128,9 +128,9 @@ export function BrandTrust({ campaign, brand }: { campaign: Campaign; brand: Pro
   ];
   return (
     <CampaignSection title={`${campaign.brand.name}'s track record`}>
-      <dl className="grid grid-cols-3 divide-x divide-hairline rounded-inner border border-hairline">
+      <dl className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 px-3 py-3.5">
+          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-muted px-3 py-3.5">
             <dd className="text-[1.125rem] sm:text-[1.25rem] leading-6 font-bold tracking-[-0.02em] tabular-nums">{stat.value}</dd>
             <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
           </div>

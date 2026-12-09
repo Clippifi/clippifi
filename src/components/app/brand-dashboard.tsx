@@ -224,7 +224,7 @@ export function BrandDashboard({
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
           <div className="flex flex-col gap-3 self-start lg:grid lg:grid-cols-2 lg:self-stretch">
             {/* How much: views and spend, each with its trend line. */}
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-hairline lg:contents">
+            <div className="grid grid-cols-2 gap-3 lg:contents">
               <MetricCard
                 label="Views"
                 info="Verified views in this period on clips you approved. Clips still waiting for your review don't count yet."
@@ -332,7 +332,7 @@ export function BrandDashboard({
               />
             </div>
             {/* How good: what each 1,000 views really cost, and the views that came free. */}
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card bg-hairline lg:contents">
+            <div className="grid grid-cols-2 gap-3 lg:contents">
               <MetricCard
                 label="Per 1,000 views"
                 info="What you actually paid for every 1,000 views, our fee included. Your rate plus our fee is the most it can be; free views bring it down."
@@ -660,7 +660,7 @@ function MetricCard({
   const isMobile = useIsMobile();
   const lines = details.filter((l): l is string => Boolean(l));
   return (
-    <article className="relative flex min-w-0 flex-col gap-2 bg-card p-3.5 transition-colors hover:bg-muted/40 sm:p-4 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-4 lg:rounded-card">
+    <article className="relative flex min-w-0 flex-col gap-2 rounded-card bg-card p-3.5 transition-colors hover:bg-muted/40 sm:p-4 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-4">
       <button
         type="button"
         onClick={() => setOpen(true)}

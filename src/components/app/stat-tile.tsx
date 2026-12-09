@@ -17,7 +17,7 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn("relative flex min-w-0 flex-col gap-1 px-4 first:pl-0 sm:px-5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1 rounded-inner bg-muted p-4", className)}>
       <dt className="flex min-w-0 items-center gap-1.5 text-small text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70">
         {icon}
         <span className="truncate">{label}</span>
@@ -29,17 +29,14 @@ export function StatTile({
 }
 
 /**
- * The strip under a hero figure (Origin UI's divided stats grid): one surface, split by hairlines,
- * nothing boxed. Two columns on phones, four from lg.
+ * The figures under a hero number: each in its own soft box (inner shade), with a small gap
+ * between them, never split by lines (user, 2026-12-09). Two columns on phones, four from lg.
  */
 export function StatTiles({ children }: { children: React.ReactNode }) {
   return (
     <dl
       className={cn(
-        "grid grid-cols-2 gap-y-5 border-t border-hairline pt-5 lg:grid-cols-4",
-        // A hairline between columns: after the 1st of each pair on phones, after all but the last on lg.
-        "*:before:absolute *:before:inset-y-1 *:before:left-0 *:before:w-px *:before:bg-hairline",
-        "*:odd:before:hidden *:odd:pl-0 lg:*:not-first:pl-5 lg:*:not-first:before:block",
+        "grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4",
       )}
     >
       {children}

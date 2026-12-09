@@ -186,9 +186,9 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
         <ClipStatusChip status={clip.status} />
         {campaign && <span className="truncate text-caption text-muted-foreground">{campaign.title}</span>}
       </div>
-      <dl className="grid grid-cols-3 divide-x divide-hairline rounded-inner border border-hairline">
+      <dl className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 px-3 py-3">
+          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-muted px-3 py-3">
             <dd className="truncate text-body leading-[1.375rem] font-bold tabular-nums">{stat.value}</dd>
             <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
           </div>
