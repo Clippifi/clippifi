@@ -557,3 +557,15 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
 [data-sonner-toast][data-styled="true"] [data-icon] > svg[data-icon="line"] {
   display: none;
 }
+
+/* Browser autofill paints its own pale-blue box inside fields. In our pill inputs
+   (search) keep the field's own background and text colour instead. */
+[data-slot="input-group-control"]:is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 100000s ease-out 0s;
+}
+/* type="search" adds its own clear button in some browsers; ours is already there. */
+[data-slot="input-group-control"]::-webkit-search-cancel-button {
+  appearance: none;
+}

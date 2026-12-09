@@ -191,6 +191,8 @@ export function WaitlistView({
             <InputGroupInput
               value={query}
               onChange={(e) => onSearch(e.target.value)}
+              type="search"
+              autoComplete="off"
               placeholder="Search name or email"
               aria-label="Search the waitlist"
               className="text-body"
