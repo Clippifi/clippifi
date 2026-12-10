@@ -287,3 +287,24 @@ Found by /review on feat/money-loop (2026-12-01). The brand side runs on sample 
 **Effort:** S (human) / S (CC)
 **Priority:** P3
 **Depends on:** PRODUCT.md written.
+
+### Brand Analytics: client share link
+
+**What:** A read-only link a brand can send to a client or boss showing the Analytics view for one campaign.
+**Why:** Agencies pass results on; a link is easier than a CSV and shows Clippifi to every client.
+**Context:** Deferred by the analytics /autoplan CEO review (2026-12-09). Needs a public token, expiry and revoke. Builds on `src/lib/brand-analytics.ts`.
+**Effort:** M (human) / S (CC) · **Priority:** P2 · **Depends on:** Brand Analytics page, engine E4.
+
+### Brand Analytics: invite a creator to a campaign
+
+**What:** From Top creators, invite a creator straight into a brand's next campaign (notification + a private or priority link).
+**Why:** Turns the leaderboard into re-hiring; v1 ships "Copy campaign link" only.
+**Context:** Cut from analytics v2 by the eng check (2026-12-10): no private campaigns or creator notifications exist yet.
+**Effort:** M (human) / S (CC) · **Priority:** P2 · **Depends on:** engine, notifications.
+
+### Brand Analytics: weekly email, saved views, alerts, benchmarks, best times, use as ad
+
+**What:** Weekly summary email; saved views; alerts (a clip taking off, views falling); compare two campaigns; eCPM against the Clippifi average; best-times-to-post grid; "Use as ad" (Spark Ads code from the creator); ad-equivalent value (labelled estimate). Custom range and compare-to-previous moved into v1 (plan v2, 2026-12-10).
+**Why:** Deeper analytics once real campaigns produce enough data.
+**Context:** Deferred by the analytics /autoplan CEO review (2026-12-09). Benchmarks and best times need real volume (20+ clips) or they'd be made up.
+**Effort:** M each (human) / S (CC) · **Priority:** P3 · **Depends on:** engine E4, real campaigns.

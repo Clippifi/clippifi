@@ -101,6 +101,31 @@ export function changeShare(current: number, previous: number): number | null {
   return previous > 0 ? current / previous - 1 : null;
 }
 
+// ── Analytics (docs/designs/brand-analytics.md §3) ──
+
+/** The share of viewers who liked, commented or shared (0.04 = 4%). Null with no views. */
+export function engagementRate(engagements: number, views: number): number | null {
+  return views > 0 ? engagements / views : null;
+}
+
+/** What one like, comment or share cost, in cents (fractional). Null before any. */
+export function costPerEngagementCents(costCents: number, engagements: number): number | null {
+  return engagements > 0 ? costCents / engagements : null;
+}
+
+/** Views that make a clip a "hit": past a typical approved clip (about 10K views). */
+export const HIT_VIEWS = 10_000;
+
+/** The share of approved clips that passed HIT_VIEWS. Null with no approved clips. */
+export function hitRate(hits: number, approvedClips: number): number | null {
+  return approvedClips > 0 ? hits / approvedClips : null;
+}
+
+/** Average views per approved clip. Null with no approved clips. */
+export function viewsPerClip(views: number, approvedClips: number): number | null {
+  return approvedClips > 0 ? Math.round(views / approvedClips) : null;
+}
+
 /**
  * Budget parts as the brand pays them, our fee included, so they add up to the cent with every
  * other fee-included figure (Spent = paid out + owed). Converts running totals, not each part, so

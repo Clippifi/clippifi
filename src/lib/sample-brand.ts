@@ -1,8 +1,10 @@
 // SAMPLE: the brand side's data until the engine exists (E1–E6). One brand per account in v1.
 // Studio Nine's live campaign is the same one creators see on Discover, so both sides agree.
 
-import { brandCostCents, effectiveCpmCents, freeViews, listCostCents, runwayDays, savedShare } from "@/lib/brand-math";
+import { type AnalyticsCampaign, type AnalyticsClip, analyticsSummary, budgetPace, type ClipOutcome, type ClipRead, daysFromReads } from "@/lib/brand-analytics";
+import { brandCostCents, savedShare } from "@/lib/brand-math";
 import { estimateClipEarnings } from "@/lib/campaign-math";
+import { comparisonRange, dayKey, resolveRange } from "@/lib/date-range";
 import { viewsToMinimum } from "@/lib/format";
 import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
 import { getSampleCampaign, getSampleProof, SAMPLE_NOW, type Campaign, type CampaignProof, type Platform } from "@/lib/sample-data";
@@ -192,101 +194,226 @@ export const sampleReviewHistory: ReviewDecision[] = [
 export type PerformanceRange = "7d" | "30d" | "all";
 export const RANGE_DAYS: Record<PerformanceRange, number | null> = { "7d": 7, "30d": 30, all: null };
 
-/** One campaign's verified views and approved creator earnings on one day. */
-type DailyStat = { campaignId: string; day: Date; views: number; earnedCents: number };
+// ── Per-clip records (Analytics, Home) ────────────────────────────────────────────────
+// SAMPLE: every clip the brand's campaigns got, one id each, with its day-by-day numbers made the way
+// the engine will make them (reads every 6 hours → daysFromReads, E4). The named clips are the same ones
+// the Review page shows; the rest fill each campaign up to its totals (views and earnings to the cent).
 
-/** Spreads a campaign's totals over its active days, rising with day-to-day ups and downs, ending `endDaysAgo`. */
-function spread(campaignId: string, endDaysAgo: number, days: number, views: number, earnedCents: number): DailyStat[] {
-  const weight = (i: number) => (i + 1) * (1 + 0.25 * Math.sin(i * 0.75));
-  const total = Array.from({ length: days }, (_, i) => weight(i)).reduce((t, w) => t + w, 0);
-  let v = 0;
-  let e = 0;
-  return Array.from({ length: days }, (_, i) => {
-    const last = i === days - 1;
-    const dayViews = last ? views - v : Math.round((views * weight(i)) / total);
-    const dayEarned = last ? earnedCents - e : Math.round((earnedCents * weight(i)) / total);
-    v += dayViews;
-    e += dayEarned;
-    return { campaignId, day: new Date(SAMPLE_NOW.getTime() - (endDaysAgo + days - 1 - i) * DAY), views: dayViews, earnedCents: dayEarned };
+const READ_EVERY_HOURS = 6;
+
+/** How fast a clip's views come: most in the first few days after posting, then a long, slow tail. */
+const VIEWS_HALF_LIFE_HOURS = 30;
+const grown = (hours: number) => 1 - 0.5 ** (hours / VIEWS_HALF_LIFE_HOURS);
+
+/**
+ * Running totals read every 6 hours from `from` to `to`. A normal clip grows like real TikTok clips
+ * (fast at first, then slowing); a "views_spike" clip sits flat, then jumps (the shape bought views
+ * make). The last read lands exactly on the clip's totals.
+ */
+function sampleReads(final: { views: number; likes: number; comments: number; shares: number }, from: Date, to: Date, spike = false): ClipRead[] {
+  const steps = Math.max(1, Math.round((to.getTime() - from.getTime()) / (READ_EVERY_HOURS * HOUR)));
+  const lifeHours = steps * READ_EVERY_HOURS;
+  return Array.from({ length: steps }, (_, i) => {
+    const t = (i + 1) / steps;
+    const share = spike ? (t < 0.8 ? 0.06 * t : 0.05 + 0.95 * ((t - 0.8) / 0.2)) : grown(t * lifeHours) / grown(lifeHours);
+    const at = i === steps - 1 ? to : new Date(from.getTime() + (i + 1) * READ_EVERY_HOURS * HOUR);
+    return { at, views: Math.round(final.views * share), likes: Math.round(final.likes * share), comments: Math.round(final.comments * share), shares: Math.round(final.shares * share) };
   });
 }
 
-// SAMPLE: season 4's totals spread over its first four weeks so the brand charts have a line to draw.
-const sampleDaily: DailyStat[] = [
-  ...spread(live.id, 0, 26, 1_100_000, live.spentCents),
-  ...spread(ended.id, 40, 30, 1_930_000, ended.spentCents),
-];
-
-export type TopClip = {
+type ClipSeed = {
   id: string;
-  campaignId: string;
+  campaign: Campaign;
   creatorName: string;
+  handle: string;
   title: string;
   coverHue: number;
-  postedAt: Date;
+  submittedAt: Date;
+  decidedAt: Date | null;
+  outcome: ClipOutcome;
   views: number;
-  earnedCents: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  /** When reads stop: now, or when the campaign ended or the post disappeared. */
+  readUntil: Date;
+  removed?: boolean;
+  spike?: boolean;
 };
 
-export const sampleTopClips: TopClip[] = [
-  { id: "t1", campaignId: live.id, creatorName: "Ada Okafor", title: "Nobody tells you the first hire is the hardest", coverHue: 262, postedAt: hoursAgo(50), views: 182_400, earnedCents: 10_000 },
-  { id: "t2", campaignId: live.id, creatorName: "Vee Mensah", title: "We said no to $2M and here's why", coverHue: 300, postedAt: hoursAgo(40), views: 61_200, earnedCents: 9_180 },
-  { id: "t3", campaignId: live.id, creatorName: "Kingsley Eze", title: "The one meeting that saved the company", coverHue: 220, postedAt: hoursAgo(30), views: 48_900, earnedCents: 7_335 },
-  { id: "t4", campaignId: ended.id, creatorName: "Tobi Adeyemi", title: "Founders, stop pitching like this", coverHue: 320, postedAt: hoursAgo(55 * 24), views: 240_000, earnedCents: 10_000 },
+function toClip(s: ClipSeed): AnalyticsClip {
+  const reads = sampleReads(s, s.submittedAt, s.readUntil, s.spike);
+  return {
+    id: s.id,
+    campaignId: s.campaign.id,
+    platform: "tiktok",
+    creatorName: s.creatorName,
+    handle: s.handle,
+    title: s.title,
+    coverHue: s.coverHue,
+    submittedAt: s.submittedAt,
+    submittedDay: dayKey(s.submittedAt),
+    decidedAt: s.decidedAt,
+    outcome: s.outcome,
+    removed: s.removed ?? false,
+    lastReadAt: reads.at(-1)!.at,
+    days: daysFromReads(reads, { submittedAt: s.submittedAt, rejectedAt: s.outcome === "rejected" ? s.decidedAt : null, terms: s.campaign.rates.tiktok! }),
+  };
+}
+
+const FILLER_CREATORS = [
+  ["Amaka Obi", "amaka.obi"], ["Seyi Danjuma", "seyidanj"], ["Musa Garba", "musaclips"], ["Efe Ighalo", "efe.ig"],
+  ["Zainab Yusuf", "zainab.y"], ["Femi Ojo", "femiojo"], ["Halima Bala", "halimab"], ["Uche Nnaji", "uche.edits"],
+] as const;
+const FILLER_TITLES = [
+  "The pitch that got a yes in 4 minutes", "Hiring your first ten people", "Why we turned off ads", "Cash is a feeling",
+  "The day payroll almost bounced", "Founders and sleep", "What a board actually does", "Pricing is a story",
+  "Raising in a down market", "The meeting I'd cancel", "Firing a friend", "Building in Lagos",
 ];
 
-const campaignRate = (id: string) => sampleBrandCampaigns.find((c) => c.campaign.id === id)?.campaign.rates.tiktok?.rateCents ?? 0;
-
-/** The performance summary for a range: every number brand Home shows for it. */
-export function brandPerformance(range: PerformanceRange, now = SAMPLE_NOW) {
-  const days = RANGE_DAYS[range];
-  const since = days === null ? -Infinity : now.getTime() - days * DAY;
-  const stats = sampleDaily.filter((d) => d.day.getTime() > since);
-  const byCampaign = new Map<string, { views: number; earned: number }>();
-  for (const d of stats) {
-    const c = byCampaign.get(d.campaignId) ?? { views: 0, earned: 0 };
-    byCampaign.set(d.campaignId, { views: c.views + d.views, earned: c.earned + d.earnedCents });
+/**
+ * Approved clips that make a campaign's totals add up: some hit the per-clip cap (their extra views are
+ * free), the rest earn under it. Views and earnings come out exact.
+ */
+function fillerClips(campaign: Campaign, views: number, earnedCents: number, submitFrom: Date, submitTo: Date, readUntil: Date, idPrefix: string): ClipSeed[] {
+  const terms = campaign.rates.tiktok!;
+  const capped = Math.max(1, Math.floor(earnedCents / terms.maxPerClipCents / 5));
+  const chunk = Math.round(terms.maxPerClipCents * 0.9);
+  const earnings: number[] = [];
+  let left = earnedCents - capped * terms.maxPerClipCents;
+  while (left > 0) {
+    const e = left - chunk < 1_000 ? left : chunk;
+    earnings.push(e);
+    left -= e;
   }
-  let views = 0;
-  let earned = 0;
-  let free = 0;
-  let list = 0;
-  for (const [id, c] of byCampaign) {
-    views += c.views;
-    earned += c.earned;
-    free += freeViews(c.views, c.earned, campaignRate(id));
-    list += listCostCents(c.views, campaignRate(id));
-  }
-  const spentCents = brandCostCents(earned);
-  // One point per day in the range (all time: from the first day with data), for the charts.
-  const first = days === null ? Math.min(...sampleDaily.map((d) => d.day.getTime())) : now.getTime() - (days - 1) * DAY;
-  const series = Array.from({ length: Math.round((now.getTime() - first) / DAY) + 1 }, (_, i) => {
-    const day = new Date(first + i * DAY).toISOString().slice(0, 10);
-    const on = stats.filter((d) => d.day.toISOString().slice(0, 10) === day);
-    return { day, views: on.reduce((t, d) => t + d.views, 0), spentCents: brandCostCents(on.reduce((t, d) => t + d.earnedCents, 0)) };
+  const uncappedViews = earnings.map((e) => Math.ceil((e * 1000) / terms.rateCents));
+  const cappedTotal = views - uncappedViews.reduce((a, b) => a + b, 0);
+  const each = Math.floor(cappedTotal / capped);
+  const cappedViews = Array.from({ length: capped }, (_, i) => (i === capped - 1 ? cappedTotal - each * (capped - 1) : each));
+  const all = [...cappedViews, ...uncappedViews];
+  const span = submitTo.getTime() - submitFrom.getTime();
+  return all.map((v, i) => {
+    const [name, handle] = FILLER_CREATORS[i % FILLER_CREATORS.length];
+    const submittedAt = new Date(submitFrom.getTime() + Math.round((span * i) / Math.max(1, all.length - 1)));
+    const likeShare = 0.03 + ((i * 7) % 6) / 100;
+    return {
+      id: `${idPrefix}${i + 1}`,
+      campaign,
+      creatorName: name,
+      handle,
+      title: FILLER_TITLES[i % FILLER_TITLES.length],
+      coverHue: (i * 47) % 360,
+      submittedAt,
+      decidedAt: new Date(submittedAt.getTime() + 20 * HOUR),
+      outcome: "approved" as const,
+      views: v,
+      likes: Math.round(v * likeShare),
+      comments: Math.round(v * 0.005),
+      shares: Math.round(v * 0.003),
+      readUntil,
+    };
   });
-  return {
-    series,
-    views,
-    spentCents,
-    costPer1kCents: effectiveCpmCents(spentCents, views),
-    listPer1kCents: effectiveCpmCents(list, views),
-    saved: savedShare(spentCents, list),
-    freeViews: free,
-    topClips: sampleTopClips
-      .filter((c) => c.postedAt.getTime() > since)
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 3)
-      .map((c) => ({ ...c, costPer1kCents: effectiveCpmCents(brandCostCents(c.earnedCents), c.views) })),
-  };
+}
+
+const namedSeeds: ClipSeed[] = [
+  ...samplePendingReviews.map((r) => ({
+    id: r.id,
+    campaign: live,
+    creatorName: r.creatorName,
+    handle: r.handle,
+    title: r.title,
+    coverHue: r.coverHue,
+    submittedAt: r.submittedAt,
+    decidedAt: null,
+    outcome: "waiting" as const,
+    views: r.views,
+    likes: r.likes,
+    comments: r.comments,
+    shares: r.shares,
+    readUntil: r.postStatus === "missing" ? hoursAgo(6) : SAMPLE_NOW,
+    removed: r.postStatus === "missing",
+    spike: r.warning === "views_spike",
+  })),
+  ...sampleReviewHistory.map((h) => ({
+    id: h.id,
+    campaign: live,
+    creatorName: h.creatorName,
+    handle: h.handle,
+    title: h.title,
+    coverHue: h.coverHue,
+    submittedAt: new Date(h.decidedAt.getTime() - 20 * HOUR),
+    decidedAt: h.decidedAt,
+    outcome: h.decision,
+    views: h.views,
+    likes: Math.round(h.views * 0.06),
+    comments: Math.round(h.views * 0.004),
+    shares: Math.round(h.views * 0.002),
+    readUntil: SAMPLE_NOW,
+  })),
+  {
+    id: "t4",
+    campaign: ended,
+    creatorName: "Tobi Adeyemi",
+    handle: "tobi.adeyemi",
+    title: "Founders, stop pitching like this",
+    coverHue: 320,
+    submittedAt: hoursAgo(55 * 24),
+    decidedAt: hoursAgo(54 * 24),
+    outcome: "approved",
+    views: 240_000,
+    likes: 15_600,
+    comments: 1_100,
+    shares: 640,
+    readUntil: hoursAgo(40 * 24),
+  },
+];
+
+/** Live and ended campaigns' totals (season 4 over its last 26 days, season 3 ending 40 days ago). */
+const CAMPAIGN_TOTALS = [
+  { campaign: live, views: 1_100_000, submitFrom: hoursAgo(26 * 24), submitTo: hoursAgo(24), readUntil: SAMPLE_NOW, prefix: "s4-" },
+  { campaign: ended, views: 1_930_000, submitFrom: hoursAgo(70 * 24), submitTo: hoursAgo(45 * 24), readUntil: hoursAgo(40 * 24), prefix: "s3-" },
+];
+
+const fillerSeeds = CAMPAIGN_TOTALS.flatMap((t) => {
+  const named = namedSeeds.filter((s) => s.campaign.id === t.campaign.id && s.outcome === "approved");
+  const terms = t.campaign.rates.tiktok!;
+  const namedViews = named.reduce((s, c) => s + c.views, 0);
+  const namedEarned = named.reduce((s, c) => s + estimateClipEarnings(c.views, terms), 0);
+  return fillerClips(t.campaign, t.views - namedViews, t.campaign.spentCents - namedEarned, t.submitFrom, t.submitTo, t.readUntil, t.prefix);
+});
+
+/** Every clip of the brand's campaigns, each with its daily numbers. */
+export const sampleAnalyticsClips: AnalyticsClip[] = [...namedSeeds, ...fillerSeeds].map(toClip);
+
+/** The brand's campaigns as Analytics needs them. */
+export const sampleAnalyticsCampaigns: AnalyticsCampaign[] = sampleBrandCampaigns.map(({ campaign: c }) => ({ id: c.id, title: c.title, budgetCents: c.budgetCents, rates: c.rates }));
+
+/** The performance summary for a range: every number brand Home shows for it (approved clips only). */
+export function brandPerformance(range: PerformanceRange, now = SAMPLE_NOW) {
+  const r = resolveRange(range, dayKey(now));
+  return homeNumbers(r.from, r.to);
 }
 export type BrandPerformance = ReturnType<typeof brandPerformance>;
 
+function homeNumbers(from: string | null, to: string) {
+  const s = analyticsSummary(sampleAnalyticsClips, sampleAnalyticsCampaigns, { campaignId: null, mode: "paid", platforms: null, from, to });
+  return {
+    series: s.series.map((p) => ({ day: p.day, views: p.views, spentCents: p.spentCents })),
+    views: s.views,
+    spentCents: s.spentCents,
+    costPer1kCents: s.ecpmCents,
+    listPer1kCents: s.listPer1kCents,
+    saved: savedShare(s.spentCents, s.listCents),
+    freeViews: s.freeViews,
+    topClips: s.clips.slice(0, 3).map((c) => ({ id: c.id, campaignId: c.campaignId, creatorName: c.creatorName, title: c.title, coverHue: c.coverHue, views: c.views, costPer1kCents: c.ecpmCents })),
+  };
+}
+
 /** The same numbers for the period just before the range (no "before" for all time). */
 export function previousPerformance(range: PerformanceRange, now = SAMPLE_NOW) {
-  const days = RANGE_DAYS[range];
-  if (days === null) return null;
-  const p = brandPerformance(range, new Date(now.getTime() - days * DAY));
+  const before = comparisonRange(resolveRange(range, dayKey(now)), "previous");
+  if (!before) return null;
+  const p = homeNumbers(before.from, before.to);
   return { views: p.views, spentCents: p.spentCents, costPer1kCents: p.costPer1kCents, freeViews: p.freeViews };
 }
 export type PreviousPerformance = ReturnType<typeof previousPerformance>;
@@ -312,17 +439,14 @@ export function liveBudgets(now = SAMPLE_NOW) {
   const paidOutCents = Math.round(spent * 0.67); // SAMPLE: two-thirds already settled and paid
   const waitingCents = waitingForReview(now).earnedCents;
   const leftCents = Math.max(0, budgetCents - spent - waitingCents);
-  const weekAgo = now.getTime() - 7 * DAY;
-  const lastSevenDays = sampleDaily
-    .filter((d) => lives.some((c) => c.campaign.id === d.campaignId) && d.day.getTime() > weekAgo)
-    .reduce((s, d) => s + d.earnedCents, 0);
+  const pace = budgetPace(sampleAnalyticsClips, lives.map((c) => c.campaign.id), leftCents, dayKey(now));
   return {
     budgetCents,
     paidOutCents,
     owedCents: spent - paidOutCents,
     waitingCents,
     leftCents,
-    runwayDays: runwayDays(leftCents, lastSevenDays),
+    runwayDays: pace.runwayDays,
     addBudgetHref: lives.length === 1 ? `?fund=${lives[0].campaign.id}` : "/b/campaigns",
   };
 }
