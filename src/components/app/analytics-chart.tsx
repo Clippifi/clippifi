@@ -31,7 +31,7 @@ export default function AnalyticsChart({
   const format = (v: number) => (money ? formatUSD(v) : formatCompact(v));
   const config = {
     value: { label, color: "var(--foreground)" },
-    before: { label: "Before", color: "var(--muted-foreground)" },
+    before: { label: "Before", color: "var(--default)" },
   } satisfies ChartConfig;
   return (
     <ChartContainer config={config} className={cn("aspect-auto h-64 w-full sm:h-72", className)}>
@@ -42,18 +42,18 @@ export default function AnalyticsChart({
             <stop offset="100%" stopColor="var(--color-value)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="var(--hairline)" strokeDasharray="3 4" />
+        <CartesianGrid vertical={false} stroke="var(--separator)" strokeDasharray="3 4" />
         <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={40} tickFormatter={dayLabel} />
         <YAxis orientation="right" tickLine={false} axisLine={false} width={48} allowDecimals={money || kind === "area"} tickFormatter={(v) => format(Number(v))} />
         <ChartTooltip
-          cursor={{ stroke: "var(--hairline)" }}
+          cursor={{ stroke: "var(--separator)" }}
           content={
             <ChartTooltipContent
               indicator="line"
               labelFormatter={(_, payload) => dayLabel(String(payload?.[0]?.payload?.day ?? ""))}
               formatter={(value, name) => (
                 <span className="flex w-full justify-between gap-4">
-                  <span className="text-muted-foreground">{name === "before" ? "Before" : label}</span>
+                  <span className="text-muted">{name === "before" ? "Before" : label}</span>
                   <span className="font-semibold tabular-nums">{format(Number(value))}</span>
                 </span>
               )}

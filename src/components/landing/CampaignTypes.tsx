@@ -28,7 +28,7 @@ export default function CampaignTypes() {
     <section id="campaigns" className="scroll-mt-20 bg-slate-50 py-20 dark:bg-[#0a0a0a]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold text-balance text-slate-900 sm:text-4xl dark:text-white">Four kinds of campaigns</h2>
+          <h2 className="text-3xl font-semibold text-balance text-slate-900 sm:text-4xl dark:text-white">Four kinds of campaigns</h2>
           <p className="mt-3 text-slate-500 dark:text-slate-400">
             Every campaign pays creators for the views their clips get.
           </p>

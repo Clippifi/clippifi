@@ -67,11 +67,11 @@ export function AccountMenu({
         onPointerLeave={hoverClose}
         // With a mouse it's already open from hovering: a click shouldn't close it again.
         onPointerDown={(e) => e.pointerType === "mouse" && e.preventDefault()}
-        className="tap-target flex items-center gap-2 rounded-full border border-sidebar-border bg-muted py-1 pr-1 pl-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:pr-3"
+        className="tap-target flex items-center gap-2 rounded-full bg-default py-1 pr-1 pl-1 outline-none transition-colors hover:bg-default-hover focus-visible:ring-2 focus-visible:ring-focus sm:pr-3"
       >
         <UserAvatar user={user} className="size-8" />
         <span className="hidden max-w-48 truncate text-small font-medium sm:block">{name || user.email}</span>
-        <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" />
+        <ChevronDown className="hidden size-3.5 text-muted sm:block" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -84,7 +84,7 @@ export function AccountMenu({
       >
         <DropdownMenuLabel className="flex flex-col font-normal">
           {name && <span className="truncate font-medium text-foreground">{name}</span>}
-          <span className={name ? "truncate text-muted-foreground" : "truncate font-medium text-foreground"}>{user.email}</span>
+          <span className={name ? "truncate text-muted" : "truncate font-medium text-foreground"}>{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

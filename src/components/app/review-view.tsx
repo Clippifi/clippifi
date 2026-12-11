@@ -361,12 +361,12 @@ export function ReviewView({
           <span aria-hidden className="hidden flex-1 @3xl/review:block" />
           <InputGroup
             className={cn(
-              "h-10 rounded-full border-transparent bg-field transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25 @3xl/review:flex @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80",
+              "h-10 rounded-full border-transparent bg-fill transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-focus has-[[data-slot=input-group-control]:focus-visible]:bg-surface has-[[data-slot=input-group-control]:focus-visible]:ring-focus/25 @3xl/review:flex @3xl/review:max-w-80 @3xl/review:flex-none @3xl/review:basis-80",
               searchOpen ? "flex flex-1" : "hidden",
             )}
           >
             <InputGroupAddon>
-              <Search className="text-muted-foreground" />
+              <Search className="text-muted" />
             </InputGroupAddon>
             <InputGroupInput
               ref={searchInput}
@@ -402,8 +402,8 @@ export function ReviewView({
               <Search />
             </Button>
           )}
-          <ToggleGroup type="single" value="tiktok" aria-label="Platform" className="hidden rounded-full bg-muted p-1 @3xl/review:flex">
-            <ToggleGroupItem value="tiktok" aria-label="TikTok" className="size-8 rounded-full data-[state=on]:bg-card data-[state=on]:shadow-sm">
+          <ToggleGroup type="single" value="tiktok" aria-label="Platform" className="hidden rounded-full bg-default p-1 @3xl/review:flex">
+            <ToggleGroupItem value="tiktok" aria-label="TikTok" className="size-8 rounded-full data-[state=on]:bg-surface data-[state=on]:shadow-sm">
               <TikTokIcon className="size-4" />
             </ToggleGroupItem>
             {[
@@ -412,7 +412,7 @@ export function ReviewView({
             ].map(({ v, label, Icon }) => (
               <Tooltip key={v}>
                 <TooltipTrigger asChild>
-                  <span tabIndex={0} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+                  <span tabIndex={0} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus/50">
                     <ToggleGroupItem value={v} disabled aria-label={`${label} (coming soon)`} className="size-8 rounded-full">
                       <Icon className="size-4" />
                     </ToggleGroupItem>
@@ -437,7 +437,7 @@ export function ReviewView({
       </PinnedToolbar>
 
       {shown.length === 0 ? (
-        <div ref={caughtUp} tabIndex={-1} className="rounded-card bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+        <div ref={caughtUp} tabIndex={-1} className="rounded-card bg-surface outline-none focus-visible:ring-2 focus-visible:ring-focus/50">
           {filtering ? (
             <EmptyState
               icon={<Search />}

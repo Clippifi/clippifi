@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 // text, no tinted box (user, 2026-12-04: boxes read as cheap notification banners; real
 // notifications come later as their own feature). Title in bold, the rest muted, same line.
 const tones = {
-  info: { icon: Info, color: "text-info" },
-  success: { icon: CheckCircle, color: "text-success" },
-  warning: { icon: Warning, color: "text-warning" },
-  danger: { icon: AlertCircle, color: "text-destructive" },
+  info: { icon: Info, color: "text-info-soft-foreground" },
+  success: { icon: CheckCircle, color: "text-success-soft-foreground" },
+  warning: { icon: Warning, color: "text-warning-soft-foreground" },
+  danger: { icon: AlertCircle, color: "text-danger" },
 } as const;
 
 export function Notice({
@@ -26,8 +26,8 @@ export function Notice({
   return (
     <div role={tone === "danger" ? "alert" : "status"} className={cn("flex items-start gap-2 text-small", className)}>
       <Icon className={cn("mt-0.5 size-4 shrink-0", color)} />
-      <p className="min-w-0 text-muted-foreground">
-        {title && <span className={cn("font-semibold", tone === "danger" ? color : "text-foreground")}>{title}</span>}
+      <p className="min-w-0 text-muted">
+        {title && <span className={cn("font-medium", tone === "danger" ? color : "text-foreground")}>{title}</span>}
         {title && children && " "}
         {children}
       </p>

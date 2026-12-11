@@ -16,14 +16,14 @@ function Progress({ className, tone = 'neutral', ...props }: ProgressProps) {
   return (
     <ProgressPrimitive
       className={cn(
-        'relative h-2 w-full overflow-hidden rounded-full bg-muted shadow-[inset_0_1px_2px_rgb(0_0_0/0.16)]',
+        'relative h-2 w-full overflow-hidden rounded-sm bg-default',
         className,
       )}
       {...props}
     >
       <ProgressIndicatorPrimitive
         initial={{ x: '-100%' }}
-        className={cn('h-full w-full flex-1 rounded-full', tone === 'brand' ? 'bg-brand-500 dark:bg-brand' : 'bg-foreground')}
+        className={cn('h-full w-full flex-1 rounded-sm', tone === 'brand' ? 'bg-brand-500 dark:bg-brand' : 'bg-foreground')}
       />
     </ProgressPrimitive>
   );

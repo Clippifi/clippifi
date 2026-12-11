@@ -97,7 +97,7 @@ export function FeaturedCarousel({ campaigns }: { campaigns: Campaign[] }) {
               aria-label={`Show featured campaign ${i + 1}: ${campaign.title}`}
               aria-current={i === selected}
               className={cn(
-                "relative h-2 overflow-hidden rounded-full bg-foreground/15 transition-[width,background-color] duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                "relative h-2 overflow-hidden rounded-full bg-foreground/15 transition-[width,background-color] duration-300 outline-none focus-visible:ring-2 focus-visible:ring-focus/50",
                 i === selected ? "w-8" : "w-2 hover:bg-foreground/30",
               )}
             >

@@ -21,8 +21,8 @@ export function BudgetMeter({
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-2">
         <p className="shrink-0 text-small whitespace-nowrap tabular-nums">
-          <span className="font-semibold">{formatUSDCompact(spentCents)}</span>
-          <span className="text-muted-foreground"> / {formatUSDCompact(budgetCents)}</span>
+          <span className="font-medium">{formatUSDCompact(spentCents)}</span>
+          <span className="text-muted"> / {formatUSDCompact(budgetCents)}</span>
         </p>
         {aside}
       </div>

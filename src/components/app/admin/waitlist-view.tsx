@@ -170,8 +170,8 @@ export function WaitlistView({
         </div>
         {/* Quiet line, only when new people joined since this admin last looked. */}
         {lastVisit && newCount > 0 && (
-          <p className="text-small text-muted-foreground">
-            <span className="font-semibold text-foreground">{newCount} new</span> since {formatDate(new Date(lastVisit))}{" "}
+          <p className="text-small text-muted">
+            <span className="font-medium text-foreground">{newCount} new</span> since {formatDate(new Date(lastVisit))}{" "}
             {filters.since ? (
               <button type="button" className="font-medium text-foreground underline underline-offset-4" onClick={() => setFilters({ since: null, cursor: null })}>
                 Show all
@@ -200,9 +200,9 @@ export function WaitlistView({
 
       <PinnedToolbar under="tabs">
         <div className="flex flex-wrap items-center gap-2">
-          <InputGroup className="h-10 min-w-0 flex-1 basis-56 rounded-full border-transparent bg-field has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25 sm:max-w-80">
+          <InputGroup className="h-10 min-w-0 flex-1 basis-56 rounded-full border-transparent bg-fill has-[[data-slot=input-group-control]:focus-visible]:border-focus has-[[data-slot=input-group-control]:focus-visible]:bg-surface has-[[data-slot=input-group-control]:focus-visible]:ring-focus/25 sm:max-w-80">
             <InputGroupAddon>
-              <Search className="text-muted-foreground" />
+              <Search className="text-muted" />
             </InputGroupAddon>
             <InputGroupInput
               value={query}
@@ -215,7 +215,7 @@ export function WaitlistView({
             />
             {query && (
               <InputGroupAddon align="inline-end">
-                <button type="button" aria-label="Clear search" onClick={() => onSearch("")} className="rounded-full p-1 text-muted-foreground hover:text-foreground">
+                <button type="button" aria-label="Clear search" onClick={() => onSearch("")} className="rounded-full p-1 text-muted hover:text-foreground">
                   <Close className="size-4" />
                 </button>
               </InputGroupAddon>
@@ -237,7 +237,7 @@ export function WaitlistView({
 
       <section aria-busy={isLoading} className={cn("@container/wl transition-opacity", isLoading && "opacity-60")}>
         {rows.length === 0 ? (
-          <div className="rounded-card bg-card">
+          <div className="rounded-card bg-surface">
             {filtered ? (
               <EmptyState
                 icon={<Search />}
@@ -318,7 +318,7 @@ function InvitedLine({ row }: { row: WaitlistRowData }) {
   if (row.status !== "invited" || !row.invitedBy) return null;
   const who = row.invitedBy.split("@")[0];
   return (
-    <span className="block truncate text-caption text-muted-foreground">
+    <span className="block truncate text-caption text-muted">
       Invited by {who}
       {row.invitedAt ? ` · ${formatAge(new Date(row.invitedAt)) === "now" ? "just now" : formatAge(new Date(row.invitedAt))}` : ""}
     </span>
@@ -476,7 +476,7 @@ function RevokeDialog({
 
 function DesktopTable(props: RowsProps) {
   return (
-    <div className="hidden overflow-hidden rounded-card bg-card @3xl/wl:block">
+    <div className="hidden overflow-hidden rounded-card bg-surface @3xl/wl:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -498,7 +498,7 @@ function DesktopTable(props: RowsProps) {
               </TableCell>
               <TableCell className="max-w-80">
                 <span className="block truncate font-medium">{row.name?.trim() || "No name"}</span>
-                <span className="block truncate text-caption text-muted-foreground">{row.email}</span>
+                <span className="block truncate text-caption text-muted">{row.email}</span>
               </TableCell>
               <TableCell className="capitalize">{row.role}</TableCell>
               <TableCell className="tabular-nums">{formatDate(new Date(row.createdAt))}</TableCell>
@@ -521,18 +521,18 @@ function PhoneCards(props: RowsProps) {
   return (
     <ul className="flex flex-col gap-2 @3xl/wl:hidden">
       {props.rows.map((row) => (
-        <li key={row.id} className="rounded-card bg-card p-4">
+        <li key={row.id} className="rounded-card bg-surface p-4">
           <div className="flex items-start gap-2">
             <span className="pt-2 empty:hidden">
               <NewDot row={row} lastVisit={props.lastVisit} reserve={false} />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-semibold">{row.name?.trim() || "No name"}</span>
+                <span className="truncate font-medium">{row.name?.trim() || "No name"}</span>
                 <StatusChip row={row} />
               </div>
-              <span className="block truncate text-small text-muted-foreground">{row.email}</span>
-              <span className="mt-0.5 block text-caption text-muted-foreground">
+              <span className="block truncate text-small text-muted">{row.email}</span>
+              <span className="mt-0.5 block text-caption text-muted">
                 <span className="capitalize">{row.role}</span> · Signed up {formatDate(new Date(row.createdAt))}
               </span>
               <InvitedLine row={row} />

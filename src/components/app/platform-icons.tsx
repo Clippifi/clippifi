@@ -42,7 +42,7 @@ export function PlatformIcons({
       {platforms.map((p) => {
         const Icon = PLATFORM_ICON[p];
         return (
-          <span key={p} title={PLATFORM_NAME[p]} className="inline-flex size-6 items-center justify-center rounded-full bg-muted text-foreground">
+          <span key={p} title={PLATFORM_NAME[p]} className="inline-flex size-6 items-center justify-center rounded-full bg-default text-foreground">
             <Icon className="size-3.5" />
             <span className="sr-only">{PLATFORM_NAME[p]}</span>
           </span>

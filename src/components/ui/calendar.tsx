@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // Cells are small boxes, so they use the thumb radius (DESIGN.md shape rule).
 
 const navButton =
-  "relative flex size-(--cell-size) items-center justify-center rounded-thumb text-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:pointer-events-none";
+  "relative flex size-(--cell-size) items-center justify-center rounded-thumb text-foreground hover:bg-default disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:pointer-events-none";
 
 type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
@@ -28,23 +28,23 @@ export function Calendar({ className, classNames, showOutsideDays = true, fixedW
         nav: "absolute top-0 z-[1] flex w-full justify-between",
         button_previous: navButton,
         button_next: navButton,
-        weekday: "size-(--cell-size) p-0 text-caption font-medium text-muted-foreground",
-        week_number: "size-(--cell-size) p-0 text-caption font-medium text-muted-foreground",
+        weekday: "size-(--cell-size) p-0 text-caption font-medium text-muted",
+        week_number: "size-(--cell-size) p-0 text-caption font-medium text-muted",
         day: "size-(--cell-size) py-px text-small",
         day_button: cn(
           "relative flex size-(--cell-size) items-center justify-center rounded-thumb text-foreground tabular-nums outline-none",
-          "not-in-data-selected:hover:bg-accent focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-ring",
-          "in-data-selected:bg-primary in-data-selected:text-primary-foreground",
-          "in-[.range-middle]:rounded-none in-[.range-middle]:in-data-selected:bg-accent in-[.range-middle]:in-data-selected:text-foreground",
+          "not-in-data-selected:hover:bg-default focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-focus",
+          "in-data-selected:bg-default in-data-selected:text-foreground",
+          "in-[.range-middle]:rounded-none in-[.range-middle]:in-data-selected:bg-default in-[.range-middle]:in-data-selected:text-foreground",
           "in-[.range-start:not(.range-end)]:rounded-e-none in-[.range-end:not(.range-start)]:rounded-s-none",
-          "in-data-outside:text-muted-foreground in-data-disabled:pointer-events-none in-data-disabled:text-muted-foreground/60",
+          "in-data-outside:text-muted in-data-disabled:pointer-events-none in-data-disabled:text-muted/60",
         ),
         range_start: "range-start",
         range_middle: "range-middle",
         range_end: "range-end",
         today:
-          "*:after:pointer-events-none *:after:absolute *:after:bottom-1 *:after:start-1/2 *:after:size-[3px] *:after:-translate-x-1/2 *:after:rounded-full *:after:bg-primary [&[data-selected]:not(.range-middle)>*]:after:bg-primary-foreground",
-        outside: "text-muted-foreground",
+          "*:after:pointer-events-none *:after:absolute *:after:bottom-1 *:after:start-1/2 *:after:size-[3px] *:after:-translate-x-1/2 *:after:rounded-full *:after:bg-default [&[data-selected]:not(.range-middle)>*]:after:bg-accent-foreground",
+        outside: "text-muted",
         hidden: "invisible",
         ...classNames,
       }}

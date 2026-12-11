@@ -147,7 +147,7 @@ export function BlockDialog({
             ? `${plural(approved.count, "clip")} you approved, not yet paid out, taken back: ${formatUSD(approved.cents)} returns to your budget.`
             : "No clips you approved are waiting to be paid out."}
         </li>
-        <li className="text-muted-foreground">
+        <li className="text-muted">
           Money already paid to them stays theirs. They
           can appeal to Clippifi; if we side with them, they&apos;re paid from your campaign.
         </li>

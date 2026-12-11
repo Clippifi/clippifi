@@ -45,7 +45,7 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
     <div className="@container/row">
       {/* The whole card opens the campaign: the title's link stretches over it, and hovering lifts
           it like the campaign cards on Discover. The buttons sit above that link and keep their own jobs. */}
-      <article className="relative flex flex-col gap-3 rounded-card bg-card p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
+      <article className="relative flex flex-col gap-3 rounded-card bg-surface p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
         <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
           <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
         </div>
@@ -55,17 +55,17 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
             <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
             <PlatformIcons platforms={campaign.platforms} />
             {/* The brand's own rates (what creators are paid, before our fee). */}
-            <span className="text-caption text-muted-foreground tabular-nums">
+            <span className="text-caption text-muted tabular-nums">
               {rates.map(({ platform, rate }) => `${PLATFORM_NAME[platform]} ${formatRate(rate.rateCents, "short")}`).join(" · ")}
             </span>
           </div>
-          <Link href={href} data-card-link className="truncate text-body font-semibold tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-card">
+          <Link href={href} data-card-link className="truncate text-body font-medium outline-none after:absolute after:inset-0 after:rounded-card">
             {campaign.title}
           </Link>
           {funded ? (
             <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
           ) : (
-            <p className="text-small text-muted-foreground tabular-nums">
+            <p className="text-small text-muted tabular-nums">
               {local ? (local.fund ? "Ready to fund" : "Unfinished") : `${formatUSDCompact(campaign.budgetCents)} budget`}
             </p>
           )}
@@ -73,7 +73,7 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
 
         <div className="flex items-center justify-between gap-4 px-1 @xl/row:shrink-0 @xl/row:justify-end @xl/row:px-0 [&>a]:shrink-0">
           {funded && (
-            <dl className="flex items-center gap-3 text-caption text-muted-foreground tabular-nums">
+            <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
               <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
               <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
               <Stat icon={<Eye />} label="views" value={formatCompact(views)} />

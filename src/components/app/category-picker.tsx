@@ -79,12 +79,12 @@ export function CategoryPicker({
       role="combobox"
       aria-expanded={open}
       aria-haspopup="listbox"
-      className={cn(fieldClass, "flex h-11 w-full items-center gap-2.5 border px-3.5 text-left", !value && "text-muted-foreground")}
+      className={cn(fieldClass, "flex h-11 w-full items-center gap-2.5 border px-3.5 text-left", !value && "text-muted")}
       {...invalid}
     >
       {value && <CategoryIcon category={value} className="size-4.5 shrink-0" />}
       <span className="min-w-0 flex-1 truncate">{value || "Choose a category"}</span>
-      <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+      <ChevronDown className="size-4 shrink-0 text-muted" />
     </button>
   );
 
@@ -103,7 +103,7 @@ export function CategoryPicker({
                 setOpen(false);
               }}
             >
-              <CategoryIcon category={c} className="text-muted-foreground" />
+              <CategoryIcon category={c} className="text-muted" />
               <span className="flex-1">{c}</span>
               {value === c && <Check className="size-4" />}
             </CommandItem>

@@ -2,9 +2,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-// The shape rule (DESIGN.md → Shape): our screens use the radius tokens, never bigger steps
-// or one-off values. Vendored ui/ components are capped by the theme instead.
-const OFF_RULE_RADIUS = /(?:^|[\s:])rounded(?:-[trblse]{1,2})?-(?:2xl|3xl|4xl|\[)/;
+// The shape rule (DESIGN.md → Shape): screens use HeroUI's radius scale (base 8px: xl 12, 2xl 16,
+// 3xl 24, plus our names card / inner / thumb), never one-off values or steps past 3xl.
+const OFF_RULE_RADIUS = /(?:^|[\s:])rounded(?:-[trblse]{1,2})?-(?:4xl|\[)/;
 const shapePlugin = {
   rules: {
     "radius-tokens": {
@@ -12,7 +12,7 @@ const shapePlugin = {
       create(context) {
         const check = (node, text) => {
           if (OFF_RULE_RADIUS.test(text)) {
-            context.report({ node, message: "Use rounded-card, rounded-inner or rounded-thumb for boxes (DESIGN.md → Shape)." });
+            context.report({ node, message: "Use HeroUI's radius scale (rounded-card / inner / thumb, xl, 2xl, 3xl), not one-off values (DESIGN.md → Shape)." });
           }
         };
         return {

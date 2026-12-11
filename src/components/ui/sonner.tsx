@@ -37,8 +37,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={{ top: "calc(12px + env(safe-area-inset-top))" }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
+          "--normal-bg": "var(--overlay)",
+          "--normal-text": "var(--foreground)",
           "--normal-border": "transparent",
           "--border-radius": "var(--radius-card)",
           fontFamily: "inherit",
@@ -46,13 +46,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast gap-3! px-4! py-3.5! text-[0.875rem]! shadow-[0_8px_30px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.08)]!",
+          toast: "cn-toast gap-3! rounded-3xl! bg-overlay! px-4! py-3! text-sm! text-foreground! shadow-overlay! border-0!",
           title: "font-semibold!",
-          description: "text-muted-foreground! text-[0.8125rem]!",
-          success: "[&_[data-icon]]:text-success",
-          error: "[&_[data-icon]]:text-destructive",
-          warning: "[&_[data-icon]]:text-warning",
-          info: "[&_[data-icon]]:text-info",
+          description: "text-muted! text-small!",
+          success: "[&_[data-icon]]:text-success-soft-foreground",
+          error: "[&_[data-icon]]:text-danger",
+          warning: "[&_[data-icon]]:text-warning-soft-foreground",
+          info: "[&_[data-icon]]:text-info-soft-foreground",
         },
       }}
       {...props}

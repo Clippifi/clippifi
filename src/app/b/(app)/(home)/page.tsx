@@ -120,7 +120,7 @@ export default function BrandHomePage() {
       />
 
       {/* No support inbox in v1 (appeals go to Clippifi): one clear way to reach us. */}
-      <p className="text-caption text-muted-foreground">
+      <p className="text-caption text-muted">
         Questions about a payment or a clip?{" "}
         <a
           href={`mailto:${SUPPORT_EMAIL}`}

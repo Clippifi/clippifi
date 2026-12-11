@@ -1,101 +1,19 @@
-import { useId, type ComponentProps } from "react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { useId, type ComponentProps, type ComponentType, type SVGProps } from "react";
+import * as G from "@gravity-ui/icons";
 import {
-  ArrowLeft as ArrowLeftIcon,
-  ArrowRight as ArrowRightIcon,
-  Bank as BankIcon,
-  CalendarDots,
-  ChartLineUp,
-  CaretDown,
-  CaretLeft,
-  CaretRight,
-  CaretUpDown,
-  Check as CheckIcon,
-  CheckCircle as CheckCircleIcon,
   SealCheck as SealCheckIcon,
-  CircleNotch,
-  Compass as CompassIcon,
-  CurrencyCircleDollar,
-  DotsThree,
-  ChatCircle as ChatCircleIcon,
-  ShareFat,
-  SlidersHorizontal,
-  DotsThreeVertical,
-  ArrowSquareOut,
-  Copy as CopyIcon,
-  Prohibit,
-  Flag as FlagIcon,
-  Desktop,
-  Eye as EyeIcon,
-  FileText,
-  FunnelSimple,
-  FilmSlate,
-  Gear,
-  Heart as HeartIcon,
-  House,
-  Info as InfoIcon,
-  Lightning as LightningIcon,
-  List,
-  LinkSimple,
-  Lock as LockIcon,
-  MagnifyingGlass,
-  Medal as MedalIcon,
-  Megaphone as MegaphoneIcon,
-  ArrowsLeftRight as ArrowsLeftRightIcon,
-  Plus as PlusIcon,
-  Minus as MinusIcon,
-  Money,
-  Moon as MoonIcon,
-  MusicNotes,
-  Percent as PercentIcon,
-  Play as PlayIcon,
-  Plugs,
-  Receipt as ReceiptIcon,
-  Scissors as ScissorsIcon,
-  ShieldCheck as ShieldCheckIcon,
-  SidebarSimple,
-  SignOut,
-  SquaresFour,
-  Stamp as StampIcon,
-  Sun as SunIcon,
-  Timer as TimerIcon,
-  TrendDown as TrendDownIcon,
-  TrendUp as TrendUpIcon,
-  UploadSimple,
-  DownloadSimple,
-  UsersThree,
-  UserMinus as UserMinusIcon,
-  PaperPlaneTilt,
-  User as UserIcon,
-  VideoCamera,
-  Wallet as WalletIcon,
-  Warning as WarningIcon,
-  WarningCircle,
-  X,
-  XCircle,
-  Basketball as BasketballIcon,
-  Briefcase as BriefcaseIcon,
-  Cpu as CpuIcon,
-  CurrencyDollar as CurrencyDollarIcon,
-  DiceFive as DiceFiveIcon,
-  GameController as GameControllerIcon,
-  GraduationCap as GraduationCapIcon,
-  HandsPraying as HandsPrayingIcon,
-  Heartbeat as HeartbeatIcon,
-  Newspaper as NewspaperIcon,
-  PaintBrush as PaintBrushIcon,
-  ShoppingBag as ShoppingBagIcon,
-  Ticket as TicketIcon,
-  UserCircle as UserCircleIcon,
-  Crop as CropIcon,
-  ImageSquare,
-  MagnifyingGlassMinus,
-  MagnifyingGlassPlus,
-  Trash as TrashIcon,
+  House as PhHouse,
+  Megaphone as PhMegaphone,
+  ChartPieSlice as PhChartPieSlice,
+  Stamp as PhStamp,
+  Receipt as PhReceipt,
+  Gear as PhGear,
+  Compass as PhCompass,
+  FilmSlate as PhFilmSlate,
+  Wallet as PhWallet,
+  UsersThree as PhUsersThree,
+  ArrowsLeftRight as PhArrowsLeftRight,
   DropboxLogo,
-  Pause as PauseIcon,
-  PencilSimple,
-  StopCircle,
   FigmaLogo,
   GoogleDriveLogo,
   GoogleLogo,
@@ -110,30 +28,29 @@ import {
   XLogo,
   YoutubeLogo,
 } from "@phosphor-icons/react/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
-// Every icon in the app comes from here: Phosphor with soft rounded corners (DESIGN.md →
-// Icons). Screens import by name from "@/components/icons", so the set can change in one file.
-// Sized by CSS (size-5 by default), coloured by currentColor.
-// Outlined at rest, filled when selected: each icon draws both shapes and globals.css shows
-// the filled one inside a selected control (active tab, pressed toggle, checked item, current
-// page) and everywhere in the nav (sidebar, phone tab bar), which stays filled (user, 2026-12-04).
-// Small directional marks (carets, arrows, close, check) use the bold weight, always.
+// Every icon in the app comes from here: Gravity UI icons, HeroUI's set (DESIGN.md → Icons).
+// Screens import by name from "@/components/icons", so the set changes in one file. Sized by CSS
+// (size-4, HeroUI's default, unless the screen sets one), coloured by currentColor.
+// Outlined at rest, filled when selected: icons with a Gravity "Fill" twin draw both shapes and
+// globals.css shows the filled one inside a selected control and in the nav. Brand logos
+// (TikTok, Instagram, Google...) stay on Phosphor's logo set: Gravity has none of them.
 
-export type IconProps = Omit<ComponentProps<PhosphorIcon>, "ref">;
+type GravityIcon = ComponentType<SVGProps<SVGSVGElement>>;
+export type IconProps = Omit<SVGProps<SVGSVGElement>, "ref"> & { weight?: "regular" | "fill" | "bold" };
 export type IconComponent = (props: IconProps) => React.JSX.Element;
-type Weight = NonNullable<IconProps["weight"]>;
 
-function make(Icon: PhosphorIcon, name: string, defaultWeight: Weight = "fill"): IconComponent {
+function make(Line: GravityIcon, name: string, Fill?: GravityIcon): IconComponent {
   const Wrapped = ({ weight, className, ...props }: IconProps) => {
-    // A weight asked for by the screen, or a bold mark: one shape.
-    if (weight || defaultWeight !== "fill") {
-      return <Icon weight={weight ?? defaultWeight} aria-hidden="true" className={cn("size-5", className)} {...props} />;
-    }
+    const cls = cn("size-4 shrink-0", className);
+    if (weight === "fill" && Fill) return <Fill aria-hidden="true" className={cls} {...props} />;
+    if (!Fill || weight) return <Line aria-hidden="true" className={cls} {...props} />;
     return (
       <>
-        <Icon weight="regular" data-icon="line" aria-hidden="true" className={cn("size-5", className)} {...props} />
-        <Icon weight="fill" data-icon="fill" aria-hidden="true" className={cn("size-5", className)} {...props} />
+        <Line data-icon="line" aria-hidden="true" className={cls} {...props} />
+        <Fill data-icon="fill" aria-hidden="true" className={cls} {...props} />
       </>
     );
   };
@@ -141,14 +58,31 @@ function make(Icon: PhosphorIcon, name: string, defaultWeight: Weight = "fill"):
   return Wrapped;
 }
 
-// Objects and places: outlined, filled when selected.
-export const AlertCircle = make(WarningCircle, "AlertCircle");
-export const Bank = make(BankIcon, "Bank");
-export const Banknote = make(Money, "Banknote");
-export const Calendar = make(CalendarDots, "Calendar");
-export const Analytics = make(ChartLineUp, "Analytics");
-export const CheckCircle = make(CheckCircleIcon, "CheckCircle");
-export const SealCheck = make(SealCheckIcon, "SealCheck");
+/** Brand logos (Phosphor's logo set), outlined at rest, filled when selected. */
+function logo(Icon: PhosphorIcon, name: string): IconComponent {
+  const Wrapped = ({ weight, className, ...props }: IconProps) => {
+    const cls = cn("size-4 shrink-0", className);
+    const rest = props as Omit<ComponentProps<PhosphorIcon>, "ref">;
+    if (weight) return <Icon weight={weight === "bold" ? "bold" : weight} aria-hidden="true" className={cls} {...rest} />;
+    return (
+      <>
+        <Icon weight="regular" data-icon="line" aria-hidden="true" className={cls} {...rest} />
+        <Icon weight="fill" data-icon="fill" aria-hidden="true" className={cls} {...rest} />
+      </>
+    );
+  };
+  Wrapped.displayName = name;
+  return Wrapped;
+}
+
+// Objects and places.
+export const AlertCircle = make(G.CircleExclamation, "AlertCircle", G.CircleExclamationFill);
+export const Bank = make(G.CreditCard, "Bank");
+export const Banknote = make(G.CircleDollar, "Banknote");
+export const Calendar = make(G.Calendar, "Calendar");
+export const Analytics = logo(PhChartPieSlice, "Analytics");
+export const CheckCircle = make(G.CircleCheck, "CheckCircle", G.CircleCheckFill);
+export const SealCheck = make(G.SealCheck, "SealCheck");
 
 /**
  * The verified-brand badge: the filled seal with a top-lit gradient from the info token,
@@ -182,114 +116,130 @@ export function VerifiedBadge({ className }: { className?: string }) {
     </span>
   );
 }
-export const Clapperboard = make(FilmSlate, "Clapperboard");
-export const Compass = make(CompassIcon, "Compass");
-export const DollarCircle = make(CurrencyCircleDollar, "DollarCircle");
-export const ErrorCircle = make(XCircle, "ErrorCircle");
-export const Eye = make(EyeIcon, "Eye");
-export const File = make(FileText, "File");
-export const Filter = make(FunnelSimple, "Filter");
-export const Grid = make(SquaresFour, "Grid");
-export const Heart = make(HeartIcon, "Heart");
-export const Home = make(House, "Home");
-export const Info = make(InfoIcon, "Info");
-export const Lightning = make(LightningIcon, "Lightning");
-export const Link = make(LinkSimple, "Link", "bold");
-export const Lock = make(LockIcon, "Lock");
-export const Medal = make(MedalIcon, "Medal");
-export const LogOut = make(SignOut, "LogOut");
-export const Search = make(MagnifyingGlass, "Search", "bold");
-export const Megaphone = make(MegaphoneIcon, "Megaphone");
-export const SwitchMode = make(ArrowsLeftRightIcon, "SwitchMode", "bold");
-export const Plus = make(PlusIcon, "Plus", "bold");
-export const Monitor = make(Desktop, "Monitor");
-export const Moon = make(MoonIcon, "Moon");
-export const Music = make(MusicNotes, "Music");
-export const PanelLeft = make(SidebarSimple, "PanelLeft");
-export const Percent = make(PercentIcon, "Percent", "bold");
-export const Play = make(PlayIcon, "Play");
-export const Pause = make(PauseIcon, "Pause");
-export const Pencil = make(PencilSimple, "Pencil");
-export const Stop = make(StopCircle, "Stop");
-export const Plug = make(Plugs, "Plug");
-export const Receipt = make(ReceiptIcon, "Receipt");
-export const Scissors = make(ScissorsIcon, "Scissors");
-export const Settings = make(Gear, "Settings");
-export const ShieldCheck = make(ShieldCheckIcon, "ShieldCheck");
-export const Stamp = make(StampIcon, "Stamp");
-export const Sun = make(SunIcon, "Sun");
-export const Timer = make(TimerIcon, "Timer");
-export const TrendDown = make(TrendDownIcon, "TrendDown", "bold");
-export const TrendUp = make(TrendUpIcon, "TrendUp", "bold");
-export const Upload = make(UploadSimple, "Upload", "bold");
-export const Download = make(DownloadSimple, "Download", "bold");
-export const Users = make(UsersThree, "Users");
-export const UserMinus = make(UserMinusIcon, "UserMinus");
-export const Send = make(PaperPlaneTilt, "Send");
-export const User = make(UserIcon, "User");
-export const Video = make(VideoCamera, "Video");
-export const Crop = make(CropIcon, "Crop", "bold");
-export const ImageIcon = make(ImageSquare, "ImageIcon");
-export const Trash = make(TrashIcon, "Trash");
-export const ZoomIn = make(MagnifyingGlassPlus, "ZoomIn", "bold");
-export const ZoomOut = make(MagnifyingGlassMinus, "ZoomOut", "bold");
-export const Wallet = make(WalletIcon, "Wallet");
-export const Warning = make(WarningIcon, "Warning");
+export const Clapperboard = make(G.Filmstrip, "Clapperboard");
+export const Compass = make(G.Compass, "Compass");
+export const DollarCircle = make(G.CircleDollar, "DollarCircle");
+export const ErrorCircle = make(G.CircleXmark, "ErrorCircle", G.CircleXmarkFill);
+export const Eye = make(G.Eye, "Eye");
+export const File = make(G.FileText, "File");
+export const Filter = make(G.Funnel, "Filter");
+export const Grid = make(G.LayoutCellsLarge, "Grid");
+export const Heart = make(G.Heart, "Heart", G.HeartFill);
+export const Home = make(G.House, "Home", G.HouseFill);
+export const Info = make(G.CircleInfo, "Info", G.CircleInfoFill);
+export const Lightning = make(G.Thunderbolt, "Lightning", G.ThunderboltFill);
+export const Link = make(G.Link, "Link");
+export const Lock = make(G.Lock, "Lock", G.LockFill);
+export const Medal = make(G.Medal, "Medal");
+export const LogOut = make(G.ArrowRightFromSquare, "LogOut");
+export const Search = make(G.Magnifier, "Search");
+export const Megaphone = make(G.Megaphone, "Megaphone");
+export const SwitchMode = make(G.ArrowRightArrowLeft, "SwitchMode");
+export const Plus = make(G.Plus, "Plus");
+export const Monitor = make(G.Display, "Monitor");
+export const Moon = make(G.Moon, "Moon");
+export const Music = make(G.MusicNote, "Music");
+export const PanelLeft = make(G.LayoutSideContentLeft, "PanelLeft");
+export const Percent = make(G.Percent, "Percent");
+export const Play = make(G.Play, "Play", G.PlayFill);
+export const Pause = make(G.Pause, "Pause", G.PauseFill);
+export const Pencil = make(G.Pencil, "Pencil");
+export const Stop = make(G.CircleStop, "Stop", G.CircleStopFill);
+export const Plug = make(G.PlugConnection, "Plug");
+export const Receipt = make(G.Receipt, "Receipt");
+export const Scissors = make(G.Scissors, "Scissors");
+export const Settings = make(G.Gear, "Settings");
+export const ShieldCheck = make(G.ShieldCheck, "ShieldCheck");
+export const Stamp = make(G.SquareCheck, "Stamp");
+export const Sun = make(G.Sun, "Sun");
+export const Timer = make(G.Stopwatch, "Timer");
+export const TrendDown = make(G.ArrowDownRight, "TrendDown");
+export const TrendUp = make(G.ArrowUpRight, "TrendUp");
+export const Upload = make(G.ArrowUpFromLine, "Upload");
+export const Download = make(G.ArrowDownToLine, "Download");
+export const Users = make(G.Persons, "Users");
+export const UserMinus = make(G.PersonXmark, "UserMinus");
+export const Send = make(G.PaperPlane, "Send");
+export const User = make(G.Person, "User", G.PersonFill);
+export const Video = make(G.Video, "Video");
+export const Crop = make(G.Crop, "Crop");
+export const ImageIcon = make(G.Picture, "ImageIcon");
+export const Trash = make(G.TrashBin, "Trash");
+export const ZoomIn = make(G.MagnifierPlus, "ZoomIn");
+export const ZoomOut = make(G.MagnifierMinus, "ZoomOut");
+export const Wallet = make(G.Wallet, "Wallet");
+export const Warning = make(G.TriangleExclamation, "Warning", G.TriangleExclamationFill);
 
-// Small directional marks: bold line.
-export const ArrowLeft = make(ArrowLeftIcon, "ArrowLeft", "bold");
-export const ArrowRight = make(ArrowRightIcon, "ArrowRight", "bold");
-export const Check = make(CheckIcon, "Check", "bold");
-export const ChevronDown = make(CaretDown, "ChevronDown", "bold");
-export const ChevronLeft = make(CaretLeft, "ChevronLeft", "bold");
-export const ChevronRight = make(CaretRight, "ChevronRight", "bold");
-export const ChevronsUpDown = make(CaretUpDown, "ChevronsUpDown", "bold");
-export const Close = make(X, "Close", "bold");
-export const Menu = make(List, "Menu", "bold");
-export const Minus = make(MinusIcon, "Minus", "bold");
-export const MoreHorizontal = make(DotsThree, "MoreHorizontal", "bold");
-export const Flag = make(FlagIcon, "Flag");
-export const Block = make(Prohibit, "Block");
-export const Copy = make(CopyIcon, "Copy");
-export const ExternalLink = make(ArrowSquareOut, "ExternalLink");
-export const MoreVertical = make(DotsThreeVertical, "MoreVertical", "bold");
-export const Sliders = make(SlidersHorizontal, "Sliders", "bold");
-export const Comment = make(ChatCircleIcon, "Comment");
-export const Share = make(ShareFat, "Share");
-export const Spinner = make(CircleNotch, "Spinner", "bold");
+// Small directional marks.
+export const ArrowLeft = make(G.ArrowLeft, "ArrowLeft");
+export const ArrowRight = make(G.ArrowRight, "ArrowRight");
+export const Check = make(G.Check, "Check");
+export const ChevronDown = make(G.ChevronDown, "ChevronDown");
+export const ChevronLeft = make(G.ChevronLeft, "ChevronLeft");
+export const ChevronRight = make(G.ChevronRight, "ChevronRight");
+export const ChevronsUpDown = make(G.ChevronsExpandVertical, "ChevronsUpDown");
+export const Close = make(G.Xmark, "Close");
+export const Menu = make(G.Bars, "Menu");
+export const Minus = make(G.Minus, "Minus");
+export const MoreHorizontal = make(G.Ellipsis, "MoreHorizontal");
+export const Flag = make(G.Flag, "Flag");
+export const Block = make(G.Ban, "Block");
+export const Copy = make(G.Copy, "Copy");
+export const ExternalLink = make(G.ArrowUpRightFromSquare, "ExternalLink");
+export const MoreVertical = make(G.EllipsisVertical, "MoreVertical");
+export const Sliders = make(G.Sliders, "Sliders");
+export const Comment = make(G.Comment, "Comment", G.CommentFill);
+export const Share = make(G.ArrowShapeTurnUpRight, "Share");
+export const Spinner = make(G.ArrowsRotateRight, "Spinner");
 
 // Campaign categories (src/components/app/category-picker.tsx).
-export const Basketball = make(BasketballIcon, "Basketball");
-export const Briefcase = make(BriefcaseIcon, "Briefcase");
-export const Cpu = make(CpuIcon, "Cpu");
-export const CurrencyDollar = make(CurrencyDollarIcon, "CurrencyDollar");
-export const DiceFive = make(DiceFiveIcon, "DiceFive");
-export const GameController = make(GameControllerIcon, "GameController");
-export const GraduationCap = make(GraduationCapIcon, "GraduationCap");
-export const HandsPraying = make(HandsPrayingIcon, "HandsPraying");
-export const Heartbeat = make(HeartbeatIcon, "Heartbeat");
-export const Newspaper = make(NewspaperIcon, "Newspaper");
-export const PaintBrush = make(PaintBrushIcon, "PaintBrush");
-export const ShoppingBag = make(ShoppingBagIcon, "ShoppingBag");
-export const Ticket = make(TicketIcon, "Ticket");
-export const UserCircle = make(UserCircleIcon, "UserCircle");
+export const Basketball = make(G.Circles4Diamond, "Basketball");
+export const Briefcase = make(G.Briefcase, "Briefcase", G.BriefcaseFill);
+export const Cpu = make(G.Cpu, "Cpu");
+export const CurrencyDollar = make(G.CircleDollar, "CurrencyDollar");
+export const DiceFive = make(G.Dice5, "DiceFive");
+export const GameController = make(G.Cube, "GameController");
+export const GraduationCap = make(G.GraduationCap, "GraduationCap");
+export const HandsPraying = make(G.Hand, "HandsPraying");
+export const Heartbeat = make(G.HeartPulse, "Heartbeat");
+export const Newspaper = make(G.SquareArticle, "Newspaper");
+export const PaintBrush = make(G.Brush, "PaintBrush");
+export const ShoppingBag = make(G.ShoppingBag, "ShoppingBag");
+export const Ticket = make(G.Ticket, "Ticket");
+export const UserCircle = make(G.Person, "UserCircle", G.PersonFill);
 
 // Services a link can point to (the link list shows the logo). Outlined, filled when selected.
 export const ServiceIcons = {
-  drive: make(GoogleDriveLogo, "GoogleDrive"),
-  docs: make(GoogleLogo, "GoogleDocs"),
-  sheets: make(GoogleLogo, "GoogleSheets"),
-  slides: make(GoogleLogo, "GoogleSlides"),
-  photos: make(GooglePhotosLogo, "GooglePhotos"),
-  notion: make(NotionLogo, "Notion"),
-  dropbox: make(DropboxLogo, "Dropbox"),
-  youtube: make(YoutubeLogo, "YouTube"),
-  tiktok: make(TiktokLogo, "TikTok"),
-  instagram: make(InstagramLogo, "Instagram"),
-  x: make(XLogo, "X"),
-  figma: make(FigmaLogo, "Figma"),
-  word: make(MicrosoftWordLogo, "Word"),
-  excel: make(MicrosoftExcelLogo, "Excel"),
-  powerpoint: make(MicrosoftPowerpointLogo, "PowerPoint"),
-  linktree: make(LinktreeLogo, "Linktree"),
+  drive: logo(GoogleDriveLogo, "GoogleDrive"),
+  docs: logo(GoogleLogo, "GoogleDocs"),
+  sheets: logo(GoogleLogo, "GoogleSheets"),
+  slides: logo(GoogleLogo, "GoogleSlides"),
+  photos: logo(GooglePhotosLogo, "GooglePhotos"),
+  notion: logo(NotionLogo, "Notion"),
+  dropbox: logo(DropboxLogo, "Dropbox"),
+  youtube: logo(YoutubeLogo, "YouTube"),
+  tiktok: logo(TiktokLogo, "TikTok"),
+  instagram: logo(InstagramLogo, "Instagram"),
+  x: logo(XLogo, "X"),
+  figma: logo(FigmaLogo, "Figma"),
+  word: logo(MicrosoftWordLogo, "Word"),
+  excel: logo(MicrosoftExcelLogo, "Excel"),
+  powerpoint: logo(MicrosoftPowerpointLogo, "PowerPoint"),
+  linktree: logo(LinktreeLogo, "Linktree"),
+} as const;
+
+// Navigation (sidebar, phone tab bar): every item filled, always. Gravity has filled versions of only
+// a few icons, so the nav uses Phosphor's filled set, where every icon has one (user, 2026-12-11).
+export const NavIcons = {
+  home: logo(PhHouse, "NavHome"),
+  campaigns: logo(PhMegaphone, "NavCampaigns"),
+  analytics: logo(PhChartPieSlice, "NavAnalytics"),
+  submissions: logo(PhStamp, "NavSubmissions"),
+  billing: logo(PhReceipt, "NavBilling"),
+  settings: logo(PhGear, "NavSettings"),
+  discover: logo(PhCompass, "NavDiscover"),
+  clips: logo(PhFilmSlate, "NavClips"),
+  earnings: logo(PhWallet, "NavEarnings"),
+  users: logo(PhUsersThree, "NavUsers"),
+  switchMode: logo(PhArrowsLeftRight, "NavSwitchMode"),
 } as const;

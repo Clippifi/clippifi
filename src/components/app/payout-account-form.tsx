@@ -14,7 +14,7 @@ import { formatDay } from "@/lib/format";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { sameOwner } from "@/lib/withdraw";
 
-const fieldClass = "h-11 w-full rounded-inner border-hairline bg-transparent px-3.5 text-body dark:bg-transparent";
+const fieldClass = "h-11 w-full rounded-inner border-separator bg-transparent px-3.5 text-body dark:bg-transparent";
 const selectClass = `${fieldClass} data-[size=default]:h-11`;
 
 // Switch the bank account withdrawals go to (the first one is added inside Withdraw). The bank's
@@ -56,7 +56,7 @@ export function PayoutAccountForm({
 
   if (step === "done") {
     return (
-      <div className="rounded-card bg-card">
+      <div className="rounded-card bg-surface">
         <EmptyState
           icon={<CheckCircle />}
           title="Payout account saved"
@@ -73,10 +73,10 @@ export function PayoutAccountForm({
 
   if (step === "code") {
     return (
-      <section className="flex flex-col items-center gap-4 rounded-card bg-card p-6 text-center">
+      <section className="flex flex-col items-center gap-4 rounded-card bg-surface p-4 text-center">
         <div>
           <h2 className="text-subhead leading-6 font-semibold">Check your email</h2>
-          <p className="mt-1 text-small text-muted-foreground">
+          <p className="mt-1 text-small text-muted">
             We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span> to confirm this change.
           </p>
         </div>
@@ -102,7 +102,7 @@ export function PayoutAccountForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-4 rounded-card bg-card p-5">
+      <section className="flex flex-col gap-4 rounded-card bg-surface p-4">
         <Field label="Country">
           <Select value="NG" disabled>
             <SelectTrigger className={selectClass} aria-label="Country">
@@ -112,7 +112,7 @@ export function PayoutAccountForm({
               <SelectItem value="NG">Nigeria</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-caption text-muted-foreground">More countries are coming. Your earnings stay safe in USD until yours is on.</p>
+          <p className="text-caption text-muted">More countries are coming. Your earnings stay safe in USD until yours is on.</p>
         </Field>
 
         <Field label="Bank">
@@ -144,21 +144,21 @@ export function PayoutAccountForm({
         </Field>
 
         {checking && (
-          <p className="flex items-center gap-2 text-small text-muted-foreground" role="status">
+          <p className="flex items-center gap-2 text-small text-muted" role="status">
             <Spinner className="size-4 animate-spin" />
             Checking the account with {bank}…
           </p>
         )}
         {resolved && own && (
-          <p className="flex items-center gap-2 text-small font-semibold" role="status">
-            <CheckCircle className="size-4 shrink-0 text-success" />
+          <p className="flex items-center gap-2 text-small font-medium" role="status">
+            <CheckCircle className="size-4 shrink-0 text-success-soft-foreground" />
             <span className="truncate">{resolved}</span>
           </p>
         )}
         {resolved && !own && (
-          <p className="text-small text-destructive" role="status">
+          <p className="text-small text-danger" role="status">
             Use a bank account in your name.{" "}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted-foreground underline-offset-4 hover:underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted underline-offset-4 hover:underline">
               Contact Clippifi
             </a>
           </p>
@@ -184,7 +184,7 @@ export function PayoutAccountForm({
 function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-small font-semibold">
+      <label htmlFor={htmlFor} className="text-small font-medium">
         {label}
       </label>
       {children}

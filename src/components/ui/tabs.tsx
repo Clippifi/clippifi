@@ -38,11 +38,11 @@ function Tabs({ value, defaultValue, onValueChange, className, ...props }: React
 }
 
 const LIST: Record<TabsVariant, string> = {
-  underline: "flex w-full items-center gap-6 border-b border-hairline",
+  underline: "flex w-full items-center gap-6 border-b border-border",
   // Never wider than the page: a row that can't fit scrolls inside its own lane (no scrollbar),
   // with a fade at the edge that has more (data-more), instead of running off the screen.
   segmented: cn(
-    "inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-field p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+    "inline-flex w-fit max-w-full items-center overflow-x-auto rounded-[calc(var(--radius)*2.5)] bg-fill p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
     "data-[more=end]:[mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]",
     "data-[more=start]:[mask-image:linear-gradient(to_left,black_calc(100%-28px),transparent)]",
     "data-[more=both]:[mask-image:linear-gradient(to_right,transparent,black_28px,black_calc(100%-28px),transparent)]",
@@ -81,13 +81,14 @@ function TabsList({ variant = "underline", className, ...props }: React.Componen
 // Phones get tighter segments (8px a side; the reference 71 uses about 10) so a row of four or five fits;
 // from sm up, the roomier 14px.
 const TRIGGER: Record<TabsVariant, string> = {
-  underline: "h-10 px-0.5",
-  segmented: "h-8 rounded-full px-2 sm:px-3.5",
+  underline: "h-9 px-0.5",
+  // HeroUI tab: 32px, 16px sides (12px on phones so four or five fit), fully rounded.
+  segmented: "h-8 rounded-3xl px-3 sm:px-4",
 };
 
 const INDICATOR: Record<TabsVariant, string> = {
   underline: "absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground",
-  segmented: "absolute inset-0 rounded-full bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-foreground/5 dark:bg-foreground/10",
+  segmented: "absolute inset-0 rounded-3xl bg-segment shadow-surface",
 };
 
 function TabsTrigger({ value, className, children, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
@@ -99,11 +100,11 @@ function TabsTrigger({ value, className, children, ...props }: React.ComponentPr
       data-slot="tabs-tab"
       value={value}
       className={cn(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 text-small font-medium whitespace-nowrap text-muted-foreground outline-none select-none",
-        "transition-colors duration-150 hover:text-foreground data-[state=active]:text-foreground",
-        "focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap text-muted outline-none select-none",
+        "transition-[color,opacity] duration-150 hover:not-data-[state=active]:opacity-70 data-[state=active]:text-foreground",
+        "focus-visible:ring-2 focus-visible:ring-focus/40 disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "[&_[data-count]]:tabular-nums [&_[data-count]]:font-normal [&_[data-count]]:text-muted-foreground",
+        "[&_[data-count]]:tabular-nums [&_[data-count]]:font-normal [&_[data-count]]:text-muted",
         TRIGGER[variant],
         className,
       )}

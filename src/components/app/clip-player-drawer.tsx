@@ -31,7 +31,7 @@ export function ClipPlayerDrawer({
           <>
             <DrawerHeader className="flex-row items-start justify-between gap-3 text-left">
               <div className="min-w-0">
-                <DrawerTitle className="truncate text-subhead font-semibold tracking-[-0.01em]">@{clip.handle}</DrawerTitle>
+                <DrawerTitle className="truncate text-subhead font-semibold ">@{clip.handle}</DrawerTitle>
                 <DrawerDescription className="truncate text-caption">{clip.campaignTitle}</DrawerDescription>
               </div>
               <ReviewChip clip={clip} now={now} className="shrink-0" />

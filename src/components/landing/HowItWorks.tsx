@@ -53,7 +53,7 @@ export default function HowItWorks() {
     <section id="how-it-works" className="scroll-mt-20 bg-white py-20 dark:bg-[#0a0a0a]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold text-balance text-slate-900 sm:text-4xl dark:text-white">How Clippifi works</h2>
+          <h2 className="text-3xl font-semibold text-balance text-slate-900 sm:text-4xl dark:text-white">How Clippifi works</h2>
           <p className="mt-3 text-slate-500 dark:text-slate-400">
             Brands pay for views, not promises. Creators get paid for the views their clips actually get.
           </p>

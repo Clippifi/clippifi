@@ -44,18 +44,18 @@ export function ClipDetailPanel({ clipId, onClose }: { clipId: string | null; on
         </div>
       </div>
     ) : detail === null ? (
-      <p className="text-small text-muted-foreground">This clip isn&apos;t in your campaigns.</p>
+      <p className="text-small text-muted">This clip isn&apos;t in your campaigns.</p>
     ) : (
       <div className="flex flex-col gap-4">
         {(detail.removed || detail.outcome !== "approved") && (
           <div className="flex gap-1.5">
-            {detail.removed && <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-medium">Post removed</span>}
-            {detail.outcome === "waiting" && <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-medium">Waiting for review</span>}
-            {detail.outcome === "rejected" && <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-medium">Rejected</span>}
+            {detail.removed && <span className="rounded-full bg-default px-2 py-0.5 text-caption font-medium">Post removed</span>}
+            {detail.outcome === "waiting" && <span className="rounded-full bg-default px-2 py-0.5 text-caption font-medium">Waiting for review</span>}
+            {detail.outcome === "rejected" && <span className="rounded-full bg-default px-2 py-0.5 text-caption font-medium">Rejected</span>}
           </div>
         )}
         {detail.days.length === 0 ? (
-          <p className="rounded-inner bg-muted px-3 py-6 text-center text-small text-muted-foreground">No views read yet.</p>
+          <p className="rounded-inner bg-surface-secondary px-3 py-6 text-center text-small text-muted">No views read yet.</p>
         ) : (
           <AnalyticsChart data={detail.days.map((d) => ({ day: d.day, value: d.views }))} label="Views" className="h-40 sm:h-44" />
         )}
@@ -68,8 +68,8 @@ export function ClipDetailPanel({ clipId, onClose }: { clipId: string | null; on
             ["Likes", formatCompact(detail.likes)],
             ["Comments · shares", `${formatCompact(detail.comments)} · ${formatCompact(detail.shares)}`],
           ].map(([k, v]) => (
-            <div key={k} className="flex flex-col gap-0.5 rounded-inner bg-muted p-3">
-              <dt className="text-caption text-muted-foreground">{k}</dt>
+            <div key={k} className="flex flex-col gap-0.5 rounded-inner bg-surface-secondary p-3">
+              <dt className="text-caption text-muted">{k}</dt>
               <dd className="text-small font-semibold tabular-nums">{v}</dd>
             </div>
           ))}

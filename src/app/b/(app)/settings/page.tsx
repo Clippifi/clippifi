@@ -21,12 +21,12 @@ export default function BrandSettingsPage() {
       <BrandSettingsTabs
         brand={
           <div className="grid max-w-2xl gap-4">
-            <section className="flex flex-col gap-4 rounded-card bg-card p-5">
+            <section className="flex flex-col gap-4 rounded-card bg-surface p-4">
               <div>
-                <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">
+                <h2 className="text-subhead leading-6 font-semibold ">
                   Brand profile
                 </h2>
-                <p className="text-small text-muted-foreground">
+                <p className="text-small text-muted">
                   Creators see this on your campaigns.
                 </p>
               </div>
@@ -42,19 +42,19 @@ export default function BrandSettingsPage() {
               />
             </section>
 
-            <section className="flex flex-col gap-3 rounded-card bg-card p-5">
-              <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">
+            <section className="flex flex-col gap-3 rounded-card bg-surface p-4">
+              <h2 className="text-subhead leading-6 font-semibold ">
                 Business check
               </h2>
-              <div className="flex items-center gap-3 rounded-inner border border-hairline p-3">
+              <div className="flex items-center gap-3 rounded-inner bg-surface shadow-surface p-3">
                 <IconTile tone="muted" size="sm">
                   <Bank />
                 </IconTile>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold">
+                  <span className="block text-body font-medium">
                     Business verification (KYB)
                   </span>
-                  <span className="block text-caption text-muted-foreground">
+                  <span className="block text-caption text-muted">
                     Once, before your first campaign.
                   </span>
                 </span>
@@ -70,8 +70,8 @@ export default function BrandSettingsPage() {
         }
         appearance={
           // One setting for the whole account: the same choice as in creator Settings.
-          <section className="flex max-w-2xl flex-col gap-3 rounded-card bg-card p-5">
-            <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">
+          <section className="flex max-w-2xl flex-col gap-3 rounded-card bg-surface p-4">
+            <h2 className="text-subhead leading-6 font-semibold ">
               Theme
             </h2>
             <ThemeChooser />

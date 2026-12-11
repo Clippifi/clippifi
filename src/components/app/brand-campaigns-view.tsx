@@ -83,7 +83,7 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
       </PinnedToolbar>
 
       {shown.length === 0 ? (
-        <div className="rounded-card bg-card">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Megaphone />}
             title={filter === "draft" ? "No drafts" : filter === "pending" ? "Nothing waiting for payment" : "No campaigns here yet"}

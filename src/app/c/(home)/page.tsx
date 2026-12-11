@@ -35,7 +35,7 @@ export default async function HomePage() {
   return (
     <>
       <div className="flex flex-col gap-2 pt-2">
-        <h1 className="text-page font-bold tracking-[-0.025em]">
+        <h1 className="text-page font-semibold ">
           {greetingFor(hourIn(LAUNCH_TIME_ZONE))}
           {firstName ? `, ${firstName}` : ""}
         </h1>
@@ -43,13 +43,13 @@ export default async function HomePage() {
       </div>
 
       {!tiktok && (
-        <section className="flex flex-col gap-4 rounded-card bg-card p-5 sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
           <IconTile className="bg-[#161616] text-white">
             <TikTokIcon />
           </IconTile>
           <div className="min-w-0 flex-1">
-            <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Connect your TikTok to start earning</h2>
+            <h2 className="text-subhead leading-6 font-semibold ">Connect your TikTok to start earning</h2>
           </div>
           </div>
           <Button variant="brand" asChild className="w-full sm:w-auto">
@@ -118,8 +118,8 @@ export default async function HomePage() {
 function SectionTitle({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
   return (
     <div className="flex items-center justify-between">
-      <h2 className="text-section font-bold tracking-[-0.02em]">{title}</h2>
-      <Link href={href} className="tap-target flex items-center gap-0.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground">
+      <h2 className="text-section font-semibold ">{title}</h2>
+      <Link href={href} className="tap-target flex items-center gap-0.5 text-small font-medium text-muted transition-colors hover:text-foreground">
         {linkLabel}
         <ChevronRight className="size-4" />
       </Link>

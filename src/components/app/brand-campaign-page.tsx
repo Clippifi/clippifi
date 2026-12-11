@@ -175,7 +175,7 @@ export function BrandCampaignPage({
       {/* Header: back, the campaign, its chips, the actions (like Home and Campaigns). */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/b/campaigns" className="tap-target flex items-center gap-1.5 text-small font-medium text-muted-foreground hover:text-foreground">
+          <Link href="/b/campaigns" className="tap-target flex items-center gap-1.5 text-small font-medium text-muted hover:text-foreground">
             <ArrowLeft className="size-4" />
             Campaigns
           </Link>
@@ -210,7 +210,7 @@ export function BrandCampaignPage({
         <div className="flex flex-col gap-4 @3xl/campaign:flex-row @3xl/campaign:items-start @3xl/campaign:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-page font-bold tracking-[-0.025em] text-balance">{c.title}</h1>
+              <h1 className="text-page font-semibold text-balance">{c.title}</h1>
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant={BADGE[state].variant}>
                   {BADGE[state].label}
@@ -285,7 +285,7 @@ export function BrandCampaignPage({
         <div className="grid grid-cols-1 gap-5 @4xl/campaign:grid-cols-[minmax(0,1fr)_20rem] @4xl/campaign:items-start">
           <Details data={data} />
           {/* The artwork, then the money at a glance: what's left, the meter, where it went. */}
-          <aside className="hidden flex-col rounded-card bg-card p-1 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-20">
+          <aside className="hidden flex-col rounded-card bg-surface p-1 @3xl/campaign:flex @4xl/campaign:sticky @4xl/campaign:top-20">
             {/* The artwork as creators see it on Discover, with the same chip. */}
             <CampaignBanner banner={c.banner} className="rounded-thumb">
               <Badge className="absolute top-3 left-3 bg-black/55 text-white backdrop-blur-sm">
@@ -295,11 +295,11 @@ export function BrandCampaignPage({
             {funded ? (
               <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-small text-muted-foreground">Budget left</p>
-                  <p className="text-stat font-bold tabular-nums">{formatUSD(money.leftCents)}</p>
+                  <p className="text-small text-muted">Budget left</p>
+                  <p className="text-stat font-semibold tabular-nums">{formatUSD(money.leftCents)}</p>
                 </div>
                 <BudgetMeter spentCents={spentCents} budgetCents={money.budgetCents} />
-                <dl className="flex flex-col gap-2.5 border-t border-hairline pt-4 text-small">
+                <dl className="flex flex-col gap-2.5 border-t border-separator pt-4 text-small">
                   <MoneyRow label="Paid out" value={formatUSD(money.paidOutCents)} />
                   <MoneyRow label="Owed to creators" value={formatUSD(money.owedCents)} />
                   <MoneyRow label="Creators" value={formatCompact(data.creatorCount)} />
@@ -307,8 +307,8 @@ export function BrandCampaignPage({
               </div>
             ) : (
               <div className="flex flex-col gap-0.5 px-4 pt-4 pb-4">
-                <p className="text-small text-muted-foreground">Budget</p>
-                <p className="text-stat font-bold tabular-nums">{formatUSD(money.budgetCents)}</p>
+                <p className="text-small text-muted">Budget</p>
+                <p className="text-stat font-semibold tabular-nums">{formatUSD(money.budgetCents)}</p>
               </div>
             )}
           </aside>
@@ -363,13 +363,13 @@ function Details({ data }: { data: BrandCampaignPageData }) {
     [
       "Rules",
       c.rules.length > 0 ? (
-        <ul key="r" className="flex list-disc flex-col gap-1 pl-4 text-body marker:text-muted-foreground">
+        <ul key="r" className="flex list-disc flex-col gap-1 pl-4 text-body marker:text-muted">
           {c.rules.map((r) => (
             <li key={r}>{r}</li>
           ))}
         </ul>
       ) : (
-        <span key="r" className="text-muted-foreground">—</span>
+        <span key="r" className="text-muted">—</span>
       ),
     ],
     [
@@ -395,14 +395,14 @@ function Details({ data }: { data: BrandCampaignPageData }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {brandRates(c).map(({ platform, rate }) => (
-        <section key={platform} aria-label="Pay" className="flex flex-col gap-3 rounded-card bg-card p-4 sm:p-5">
-          <div className="flex items-center gap-2 text-small text-muted-foreground">
+        <section key={platform} aria-label="Pay" className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:p-4">
+          <div className="flex items-center gap-2 text-small text-muted">
             <TikTokIcon className="size-4 text-foreground" />
             TikTok
           </div>
           <p className="text-stat font-semibold tabular-nums">
             {formatUSD(rate.rateCents)}
-            <span className="text-body font-medium text-muted-foreground"> per 1K views</span>
+            <span className="text-body font-medium text-muted"> per 1K views</span>
           </p>
           <div className="flex flex-wrap gap-2">
             <Pill>{formatUSDCompact(rate.minPayoutCents)} min</Pill>
@@ -411,10 +411,10 @@ function Details({ data }: { data: BrandCampaignPageData }) {
           </div>
         </section>
       ))}
-      <dl className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
+      <dl className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-col gap-1.5 py-4 sm:flex-row sm:gap-6">
-            <dt className="w-24 shrink-0 text-small font-medium text-muted-foreground sm:pt-0.5">{label}</dt>
+            <dt className="w-24 shrink-0 text-small font-medium text-muted sm:pt-0.5">{label}</dt>
             <dd className="min-w-0 flex-1">{value}</dd>
           </div>
         ))}
@@ -424,14 +424,14 @@ function Details({ data }: { data: BrandCampaignPageData }) {
 }
 
 function Pill({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex h-8 items-center rounded-full bg-muted px-3 text-small font-semibold tabular-nums">{children}</span>;
+  return <span className="inline-flex h-8 items-center rounded-full bg-default px-3 text-small font-semibold tabular-nums">{children}</span>;
 }
 
 const MEDAL_COLOUR = ["text-[#d9a400]", "text-[#9aa3ad]", "text-[#b8743c]"];
 
 function Creators({ data }: { data: BrandCampaignPageData }) {
   if (data.creators.length === 0) {
-    return <p className="rounded-card bg-card px-4 py-10 text-center text-body text-muted-foreground">No creators yet.</p>;
+    return <p className="rounded-card bg-surface px-4 py-10 text-center text-body text-muted">No creators yet.</p>;
   }
   const top = data.creators.filter((p) => p.earnedCents > 0 || p.views > 0).slice(0, 3);
   const posting = data.creators.filter((p) => p.clips > 0).length;
@@ -447,7 +447,7 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
             <li key={p.handle} className="w-[min(80%,19rem)] shrink-0 snap-start @4xl/campaign:w-auto">
               <Link
                 href={`/b/campaigns/${encodeURIComponent(data.item.campaign.id)}?tab=submissions&status=${p.bestClip?.status ?? "pending"}&q=${encodeURIComponent(p.handle)}`}
-                className="group flex h-full gap-3 rounded-card bg-card p-2 transition-transform duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="group flex h-full gap-3 rounded-card bg-surface p-2 transition-transform duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-focus/50"
               >
                 {/* Their best clip, whole: TikTok covers are 9:16, so the cover stands tall at the
                     side instead of being cropped into a wide box (like the review cards). */}
@@ -463,17 +463,17 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="relative shrink-0">
                       <UserAvatar user={{ name: p.handle, image: p.image }} className="size-8" />
-                      <span className="absolute -right-1.5 -bottom-1 flex size-4.5 items-center justify-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
+                      <span className="absolute -right-1.5 -bottom-1 flex size-4.5 items-center justify-center rounded-full bg-surface shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
                         <Medal weight="fill" className={cn("size-3", MEDAL_COLOUR[i])} aria-label={`Rank ${i + 1}`} />
                       </span>
                     </span>
-                    <span className="truncate text-small font-semibold">@{p.handle}</span>
+                    <span className="truncate text-small font-medium">@{p.handle}</span>
                   </span>
-                  <span className="mt-2 text-subhead leading-6 font-bold text-success tabular-nums">{formatUSD(p.earnedCents)}</span>
-                  <span className="truncate text-caption text-muted-foreground tabular-nums">
+                  <span className="mt-2 text-subhead leading-6 font-semibold text-success-soft-foreground tabular-nums">{formatUSD(p.earnedCents)}</span>
+                  <span className="truncate text-caption text-muted tabular-nums">
                     {formatCompact(p.views)} views · {p.clips} clip{p.clips === 1 ? "" : "s"}
                   </span>
-                  <span className="mt-auto line-clamp-2 pt-2 text-caption text-muted-foreground">
+                  <span className="mt-auto line-clamp-2 pt-2 text-caption text-muted">
                     <span className="font-medium text-foreground">Best:</span> {p.bestClip?.title}
                   </span>
                 </span>
@@ -482,19 +482,19 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
           ))}
         </ol>
       )}
-      <p className="text-small text-muted-foreground tabular-nums">
-        <span className="font-semibold text-foreground">{formatCompact(data.creatorCount)}</span> creators ·{" "}
-        <span className="font-semibold text-foreground">{formatCompact(posting)}</span> posting ·{" "}
-        <span className="font-semibold text-foreground">{formatCompact(clips > 0 ? Math.round(views / clips) : 0)}</span> average views per clip
+      <p className="text-small text-muted tabular-nums">
+        <span className="font-medium text-foreground">{formatCompact(data.creatorCount)}</span> creators ·{" "}
+        <span className="font-medium text-foreground">{formatCompact(posting)}</span> posting ·{" "}
+        <span className="font-medium text-foreground">{formatCompact(clips > 0 ? Math.round(views / clips) : 0)}</span> average views per clip
       </p>
-    <ul className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
+    <ul className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
       {data.creators.map((p) => (
         <li key={p.handle} className="flex items-center gap-3 py-3.5">
           {/* Their TikTok photo once they've linked TikTok; the gradient until then. */}
           <UserAvatar user={{ name: p.handle, image: p.image }} className="size-10" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-body font-semibold">@{p.handle}</span>
-            <span className="block truncate text-caption text-muted-foreground tabular-nums">
+            <span className="block truncate text-body font-medium">@{p.handle}</span>
+            <span className="block truncate text-caption text-muted tabular-nums">
               {p.clips} clip{p.clips === 1 ? "" : "s"} · {formatCompact(p.views)} views
             </span>
           </span>
@@ -529,20 +529,20 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
         </>
       }
     >
-      <dl className="flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small">
+      <dl className="flex flex-col gap-2.5 rounded-inner bg-surface-secondary p-4 text-small">
         <MoneyRow label="Paid out" value={formatUSD(m.paidOutCents)} />
         <MoneyRow label="Owed to creators" value={formatUSD(m.owedCents)} />
         {data.underMinimumCount > 0 && <MoneyRow label="Under minimum" value={`${data.underMinimumCount} clip${data.underMinimumCount === 1 ? "" : "s"} rejected`} />}
         <MoneyRow label="Clippifi fee (10%)" value="Kept" />
         <MoneyRow label="Refund fee" value="—" />
-        <div className="h-px bg-hairline" />
+        <div className="h-px bg-separator" />
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="font-semibold">Refund</dt>
+          <dt className="font-medium">Refund</dt>
           <dd className="text-stat font-semibold tabular-nums">{formatUSD(refundCents)}</dd>
         </div>
       </dl>
       {/* Where the money goes (PRODUCT.md 2026-12-08): Billing credit, after review. */}
-      <p className="-mt-2 text-small text-muted-foreground">
+      <p className="-mt-2 text-small text-muted">
         Comes to your credit in{" "}
         <Link href="/b/billing" className="font-medium text-foreground underline-offset-4 hover:underline">
           Billing
@@ -550,8 +550,8 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
         after review, within 5 business days.
       </p>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-small font-semibold">
-          Why? <span className="font-normal text-muted-foreground">Optional</span>
+        <legend className="mb-2 text-small font-medium">
+          Why? <span className="font-normal text-muted">Optional</span>
         </legend>
         <div className="flex flex-wrap gap-2">
           {REASONS.map((r) => (
@@ -560,7 +560,7 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
               type="button"
               aria-pressed={reason === r}
               onClick={() => setReason(reason === r ? null : r)}
-              className="h-9 rounded-full bg-muted px-3.5 text-small font-medium transition-colors hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_7%)] aria-pressed:bg-foreground aria-pressed:text-background"
+              className="h-9 rounded-full bg-default px-3.5 text-small font-medium transition-colors hover:bg-[color-mix(in_oklch,var(--default),var(--foreground)_7%)] aria-pressed:bg-foreground aria-pressed:text-background"
             >
               {r}
             </button>
@@ -574,7 +574,7 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
 function MoneyRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd className="font-medium tabular-nums">{value}</dd>
     </div>
   );

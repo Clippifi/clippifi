@@ -17,13 +17,13 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1 rounded-inner bg-muted p-4", className)}>
-      <dt className="flex min-w-0 items-center gap-1.5 text-small text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70">
+    <div className={cn("flex min-w-0 flex-col gap-1 rounded-inner bg-surface-secondary p-4", className)}>
+      <dt className="flex min-w-0 items-center gap-1.5 text-small text-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70">
         {icon}
         <span className="truncate">{label}</span>
       </dt>
-      <dd className="text-stat font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums">{value}</dd>
-      {hint && <dd className="truncate text-caption text-muted-foreground">{hint}</dd>}
+      <dd className="text-stat font-semibold whitespace-nowrap tabular-nums">{value}</dd>
+      {hint && <dd className="truncate text-caption text-muted">{hint}</dd>}
     </div>
   );
 }

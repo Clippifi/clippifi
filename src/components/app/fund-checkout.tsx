@@ -191,10 +191,10 @@ export function FundCheckout({
     return (
       <Frame title={title}>
         <section aria-live="polite" className="flex flex-col items-center gap-4 px-6 py-8 text-center">
-          <span className={cn("flex size-14 items-center justify-center rounded-full [&_svg]:size-7", paid ? "bg-brand" : "bg-muted")}>
+          <span className={cn("flex size-14 items-center justify-center rounded-full [&_svg]:size-7", paid ? "bg-brand" : "bg-default")}>
             {paid ? <CheckCircle /> : <Timer />}
           </span>
-          <h2 className="text-section font-semibold tracking-[-0.01em]">
+          <h2 className="text-section font-semibold ">
             {paid ? (mode === "add" ? "Budget added" : "Your campaign is live") : "Waiting for your transfer"}
           </h2>
           {paid ? (
@@ -204,12 +204,12 @@ export function FundCheckout({
               <Row label="New budget" value={formatUSD((paidTotals ?? live).newBudgetCents)} strong />
             </dl>
           ) : (
-            <p className="max-w-80 text-small text-muted-foreground">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>
+            <p className="max-w-80 text-small text-muted">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>
           )}
           <Button variant={paid ? "default" : "secondary"} className="mt-2" onClick={onDone}>
             Done
           </Button>
-          {paid && <p className="text-caption text-muted-foreground">Your receipt is on its way by email.</p>}
+          {paid && <p className="text-caption text-muted">Your receipt is on its way by email.</p>}
         </section>
       </Frame>
     );
@@ -220,7 +220,7 @@ export function FundCheckout({
   // how much and how to pay, Pay at the bottom, level with the total. Phones: one column, in the
   // order campaign, amount, quick adds, credit, summary, Pay (pinned).
   const summary = (
-    <dl className="flex flex-col gap-2.5 rounded-inner bg-muted p-4 text-small md:bg-transparent md:p-0">
+    <dl className="flex flex-col gap-2.5 rounded-inner bg-surface-secondary p-4 text-small md:bg-transparent md:p-0">
       {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
       <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
       <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
@@ -228,12 +228,12 @@ export function FundCheckout({
           "—" while it's off, processing $0.00 when credit covers everything. */}
       {credit.creditCents > 0 && <Row label="Clippifi credit" value={error || creditAppliedCents === 0 ? "—" : `−${formatUSD(creditAppliedCents)}`} />}
       <Row label="Processing (est.)" value={error ? "—" : creditOnly ? formatUSD(0) : `+${formatUSD(processingCents)}`} />
-      <div className="h-px bg-hairline" />
+      <div className="h-px bg-separator" />
       <div className="flex items-baseline justify-between gap-4">
-        <dt className="font-semibold">Total charged</dt>
+        <dt className="font-medium">Total charged</dt>
         <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : creditOnly ? formatUSD(0) : `≈ ${formatUSD(totalCents)}`}</dd>
       </div>
-      <p className="text-caption text-muted-foreground">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
+      <p className="text-caption text-muted">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
     </dl>
   );
 
@@ -244,8 +244,8 @@ export function FundCheckout({
         <div className="flex flex-col gap-3 px-5 pb-1 [grid-area:campaign] md:flex-row md:items-center md:gap-3 md:self-start md:px-6 md:pt-2 md:pb-6">
           <CampaignBanner banner={campaign.banner} className="aspect-[3/1] w-full rounded-inner md:aspect-video md:w-24 md:shrink-0 md:rounded-thumb" />
           <span className="min-w-0">
-            <span className="block truncate text-body font-semibold md:line-clamp-2 md:whitespace-normal">{campaign.title}</span>
-            <span className="flex items-center gap-1 text-caption text-muted-foreground">
+            <span className="block truncate text-body font-medium md:line-clamp-2 md:whitespace-normal">{campaign.title}</span>
+            <span className="flex items-center gap-1 text-caption text-muted">
               <TikTokIcon className="size-3" />
               TikTok{campaign.rateCents > 0 && ` · ${formatRate(campaign.rateCents, "short")}`}
             </span>
@@ -253,11 +253,11 @@ export function FundCheckout({
         </div>
 
         <div className="flex flex-col items-center gap-2 bg-[radial-gradient(closest-side,var(--color-brand-100),transparent)] px-5 pt-4 pb-4 [grid-area:amount] md:px-6 md:pt-2 dark:bg-none">
-          <label htmlFor={`${id}-amount`} className="text-small text-muted-foreground">
+          <label htmlFor={`${id}-amount`} className="text-small text-muted">
             {mode === "add" ? "Budget to add" : "Campaign budget"}
           </label>
           <div className="flex items-baseline justify-center gap-1">
-            <span aria-hidden className="text-[2rem] font-semibold text-muted-foreground">$</span>
+            <span aria-hidden className="text-hero font-semibold text-muted">$</span>
             <input
               id={`${id}-amount`}
               inputMode="decimal"
@@ -267,7 +267,7 @@ export function FundCheckout({
               aria-invalid={Boolean(error)}
               aria-describedby={`${id}-amount-hint`}
               disabled={busy}
-              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-[3rem] [field-sizing:content] leading-none font-semibold tracking-[-0.03em] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="w-auto min-w-[2ch] max-w-[9ch] rounded-inner bg-transparent px-1 text-hero [field-sizing:content] leading-none font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-focus/50"
             />
           </div>
           <Slider
@@ -281,7 +281,7 @@ export function FundCheckout({
             disabled={busy}
             className="mt-3"
           />
-          <p id={`${id}-amount-hint`} className={cn("text-caption", error ? "font-medium text-destructive" : "text-muted-foreground")}>
+          <p id={`${id}-amount-hint`} className={cn("text-caption", error ? "font-medium text-danger" : "text-muted")}>
             {error ?? `Minimum ${minCents > MIN_CAMPAIGN_BUDGET_CENTS ? formatUSD(minCents) : MIN_LABEL}${views !== null ? ` · ≈ ${formatCompact(views)} ${mode === "add" ? "more " : ""}views` : ""}`}
           </p>
         </div>
@@ -304,10 +304,10 @@ export function FundCheckout({
 
         <div className="[grid-area:credit] md:px-1">
           {credit.creditCents > 0 && (
-            <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner border border-hairline px-4 py-3 text-small">
+            <label className="mx-5 mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-inner bg-surface shadow-surface px-4 py-3 text-small">
               <span>
-                <span className="font-semibold">Use my credit</span>{" "}
-                <span className="text-muted-foreground tabular-nums">{formatUSD(credit.creditCents)}</span>
+                <span className="font-medium">Use my credit</span>{" "}
+                <span className="text-muted tabular-nums">{formatUSD(credit.creditCents)}</span>
               </span>
               <Switch checked={useCredit} onCheckedChange={setUseCredit} disabled={busy} aria-label={`Use my credit, ${formatUSD(credit.creditCents)}`} />
             </label>
@@ -319,12 +319,12 @@ export function FundCheckout({
 
         {/* Pinned to the popup's bottom so the button never scrolls away on short phones (decision 9);
             on desktop it sits at the foot of the right pane, level with the total. */}
-        <div className="sticky bottom-0 z-10 flex flex-col justify-end gap-2 bg-popover px-5 pt-3 pb-5 [grid-area:pay] md:static md:px-6 md:pt-0 md:pb-6">
+        <div className="sticky bottom-0 z-10 flex flex-col justify-end gap-2 bg-overlay px-5 pt-3 pb-5 [grid-area:pay] md:static md:px-6 md:pt-0 md:pb-6">
           {failed && (
-            <div role="alert" className="mb-2 flex gap-3 rounded-inner bg-destructive-muted p-4 text-small">
-              <Warning className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <div role="alert" className="mb-2 flex gap-3 rounded-inner bg-danger-soft p-4 text-small">
+              <Warning className="mt-0.5 size-4 shrink-0 text-danger" />
               <span>
-                <span className="block font-semibold">Your payment didn&apos;t go through</span>
+                <span className="block font-medium">Your payment didn&apos;t go through</span>
                 Your bank declined it. Nothing was charged. Try again, or pick another way to pay.
               </span>
             </div>
@@ -334,7 +334,7 @@ export function FundCheckout({
             {busy ? <Spinner className="animate-spin" /> : <Lock />}
             {status === "opening" ? "Opening payment…" : status === "confirming" ? "Confirming your payment…" : failed ? "Try again" : creditOnly ? "Fund with credit" : "Pay securely"}
           </Button>
-          <p className="text-center text-caption text-muted-foreground">
+          <p className="text-center text-caption text-muted">
             By paying you accept the{" "}
             <Link href="/terms" className="font-medium text-foreground underline-offset-4 hover:underline">
               Terms of Service
@@ -359,7 +359,7 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
     <>
       <div className="flex items-center gap-2 px-5 pt-5 pb-4">
         <Logo className="size-5" />
-        <DialogTitle className="text-body font-semibold">{title}</DialogTitle>
+        <DialogTitle className="text-body font-medium">{title}</DialogTitle>
         <DialogDescription className="sr-only">Choose the amount, then pay securely.</DialogDescription>
       </div>
       {children}
@@ -370,8 +370,8 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className={strong ? "font-semibold" : "text-muted-foreground"}>{label}</dt>
-      <dd className={cn("tabular-nums", strong ? "font-semibold" : "font-medium")}>{value}</dd>
+      <dt className={strong ? "font-medium" : "text-muted"}>{label}</dt>
+      <dd className={cn("tabular-nums", strong ? "font-medium" : "font-medium")}>{value}</dd>
     </div>
   );
 }

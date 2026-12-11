@@ -125,13 +125,13 @@ export function CampaignDetail({
           heroVisible ? "pointer-events-none translate-y-2 opacity-0" : "opacity-100",
         )}
       >
-        <div className="flex items-center gap-3 rounded-full bg-card/90 py-1.5 pr-1.5 pl-5 shadow-[0_8px_30px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.08)] backdrop-blur-xl">
+        <div className="flex items-center gap-3 rounded-full bg-surface/90 py-1.5 pr-1.5 pl-5 shadow-[0_8px_30px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.08)] backdrop-blur-xl">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-body font-semibold text-success tabular-nums">
+            <p className="truncate text-body font-semibold text-success-soft-foreground tabular-nums">
               {ratesDiffer(campaign) ? "Up to " : ""}
               {formatRate(bestRateCents(campaign), "short")}
             </p>
-            <p className="truncate text-fine text-muted-foreground tabular-nums">{formatUSDCompact(budgetLeftCents(campaign))} left</p>
+            <p className="truncate text-fine text-muted tabular-nums">{formatUSDCompact(budgetLeftCents(campaign))} left</p>
           </div>
           {action("h-11")}
         </div>
@@ -203,7 +203,7 @@ function CampaignHero({
           <span className="truncate">{campaign.brand.name}</span>
           {campaign.brand.verified && <VerifiedBadge />}
         </p>
-        <h1 className="text-[1.625rem] leading-8 font-bold tracking-[-0.025em] text-balance sm:text-[1.875rem] sm:leading-9">{campaign.title}</h1>
+        <h1 className="text-stat leading-8 font-semibold text-balance sm:text-hero sm:leading-9">{campaign.title}</h1>
         <div>
           <p className={cn("text-body leading-[1.375rem] text-white/80", !expanded && "line-clamp-2")}>{campaign.brief}</p>
           <button
@@ -221,16 +221,16 @@ function CampaignHero({
 }
 
 function StatusRow({ campaign, accepting, joined, now }: { campaign: Campaign; accepting: boolean; joined: boolean; now: Date }) {
-  const chip = "h-7 border border-hairline bg-transparent px-2.5 text-caption text-foreground";
+  const chip = "h-7 border border-separator bg-transparent px-2.5 text-caption text-foreground";
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {accepting ? (
-          <Badge className={cn(chip, "text-success")}>
+          <Badge className={cn(chip, "text-success-soft-foreground")}>
             <CheckCircle /> Accepting clips
           </Badge>
         ) : (
-          <Badge className={cn(chip, "text-warning")}>
+          <Badge className={cn(chip, "text-warning-soft-foreground")}>
             <Timer /> {campaign.state !== "active" ? NOT_ACCEPTING[campaign.state] : "Not accepting clips"}
           </Badge>
         )}
@@ -265,23 +265,23 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
   return (
     <CampaignSection title="What each platform pays">
       <div className="@container">
-        <div className="overflow-hidden rounded-inner border border-hairline">
-          <div className="grid grid-cols-3 border-b border-hairline text-fine text-muted-foreground @md:grid-cols-[1.25fr_1fr_1fr_1fr]">
+        <div className="overflow-hidden rounded-inner bg-surface shadow-surface">
+          <div className="grid grid-cols-3 border-b border-separator text-fine text-muted @md:grid-cols-[1.25fr_1fr_1fr_1fr]">
             <span className="hidden px-3 py-2 @md:block">Platform</span>
             <span className="px-3 py-2">Per 1K views</span>
             <span className="px-3 py-2">First payout</span>
             <span className="px-3 py-2">Max per clip</span>
           </div>
-          <ul className="divide-y divide-hairline">
+          <ul className="divide-y divide-separator">
             {rates.map(({ platform, rate }) => {
               const { name, Icon } = PLATFORM[platform];
               return (
                 <li key={platform} className="grid grid-cols-3 items-center @md:grid-cols-[1.25fr_1fr_1fr_1fr]">
-                  <span className="col-span-3 flex items-center gap-2 px-3 pt-3 text-small font-semibold @md:col-span-1 @md:py-3">
+                  <span className="col-span-3 flex items-center gap-2 px-3 pt-3 text-small font-medium @md:col-span-1 @md:py-3">
                     <Icon className="size-4 shrink-0" />
                     {name}
                   </span>
-                  <span className={cn(cell, "pt-1.5 text-[1rem] font-bold @md:pt-3", rate.rateCents === best ? "text-success" : "text-foreground")}>
+                  <span className={cn(cell, "pt-1.5 text-subhead font-semibold @md:pt-3", rate.rateCents === best ? "text-success-soft-foreground" : "text-foreground")}>
                     {formatUSD(rate.rateCents)}
                   </span>
                   <span className={cn(cell, "pt-1.5 text-caption font-medium whitespace-nowrap @md:pt-3 @md:text-small")}>
@@ -294,7 +294,7 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
           </ul>
         </div>
       </div>
-      <p className="text-caption leading-[1.125rem] text-muted-foreground">
+      <p className="text-caption leading-[1.125rem] text-muted">
         After our 10% fee. Up to{" "}
         <span className="font-semibold text-foreground tabular-nums">{formatUSD(takeHomeCents(campaign.maxPerCreatorCents))}</span> per creator.
       </p>
@@ -324,23 +324,23 @@ function HowYouEarn({ now }: { now: Date }) {
               {i < steps.length - 1 && (
                 <span
                   aria-hidden
-                  className="absolute top-8 bottom-0 left-[15px] w-px bg-hairline @lg:top-[15px] @lg:right-0 @lg:bottom-auto @lg:left-8 @lg:h-px @lg:w-auto"
+                  className="absolute top-8 bottom-0 left-[15px] w-px bg-separator @lg:top-[15px] @lg:right-0 @lg:bottom-auto @lg:left-8 @lg:h-px @lg:w-auto"
                 />
               )}
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-hairline text-small font-semibold tabular-nums">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-separator text-small font-semibold tabular-nums">
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <p className="text-fine font-medium text-muted-foreground tabular-nums">{step.when}</p>
-                <p className="text-body leading-[1.375rem] font-semibold">{step.title}</p>
-                <p className="text-caption leading-[1.125rem] text-muted-foreground">{step.text}</p>
+                <p className="text-fine font-medium text-muted tabular-nums">{step.when}</p>
+                <p className="text-body leading-[1.375rem] font-medium">{step.title}</p>
+                <p className="text-caption leading-[1.125rem] text-muted">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
       </div>
-      <p className="border-t border-hairline pt-3 text-caption leading-[1.125rem] text-muted-foreground">
-        <span className="font-semibold text-foreground">Keep your clip public until {date(33)}.</span> Deleting or hiding it earlier cancels its unpaid earnings.
+      <p className="border-t border-separator pt-3 text-caption leading-[1.125rem] text-muted">
+        <span className="font-medium text-foreground">Keep your clip public until {date(33)}.</span> Deleting or hiding it earlier cancels its unpaid earnings.
       </p>
     </CampaignSection>
   );
@@ -351,9 +351,9 @@ function RulesAndFiles({ campaign, joined, action }: { campaign: Campaign; joine
   const rules = campaign.rules.length;
   if (!joined) {
     return (
-      <section className="flex flex-col gap-3 rounded-card border border-dashed border-hairline p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2.5 text-body font-semibold">
-          <Lock className="size-[1.125rem] shrink-0 text-muted-foreground" />
+      <section className="flex flex-col gap-3 rounded-card border border-dashed border-separator p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex items-center gap-2.5 text-body font-medium">
+          <Lock className="size-[1.125rem] shrink-0 text-muted" />
           Join to unlock {rules} rule{rules === 1 ? "" : "s"} and {files} file{files === 1 ? "" : "s"}
         </p>
         {action}
@@ -362,18 +362,18 @@ function RulesAndFiles({ campaign, joined, action }: { campaign: Campaign; joine
   }
   return (
     <CampaignSection title="Rules and files">
-      <ul className="divide-y divide-hairline rounded-inner border border-hairline">
+      <ul className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
         {campaign.rules.map((rule) => (
           <li key={rule} className="flex items-start gap-2.5 px-3 py-2.5 text-body">
-            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success" />
+            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success-soft-foreground" />
             {rule}
           </li>
         ))}
         {Array.from({ length: files }, (_, i) => (
           <li key={i} className="flex items-center gap-2.5 px-3 py-2.5 text-body">
-            <File className="size-[1.125rem] shrink-0 text-muted-foreground" />
+            <File className="size-[1.125rem] shrink-0 text-muted" />
             Reference file {i + 1}
-            <span className="ml-auto text-caption text-muted-foreground">Sample</span>
+            <span className="ml-auto text-caption text-muted">Sample</span>
           </li>
         ))}
       </ul>
@@ -466,18 +466,18 @@ function JoinSheet({
           "Keep each clip public for about 33 days.",
         ].map((t) => (
           <li key={t} className="flex items-start gap-2.5 text-body leading-[1.375rem]">
-            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success" />
+            <CheckCircle className="mt-0.5 size-[1.125rem] shrink-0 text-success-soft-foreground" />
             {t}
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-3 rounded-inner bg-muted p-3">
+      <div className="flex items-center gap-3 rounded-inner bg-surface-secondary p-3">
         <IconTile size="sm" className="bg-[#161616] text-white">
           <TikTokIcon />
         </IconTile>
         <div className="min-w-0 flex-1">
-          <p className="text-body font-semibold">TikTok</p>
-          <p className="text-caption text-muted-foreground">
+          <p className="text-body font-medium">TikTok</p>
+          <p className="text-caption text-muted">
             {tiktokConnected ? "Connected. Your clips will be checked against this account." : "Connect the account you'll post from to join."}
           </p>
         </div>

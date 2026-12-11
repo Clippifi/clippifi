@@ -29,10 +29,10 @@ export function CampaignSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-5">
+    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">{title}</h2>
-        {aside && <p className="shrink-0 text-caption text-muted-foreground tabular-nums">{aside}</p>}
+        <h2 className="text-subhead leading-6 font-semibold ">{title}</h2>
+        {aside && <p className="shrink-0 text-caption text-muted tabular-nums">{aside}</p>}
       </div>
       {children}
     </section>
@@ -60,7 +60,7 @@ export function TopClips({ clips }: { clips: Proof["topClips"] }) {
                   <Eye className="size-3.5" />
                   {formatCompact(clip.views)}
                 </span>
-                <span className="text-subhead leading-5 font-bold" title="Earnings shown as a band, never the exact amount">
+                <span className="text-subhead leading-5 font-semibold" title="Earnings shown as a band, never the exact amount">
                   {earningsTier(clip.earnedCents)}
                 </span>
               </span>
@@ -79,23 +79,23 @@ export function TopClippers({ campaign, clippers, joined }: { campaign: Campaign
     <CampaignSection title="Top clippers" aside={`${formatUSD(average)} average`}>
       <ol className="grid grid-cols-3 gap-2">
         {clippers.map((clipper, i) => (
-          <li key={clipper.id} className="flex min-w-0 flex-col items-center gap-1.5 rounded-inner bg-muted px-2 py-4 text-center">
+          <li key={clipper.id} className="flex min-w-0 flex-col items-center gap-1.5 rounded-inner bg-surface-secondary px-2 py-4 text-center">
             <span className="relative">
               {/* Seeded by their handle, so their gradient matches the brand's podium. */}
               <UserAvatar user={{ name: clipper.id }} className="size-12" />
-              <span className="absolute -right-1.5 -bottom-1 flex size-6 items-center justify-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
+              <span className="absolute -right-1.5 -bottom-1 flex size-6 items-center justify-center rounded-full bg-surface shadow-[0_1px_3px_rgb(0_0_0/0.18)]">
                 <Medal className={cn("size-4", MEDAL_COLOUR[i])} aria-label={`Rank ${i + 1}`} />
               </span>
             </span>
             {joined ? (
               <span className="mt-1 w-full truncate text-caption font-medium">{clipper.name ?? DEFAULT_CREATOR_NAME}</span>
             ) : (
-              <span className="mt-1 flex items-center gap-1 text-fine text-muted-foreground">
+              <span className="mt-1 flex items-center gap-1 text-fine text-muted">
                 <Lock className="size-3" />
                 Join to see
               </span>
             )}
-            <span className="text-[1rem] leading-5 font-bold text-success tabular-nums">{earningsTier(clipper.earnedCents)}</span>
+            <span className="text-subhead leading-5 font-semibold text-success-soft-foreground tabular-nums">{earningsTier(clipper.earnedCents)}</span>
           </li>
         ))}
       </ol>
@@ -108,8 +108,8 @@ export function CampaignViews({ proof }: { proof: Proof }) {
     <CampaignSection
       title={
         <>
-          <span className="text-stat font-bold tracking-[-0.025em] tabular-nums">{formatCompact(proof.totalViews)}</span>{" "}
-          <span className="font-medium text-muted-foreground">views</span>
+          <span className="text-stat font-semibold tabular-nums">{formatCompact(proof.totalViews)}</span>{" "}
+          <span className="font-medium text-muted">views</span>
         </>
       }
       aside="Last 14 days"
@@ -130,9 +130,9 @@ export function BrandTrust({ campaign, brand }: { campaign: Campaign; brand: Pro
     <CampaignSection title={`${campaign.brand.name}'s track record`}>
       <dl className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-muted px-3 py-3.5">
-            <dd className="text-[1.125rem] sm:text-[1.25rem] leading-6 font-bold tracking-[-0.02em] tabular-nums">{stat.value}</dd>
-            <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
+          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-surface-secondary px-3 py-3.5">
+            <dd className="text-subhead sm:text-subhead leading-6 font-semibold tabular-nums">{stat.value}</dd>
+            <dt className="text-fine leading-4 text-muted">{stat.label}</dt>
           </div>
         ))}
       </dl>

@@ -53,7 +53,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
     return (
       <div className="flex flex-col gap-6">
         <Header data={data} />
-        <div className="rounded-card border border-hairline">
+        <div className="rounded-card border border-separator">
           <EmptyState
             icon={<Analytics />}
             title="Your results will show here"
@@ -92,11 +92,11 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
         />
       </div>
 
-      {data.compare && <p className="-mt-3 text-caption text-muted-foreground">Compared with {spanLabel(data.compare.from, data.compare.to)}</p>}
+      {data.compare && <p className="-mt-3 text-caption text-muted">Compared with {spanLabel(data.compare.from, data.compare.to)}</p>}
 
       <div className={cn("flex flex-col gap-6 transition-opacity", pending && "pointer-events-none opacity-60")} aria-busy={pending}>
         {nothing ? (
-          <div className="rounded-card border border-hairline">
+          <div className="rounded-card border border-separator">
             <EmptyState
               icon={<Analytics />}
               title={data.range.allTime ? "Creators are joining" : "Nothing in this range"}
@@ -136,7 +136,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   )
                 }
               />
-              <div className="col-span-2 grid grid-cols-2 gap-px overflow-hidden rounded-inner bg-hairline">
+              <div className="col-span-2 grid grid-cols-2 gap-px overflow-hidden rounded-inner bg-separator">
                 <Stat
                   inset
                   label="eCPM"
@@ -230,14 +230,14 @@ function Header({ data }: { data: AnalyticsPageData }) {
   const hours = data.lastReadAt ? Math.max(0, Math.round((Date.parse(data.now) - Date.parse(data.lastReadAt)) / 3_600_000)) : null;
   return (
     <div className="flex flex-col gap-1.5 pt-2">
-      <h1 className="flex items-center gap-2 text-page font-bold tracking-[-0.025em]">
+      <h1 className="flex items-center gap-2 text-page font-semibold ">
         Analytics
         <InfoTip label="How we count">
           Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip&apos;s 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips.
         </InfoTip>
       </h1>
       <div className="flex flex-wrap items-center gap-2">
-        {hours !== null && <span className="text-small text-muted-foreground">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
+        {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
         <SampleNotice />
       </div>
     </div>
@@ -251,14 +251,14 @@ type Delta = { share: number | null; text: string | null; neutral?: boolean; low
 /** One box: label (with ⓘ), value, change line, one hint line. Both lower lines always keep their space. */
 function Stat({ label, info, value, delta, hint, inset, small }: { label: string; info: string; value: string; delta?: Delta; hint?: React.ReactNode; inset?: boolean; small?: boolean }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1 bg-muted p-4", !inset && "rounded-inner")}>
-      <dt className="flex min-w-0 items-center gap-1 text-small text-muted-foreground">
+    <div className={cn("flex min-w-0 flex-col gap-1 bg-default p-4", !inset && "rounded-inner")}>
+      <dt className="flex min-w-0 items-center gap-1 text-small text-muted">
         <span className="truncate">{label}</span>
         <InfoTip label={label}>{info}</InfoTip>
       </dt>
-      <dd className={cn("font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums", small ? "text-subhead" : "text-stat")}>{value}</dd>
+      <dd className={cn("font-semibold whitespace-nowrap tabular-nums", small ? "text-subhead" : "text-stat")}>{value}</dd>
       <dd className="min-h-5 text-caption">{delta && <DeltaLine {...delta} />}</dd>
-      <dd className="min-h-5 truncate text-caption text-muted-foreground">{hint}</dd>
+      <dd className="min-h-5 truncate text-caption text-muted">{hint}</dd>
     </div>
   );
 }
@@ -269,10 +269,10 @@ function DeltaLine({ share, text, neutral, lowerIsBetter }: Delta) {
   const good = neutral ? null : lowerIsBetter ? !up : up;
   const Icon = up ? TrendUp : TrendDown;
   return (
-    <span className={cn("inline-flex items-center gap-1 font-medium", good === true && "text-success", good === false && "text-destructive", good === null && "text-foreground")}>
+    <span className={cn("inline-flex items-center gap-1 font-medium", good === true && "text-success-soft-foreground", good === false && "text-danger", good === null && "text-foreground")}>
       <Icon className="size-3.5" />
       {Math.abs(share * 100).toFixed(Math.abs(share) < 0.1 ? 1 : 0)}%
-      {text && <span className="font-normal text-muted-foreground">{text}</span>}
+      {text && <span className="font-normal text-muted">{text}</span>}
     </span>
   );
 }
@@ -290,7 +290,7 @@ function CampaignPicker({ data, value, onChange }: { data: AnalyticsPageData; va
         <Button variant="outline" className="max-w-64 shrink-0">
           <Megaphone />
           <span className="truncate">{current?.title ?? "All campaigns"}</span>
-          <ChevronDown className="size-3.5 text-muted-foreground" />
+          <ChevronDown className="size-3.5 text-muted" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-0">
@@ -306,7 +306,7 @@ function CampaignPicker({ data, value, onChange }: { data: AnalyticsPageData; va
               {data.campaigns.map((c) => (
                 <CommandItem key={c.id} value={c.title} onSelect={() => pickItem(c.id)}>
                   <span className="flex-1 truncate">{c.title}</span>
-                  {c.status === "ended" && <span className="text-caption text-muted-foreground">Ended</span>}
+                  {c.status === "ended" && <span className="text-caption text-muted">Ended</span>}
                   {current?.id === c.id && <Check className="size-4" />}
                 </CommandItem>
               ))}
@@ -322,7 +322,7 @@ type PlatformKey = "tiktok" | "instagram" | "youtube";
 function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; value: PlatformKey[] | null; onChange: (v: PlatformKey[] | null) => void }) {
   const on: PlatformKey[] = value ?? data.platformsUsed;
   return (
-    <div className="flex shrink-0 gap-1 rounded-full bg-field p-1" role="group" aria-label="Platforms">
+    <div className="flex shrink-0 gap-1 rounded-full bg-fill p-1" role="group" aria-label="Platforms">
       {data.platformsUsed.map((p) => {
         const active = on.includes(p);
         return (
@@ -335,7 +335,7 @@ function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; val
               const next = active ? on.filter((x) => x !== p) : [...on, p];
               onChange(next.length === data.platformsUsed.length ? null : next);
             }}
-            className={cn("rounded-full px-3 py-1 text-small font-medium capitalize transition-colors", active ? "bg-background shadow-xs" : "text-muted-foreground")}
+            className={cn("rounded-full px-3 py-1 text-small font-medium capitalize transition-colors", active ? "bg-background shadow-xs" : "text-muted")}
           >
             {p === "tiktok" ? "TikTok" : p === "youtube" ? "YouTube" : "Instagram"}
           </button>
@@ -356,11 +356,11 @@ function ChartCard({ data, metric, mode, group, onView }: { data: AnalyticsPageD
   }, [data, metric, mode, group]);
   const total = metric === "spend" ? formatUSD(data.summary.spentCents) : formatCompact(data.summary[metric === "views" ? "views" : metric]);
   return (
-    <section aria-label="Over time" className="flex flex-col gap-4 rounded-card border border-hairline p-4 sm:p-5">
+    <section aria-label="Over time" className="flex flex-col gap-4 rounded-card border border-separator p-4 sm:p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="flex items-baseline gap-2">
-          <span className="text-stat font-semibold tracking-[-0.02em] tabular-nums">{total}</span>
-          <span className="text-small text-muted-foreground">{METRIC_LABEL[metric].toLowerCase()}</span>
+          <span className="text-stat font-semibold tabular-nums">{total}</span>
+          <span className="text-small text-muted">{METRIC_LABEL[metric].toLowerCase()}</span>
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Tabs value={metric} onValueChange={(m) => onView({ metric: m === "views" ? null : (m as ChartMetric) })}>
@@ -393,7 +393,7 @@ function ChartCard({ data, metric, mode, group, onView }: { data: AnalyticsPageD
         </div>
       </div>
       <AnalyticsChart data={points} label={METRIC_LABEL[metric]} money={metric === "spend"} compare={points.some((p) => p.before !== undefined)} />
-      {data.compareNote && <p className="text-caption text-muted-foreground">{data.compareNote}</p>}
+      {data.compareNote && <p className="text-caption text-muted">{data.compareNote}</p>}
     </section>
   );
 }
@@ -401,8 +401,8 @@ function ChartCard({ data, metric, mode, group, onView }: { data: AnalyticsPageD
 function SplitCard({ title, rows, format }: { title: string; rows: { id: string; label: string; value: number }[]; format: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <section aria-label={`${title} by campaign`} className="flex flex-col gap-3 rounded-card border border-hairline p-4 sm:p-5">
-      <h2 className="text-small font-semibold">{title} by campaign</h2>
+    <section aria-label={`${title} by campaign`} className="flex flex-col gap-3 rounded-card border border-separator p-4 sm:p-4">
+      <h2 className="text-small font-medium">{title} by campaign</h2>
       <ul className="flex flex-col gap-2.5">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-1">
@@ -410,7 +410,7 @@ function SplitCard({ title, rows, format }: { title: string; rows: { id: string;
               <span className="truncate">{r.label}</span>
               <span className="shrink-0 font-medium tabular-nums">{format(r.value)}</span>
             </div>
-            <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <span className="h-1.5 overflow-hidden rounded-full bg-default">
               <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${(r.value / max) * 100}%` }} />
             </span>
           </li>
@@ -430,10 +430,10 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
   const single = data.campaigns.find((c) => c.id === data.filters.campaign);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   return (
-    <section aria-label="Top creators" className="flex flex-col rounded-card border border-hairline">
+    <section aria-label="Top creators" className="flex flex-col rounded-card border border-separator">
       <header className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-5">
-        <h2 className="text-small font-semibold">
-          Top creators <span className="font-normal text-muted-foreground">{data.creators.length}</span>
+        <h2 className="text-small font-medium">
+          Top creators <span className="font-normal text-muted">{data.creators.length}</span>
         </h2>
         {single && (
           <Button
@@ -452,8 +452,8 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
       </header>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] text-small">
-          <thead className="text-caption text-muted-foreground">
-            <tr className="border-y border-hairline">
+          <thead className="text-caption text-muted">
+            <tr className="border-y border-separator">
               <th className="px-4 py-2 text-left font-medium sm:px-5">Creator</th>
               <th className="px-2 py-2 text-right font-medium">Clips</th>
               <th className="px-2 py-2 text-right font-medium">Views</th>
@@ -461,13 +461,13 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
               <th className="px-4 py-2 text-right font-medium sm:px-5">Engagement</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-hairline">
+          <tbody className="divide-y divide-separator">
             {rows.map((c) => (
               <tr key={c.handle}>
                 <td className="px-4 py-2.5 sm:px-5">
                   <span className="flex flex-col">
                     <span className="font-medium">{c.name}</span>
-                    <span className="text-caption text-muted-foreground">@{c.handle}</span>
+                    <span className="text-caption text-muted">@{c.handle}</span>
                   </span>
                 </td>
                 <td className="px-2 py-2.5 text-right tabular-nums">{c.clips}</td>
@@ -480,7 +480,7 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
         </table>
       </div>
       {data.creators.length > TOP && (
-        <button type="button" onClick={() => setAll(!all)} className="border-t border-hairline px-4 py-3 text-left text-small font-medium text-muted-foreground hover:text-foreground sm:px-5">
+        <button type="button" onClick={() => setAll(!all)} className="border-t border-separator px-4 py-3 text-left text-small font-medium text-muted hover:text-foreground sm:px-5">
           {all ? "Show top 10" : `Show all ${data.creators.length}`}
         </button>
       )}
@@ -503,9 +503,9 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
   }, [data.videos, sort]);
   const rows = all ? sorted : sorted.slice(0, TOP);
   return (
-    <section aria-label="Top videos" className="flex flex-col rounded-card border border-hairline">
+    <section aria-label="Top videos" className="flex flex-col rounded-card border border-separator">
       <header className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-5">
-        <h2 className="text-small font-semibold">Top videos</h2>
+        <h2 className="text-small font-medium">Top videos</h2>
         <Select value={sort} onValueChange={(v) => onSort(v as VideoSort)}>
           <SelectTrigger size="sm" aria-label="Sort videos" className="w-auto">
             <SelectValue />
@@ -519,22 +519,22 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
           </SelectContent>
         </Select>
       </header>
-      <ul className="divide-y divide-hairline border-t border-hairline">
+      <ul className="divide-y divide-separator border-t border-separator">
         {rows.map((c) => (
           <li key={c.id}>
-            <button type="button" onClick={() => onOpen(c.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60 sm:px-5">
+            <button type="button" onClick={() => onOpen(c.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-default/60 sm:px-5">
               <Cover hue={c.coverHue} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-small font-medium">{c.title}</span>
-                <span className="flex items-center gap-1.5 truncate text-caption text-muted-foreground">
+                <span className="flex items-center gap-1.5 truncate text-caption text-muted">
                   {c.creatorName}
-                  {c.removed && <span className="rounded-full bg-muted px-1.5 py-0.5 text-fine font-medium">Post removed</span>}
-                  {c.outcome === "waiting" && <span className="rounded-full bg-muted px-1.5 py-0.5 text-fine font-medium">Waiting</span>}
+                  {c.removed && <span className="rounded-full bg-default px-1.5 py-0.5 text-fine font-medium">Post removed</span>}
+                  {c.outcome === "waiting" && <span className="rounded-full bg-default px-1.5 py-0.5 text-fine font-medium">Waiting</span>}
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end">
                 <span className="text-small font-semibold tabular-nums">{formatCompact(c.views)}</span>
-                <span className="text-caption text-muted-foreground tabular-nums">
+                <span className="text-caption text-muted tabular-nums">
                   {sort === "cheapest" ? `${usd(c.ecpmCents)} eCPM` : c.totalViews >= ENGAGEMENT_FLOOR ? `${pct(c.engagementRate)} eng.` : "—"}
                 </span>
               </span>
@@ -543,7 +543,7 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
         ))}
       </ul>
       {data.videos.length > TOP && (
-        <button type="button" onClick={() => setAll(!all)} className="border-t border-hairline px-4 py-3 text-left text-small font-medium text-muted-foreground hover:text-foreground sm:px-5">
+        <button type="button" onClick={() => setAll(!all)} className="border-t border-separator px-4 py-3 text-left text-small font-medium text-muted hover:text-foreground sm:px-5">
           {all ? "Show top 10" : `Show all ${data.videos.length}`}
         </button>
       )}
@@ -555,10 +555,10 @@ function PostsCard({ data, mode, group }: { data: AnalyticsPageData; mode: "dail
   const points = useMemo(() => (mode === "cumulative" ? cumulative(data.series) : groupSeries(data.series, group)).map((p) => ({ day: p.day, value: p.posts })), [data.series, mode, group]);
   const total = data.series.reduce((t, p) => t + p.posts, 0);
   return (
-    <section aria-label="Posts" className="flex flex-col gap-4 rounded-card border border-hairline p-4 sm:p-5">
+    <section aria-label="Posts" className="flex flex-col gap-4 rounded-card border border-separator p-4 sm:p-4">
       <p className="flex items-baseline gap-2">
-        <span className="text-stat font-semibold tracking-[-0.02em] tabular-nums">{total}</span>
-        <span className="text-small text-muted-foreground">posts {mode === "cumulative" ? "in total" : group === "day" ? "per day" : `per ${group}`}</span>
+        <span className="text-stat font-semibold tabular-nums">{total}</span>
+        <span className="text-small text-muted">posts {mode === "cumulative" ? "in total" : group === "day" ? "per day" : `per ${group}`}</span>
       </p>
       <AnalyticsChart data={points} label="Posts" kind={mode === "cumulative" ? "area" : "bar"} className="h-40 sm:h-48" />
     </section>
@@ -567,12 +567,12 @@ function PostsCard({ data, mode, group }: { data: AnalyticsPageData; mode: "dail
 
 function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"]> }) {
   return (
-    <section aria-label="By campaign" className="flex flex-col rounded-card border border-hairline">
-      <h2 className="flex min-h-14 items-center px-4 text-small font-semibold sm:px-5">By campaign</h2>
+    <section aria-label="By campaign" className="flex flex-col rounded-card border border-separator">
+      <h2 className="flex min-h-14 items-center px-4 text-small font-medium sm:px-5">By campaign</h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-small">
-          <thead className="text-caption text-muted-foreground">
-            <tr className="border-y border-hairline">
+          <thead className="text-caption text-muted">
+            <tr className="border-y border-separator">
               <th className="px-4 py-2 text-left font-medium sm:px-5">Campaign</th>
               <th className="px-2 py-2 text-right font-medium">Views</th>
               <th className="px-2 py-2 text-right font-medium">Spend</th>
@@ -582,14 +582,14 @@ function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"
               <th className="w-40 px-4 py-2 text-left font-medium sm:px-5">Budget used</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-hairline">
+          <tbody className="divide-y divide-separator">
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2.5 sm:px-5">
                   <Link href={`/b/campaigns/${r.id}`} className="font-medium underline-offset-4 hover:underline">
                     {r.title}
                   </Link>
-                  {r.status === "ended" && <span className="ms-2 text-caption text-muted-foreground">Ended</span>}
+                  {r.status === "ended" && <span className="ms-2 text-caption text-muted">Ended</span>}
                 </td>
                 <td className="px-2 py-2.5 text-right font-medium tabular-nums">{formatCompact(r.views)}</td>
                 <td className="px-2 py-2.5 text-right tabular-nums">{formatUSD(r.spentCents)}</td>
@@ -601,7 +601,7 @@ function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"
                     "—"
                   ) : (
                     <span className="flex items-center gap-2">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-default">
                         <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.max(2, r.budgetUsed * 100)}%` }} />
                       </span>
                       <span className="w-10 text-right text-caption tabular-nums">{Math.round(r.budgetUsed * 100)}%</span>
@@ -620,8 +620,8 @@ function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"
 function ClipResults({ data }: { data: AnalyticsPageData }) {
   const s = data.summary.submissionsSplit;
   return (
-    <section aria-label="Clip results" className="flex flex-col gap-3 rounded-card border border-hairline p-4 sm:p-5">
-      <h2 className="text-small font-semibold">Clip results</h2>
+    <section aria-label="Clip results" className="flex flex-col gap-3 rounded-card border border-separator p-4 sm:p-4">
+      <h2 className="text-small font-medium">Clip results</h2>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-small sm:grid-cols-5">
         {[
           ["Sent", s.total],
@@ -630,12 +630,12 @@ function ClipResults({ data }: { data: AnalyticsPageData }) {
           ["Rejected", s.rejected],
         ].map(([k, v]) => (
           <div key={k} className="flex flex-col">
-            <dt className="text-caption text-muted-foreground">{k}</dt>
+            <dt className="text-caption text-muted">{k}</dt>
             <dd className="font-semibold tabular-nums">{v}</dd>
           </div>
         ))}
         <div className="flex flex-col">
-          <dt className="text-caption text-muted-foreground">Approval rate · time to decide</dt>
+          <dt className="text-caption text-muted">Approval rate · time to decide</dt>
           <dd className="font-semibold tabular-nums">
             {pct(data.results.approvalRate, 0)} · {data.results.avgDecideHours === null ? "—" : `${data.results.avgDecideHours}h`}
           </dd>

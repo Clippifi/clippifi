@@ -7,7 +7,6 @@ import Link from "next/link";
 import { HeaderAction } from "@/components/app/header-action";
 import { STATUS } from "@/components/app/brand-campaign-row";
 import { useQueryHref } from "@/hooks/use-query-href";
-import { IconTile } from "@/components/app/icon-tile";
 import { InfoTip } from "@/components/app/info-tip";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { SampleNotice } from "@/components/app/sample-notice";
@@ -169,7 +168,7 @@ export function BrandDashboard({
       {/* The range picker sits in the top-right corner beside the greeting, never full width. */}
       <header className="flex items-start justify-between gap-3 pt-2 xl:col-span-3">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-page font-semibold tracking-[-0.02em]">
+          <h1 className="text-page font-semibold ">
             {greeting}
           </h1>
           <SampleNotice />
@@ -181,7 +180,7 @@ export function BrandDashboard({
                 <Calendar />
                 <span className="sm:hidden">{r.short}</span>
                 <span className="max-sm:hidden">{r.label}</span>
-                <ChevronDown className="size-3.5 text-muted-foreground" />
+                <ChevronDown className="size-3.5 text-muted" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
@@ -218,19 +217,20 @@ export function BrandDashboard({
         <div className="flex items-center justify-between gap-3">
           <h2
             id="health"
-            className="text-section font-semibold tracking-[-0.01em]"
+            className="text-section font-semibold "
           >
             Campaign health
           </h2>
           <Link
             href={`/b/analytics${range === "30d" ? "" : `?range=${range}`}`}
-            className="tap-target text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="tap-target text-small font-medium text-muted transition-colors hover:text-foreground"
           >
             See analytics
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-          <div className="flex flex-col gap-3 self-start lg:grid lg:grid-cols-2 lg:self-stretch">
+          {/* One white card holding the four numbers as grey boxes, like every other stats card in the app. */}
+          <div className="flex flex-col gap-3 self-start rounded-card bg-surface p-3 sm:p-4 lg:grid lg:grid-cols-2 lg:self-stretch">
             {/* How much: views and spend, each with its trend line. */}
             <div className="grid grid-cols-2 gap-3 lg:contents">
               <MetricCard
@@ -252,7 +252,7 @@ export function BrandDashboard({
                       share={before ? changeShare(p.views, before.views) : null}
                     />
                     {waiting.views > 0 && (
-                      <span className="text-muted-foreground">
+                      <span className="text-muted">
                         <Link
                           href="/b/submissions"
                           className="font-medium text-foreground underline underline-offset-4"
@@ -311,12 +311,12 @@ export function BrandDashboard({
                         neutral
                       />
                     ) : (
-                      <span className="text-muted-foreground">
+                      <span className="text-muted">
                         Our 10% fee included
                       </span>
                     )}
                     {waiting.earnedCents > 0 && (
-                      <span className="text-muted-foreground">
+                      <span className="text-muted">
                         <span className="font-medium text-foreground">
                           +{formatUSD(brandCostCents(waiting.earnedCents))}
                         </span>{" "}
@@ -357,12 +357,12 @@ export function BrandDashboard({
                 }
                 desktopLines={
                   p.listPer1kCents === null ? (
-                    <span className="text-muted-foreground">
+                    <span className="text-muted">
                       Shows once clips have views
                     </span>
                   ) : (
                     <>
-                      <span className="text-muted-foreground">
+                      <span className="text-muted">
                         Rate + fee{" "}
                         <span className="font-medium text-foreground">
                           {formatUSD(p.listPer1kCents)}
@@ -370,7 +370,7 @@ export function BrandDashboard({
                       </span>
                       {p.saved ? (
                         <span className="inline-flex items-center gap-1">
-                          <TrendDown className="size-3.5 text-success" />
+                          <TrendDown className="size-3.5 text-success-soft-foreground" />
                           <span className="font-medium">
                             {Math.round(p.saved * 100)}% saved
                           </span>
@@ -400,7 +400,7 @@ export function BrandDashboard({
                   ) : null
                 }
                 desktopLines={
-                  <span className="text-muted-foreground">
+                  <span className="text-muted">
                     Before a clip&apos;s minimum and after its cap
                   </span>
                 }
@@ -424,7 +424,7 @@ export function BrandDashboard({
         className="xl:order-1"
       >
         {needs.length === 0 ? (
-          <p className="rounded-inner bg-muted/60 px-3 py-6 text-center text-small text-muted-foreground">
+          <p className="rounded-inner bg-surface-secondary px-3 py-6 text-center text-small text-muted">
             Nothing needs you right now.
           </p>
         ) : (
@@ -437,7 +437,7 @@ export function BrandDashboard({
                     <Icon className="size-5" />
                   </ItemMedia>
                   <ItemContent className="min-w-0">
-                    <ItemTitle className="text-small font-semibold">
+                    <ItemTitle className="text-small font-medium">
                       {n.title}
                     </ItemTitle>
                     <ItemDescription className="text-caption">
@@ -445,7 +445,7 @@ export function BrandDashboard({
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <ChevronRight className="size-4 text-muted-foreground" />
+                    <ChevronRight className="size-4 text-muted" />
                   </ItemActions>
                 </Link>
               </Item>
@@ -461,13 +461,13 @@ export function BrandDashboard({
         className="xl:order-2"
       >
         {p.topClips.length === 0 ? (
-          <p className="rounded-inner bg-muted/60 px-3 py-6 text-center text-small text-muted-foreground">
+          <p className="rounded-inner bg-surface-secondary px-3 py-6 text-center text-small text-muted">
             No approved clips in this range yet.
           </p>
         ) : (
-          <div className="flex flex-col divide-y divide-hairline rounded-inner bg-background px-3">
+          <div className="flex flex-col gap-2">
             {p.topClips.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 py-3">
+              <div key={c.id} className="flex items-center gap-3 rounded-inner bg-surface-secondary px-3 py-2">
                 <span
                   aria-hidden
                   className="h-11 w-8 shrink-0 rounded-thumb"
@@ -476,8 +476,8 @@ export function BrandDashboard({
                   }}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-small font-semibold">{c.title}</p>
-                  <p className="truncate text-caption text-muted-foreground">
+                  <p className="truncate text-small font-medium">{c.title}</p>
+                  <p className="truncate text-caption text-muted">
                     {c.creatorName}
                   </p>
                 </div>
@@ -485,7 +485,7 @@ export function BrandDashboard({
                   <p className="text-small font-semibold tabular-nums">
                     {formatCompact(c.views)} views
                   </p>
-                  <p className="text-caption text-muted-foreground tabular-nums">
+                  <p className="text-caption text-muted tabular-nums">
                     {c.costPer1kCents === null
                       ? "—"
                       : `${formatUSD(c.costPer1kCents)} per 1K`}
@@ -505,7 +505,7 @@ export function BrandDashboard({
         footer={
           <Link
             href="/b/campaigns"
-            className="tap-target flex items-center gap-0.5 self-start text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="tap-target flex items-center gap-0.5 self-start text-small font-medium text-muted transition-colors hover:text-foreground"
           >
             See all campaigns
             <ChevronRight className="size-4" />
@@ -525,7 +525,7 @@ export function BrandDashboard({
                 />
               </ItemMedia>
               <ItemContent className="min-w-0">
-                <ItemTitle className="w-full text-small font-semibold">
+                <ItemTitle className="w-full text-small font-medium">
                   {/* Two lines: campaign names often differ only at the end ("season 4", "season 5"). */}
                   <span className="line-clamp-2 min-w-0">{c.title}</span>
                 </ItemTitle>
@@ -540,7 +540,7 @@ export function BrandDashboard({
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
-                <ChevronRight className="size-4 text-muted-foreground" />
+                <ChevronRight className="size-4 text-muted" />
               </ItemActions>
             </Link>
           </Item>
@@ -576,12 +576,12 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
   return (
     <article
       aria-labelledby="budget-now"
-      className="flex flex-col gap-4 rounded-card bg-card p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-card bg-surface p-4"
     >
       <div className="flex items-center gap-1.5">
         <h2
           id="budget-now"
-          className="text-subhead leading-6 font-semibold tracking-[-0.01em]"
+          className="text-subhead leading-6 font-semibold "
         >
           Budget right now
         </h2>
@@ -603,7 +603,7 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
               key={x.label}
               className="flex items-baseline justify-between gap-3"
             >
-              <dt className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
+              <dt className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
                 <span
                   aria-hidden
                   className={cn("size-2 shrink-0 rounded-full", x.dot)}
@@ -617,14 +617,14 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
           ))}
         </dl>
       </div>
-      <div className="mt-auto flex flex-col gap-3 border-t border-hairline pt-4 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
+      <div className="mt-auto flex flex-col gap-3 border-t border-separator pt-4 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
         <p className="text-small">
           {b.runwayDays === null ? (
             "No spend this week, so no pace to project yet."
           ) : (
             <>
               Lasts about{" "}
-              <span className="font-semibold">{b.runwayDays} more days</span>.
+              <span className="font-medium">{b.runwayDays} more days</span>.
             </>
           )}
         </p>
@@ -641,8 +641,8 @@ function BudgetNow({ budgets: b }: { budgets: LiveBudgets }) {
 }
 
 // One number in Campaign health: label, value and its trend line. Phones and tablets show one small
-// badge and keep everything else one tap away (the whole card opens the bottom drawer). Desktop shows
-// four separate cards, the trend line beside the number at a fixed width (never stretched), and the
+// badge and keep everything else one tap away (the whole box opens the bottom drawer). Desktop shows
+// four grey boxes in one card, the trend line beside the number at a fixed width (never stretched), and the
 // supporting lines at the bottom; a click opens the same details in a small panel, and the ⓘ shows
 // the definition on hover.
 function MetricCard({
@@ -668,15 +668,15 @@ function MetricCard({
   const isMobile = useIsMobile();
   const lines = details.filter((l): l is string => Boolean(l));
   return (
-    <article className="relative flex min-w-0 flex-col gap-2 rounded-card bg-card p-3.5 transition-colors hover:bg-muted/40 sm:p-4 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-4">
+    <article className="relative flex min-w-0 flex-col gap-2 rounded-inner bg-surface-secondary p-3.5 transition-colors hover:bg-surface-tertiary sm:p-4 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-4">
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${label}: details`}
-        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-focus/50 focus-visible:ring-inset"
       />
       <div className="pointer-events-none relative flex min-w-0 items-center gap-1.5 lg:col-span-2">
-        <h3 className="truncate text-small text-muted-foreground">{label}</h3>
+        <h3 className="truncate text-small text-muted">{label}</h3>
         <span className="pointer-events-auto inline-flex">
           <InfoTip label={label} decorative={isMobile}>
             {info}
@@ -684,7 +684,7 @@ function MetricCard({
         </span>
       </div>
       <div className="pointer-events-none relative flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
-        <p className="truncate text-stat font-semibold tracking-[-0.02em] tabular-nums">
+        <p className="truncate text-stat font-semibold tabular-nums">
           {value}
         </p>
         {badge && <span className="lg:hidden">{badge}</span>}
@@ -747,7 +747,7 @@ function ChangeLine({
 }) {
   if (share === null || !Number.isFinite(share))
     return (
-      <span className="text-muted-foreground">Nothing to compare yet</span>
+      <span className="text-muted">Nothing to compare yet</span>
     );
   const up = share >= 0;
   const Arrow = up ? TrendUp : TrendDown;
@@ -756,13 +756,13 @@ function ChangeLine({
       <Arrow
         className={cn(
           "size-3.5",
-          !neutral && up ? "text-success" : "text-muted-foreground",
+          !neutral && up ? "text-success-soft-foreground" : "text-muted",
         )}
       />
       <span className="font-medium tabular-nums">
         {Math.abs(Math.round(share * 100))}%
       </span>
-      <span className="text-muted-foreground">vs before</span>
+      <span className="text-muted">vs before</span>
     </span>
   );
 }
@@ -799,14 +799,7 @@ function changeSentence(
   return share >= 0 ? `Up ${pct}% on ${before}.` : `Down ${pct}% on ${before}.`;
 }
 
-// Bionis's insight card: a soft tint of the card's colour fading down from the header, then rows.
-const TINT = {
-  muted:
-    "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--foreground)_6%,var(--card))_0%,var(--card)_110px)]",
-  info: "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--info)_10%,var(--card))_0%,var(--card)_110px)]",
-  success:
-    "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--success)_10%,var(--card))_0%,var(--card)_110px)]",
-} as const;
+type Tint = "muted" | "info" | "success";
 
 function ListCard({
   tint,
@@ -816,7 +809,7 @@ function ListCard({
   footer,
   children,
 }: {
-  tint: keyof typeof TINT;
+  tint: Tint;
   icon: React.ReactNode;
   title: string;
   className?: string;
@@ -827,16 +820,14 @@ function ListCard({
     <section
       aria-label={title}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-card border border-card-border p-4",
-        TINT[tint],
+        // HeroUI Card: a plain white surface with a quiet title (no tint, no icon tile).
+        "flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4",
         className,
       )}
     >
-      <div className="flex items-center gap-2">
-        <IconTile tone={tint} size="sm" className="size-7 [&_svg]:size-4">
-          {icon}
-        </IconTile>
-        <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">
+      <div className="flex items-center gap-2 text-muted [&_svg]:size-4" data-tint={tint}>
+        {icon}
+        <h2 className="text-small font-medium text-foreground">
           {title}
         </h2>
       </div>

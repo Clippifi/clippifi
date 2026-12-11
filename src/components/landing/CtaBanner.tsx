@@ -14,7 +14,7 @@ export default function CtaBanner({ privateBeta = false }: { privateBeta?: boole
             <Eye className="h-6 w-6" />
           </span>
           <div>
-            <h3 className="text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
+            <h3 className="text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">
               Your next clip could pay for itself.
             </h3>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -43,7 +43,7 @@ function WaitlistBanner() {
           <Eye className="h-6 w-6" />
         </span>
         <div>
-          <h3 className="text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">We&apos;re in private beta.</h3>
+          <h3 className="text-xl font-semibold text-slate-900 sm:text-2xl dark:text-white">We&apos;re in private beta.</h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Clippifi is open to invited creators and brands for now. Join the waitlist and we&apos;ll email you when there&apos;s a spot.
           </p>

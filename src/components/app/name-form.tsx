@@ -9,7 +9,7 @@ import { useTabState } from "@/hooks/use-tab-state";
 import { authClient } from "@/lib/auth-client";
 import { NAME_MAX, cleanName, nameProblem } from "@/lib/display-name";
 
-const fieldClass = "h-11 w-full rounded-inner border-hairline bg-transparent px-3.5 text-body dark:bg-transparent";
+const fieldClass = "h-11 w-full rounded-inner border-separator bg-transparent px-3.5 text-body dark:bg-transparent";
 
 /**
  * One name field. "welcome": right after the first email-code sign-in (Continue, or Skip for now).
@@ -49,7 +49,7 @@ export function NameForm({ mode, current = "" }: { mode: "welcome" | "settings";
   return (
     <form onSubmit={save} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-2">
-        <label htmlFor={`name-${mode}`} className="text-small font-semibold">
+        <label htmlFor={`name-${mode}`} className="text-small font-medium">
           {mode === "welcome" ? "Your name" : "Name"}
         </label>
         <Input
@@ -64,7 +64,7 @@ export function NameForm({ mode, current = "" }: { mode: "welcome" | "settings";
           className={fieldClass}
         />
         {/* Space kept for the one line, so nothing jumps. */}
-        <p id={`name-${mode}-note`} aria-live="polite" className={showProblem ? "min-h-[1.125rem] text-caption text-destructive" : "min-h-[1.125rem] text-caption text-muted-foreground"}>
+        <p id={`name-${mode}-note`} aria-live="polite" className={showProblem ? "min-h-[1.125rem] text-caption text-danger" : "min-h-[1.125rem] text-caption text-muted"}>
           {showProblem ? problem : "Your name or the name you post under."}
         </p>
       </div>

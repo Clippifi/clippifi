@@ -1,34 +1,37 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Brand color: Clippifi yellow #FFE873 (400). It is light, so use it as a fill with
- * charcoal text on top; for yellow text on light backgrounds use 600 or darker
- * (700+ for small text). Nothing else in the app hard-codes the brand color.
+ * Design base: HeroUI v3 (2026-12-11, private-docs/heroui-kit). HeroUI's own tokens and component
+ * classes come from @heroui/styles; below are only our choices on top of it:
+ *   accent = charcoal (primary buttons, selection, focus), brand yellow #FFE873 only for money
+ *   actions (fund, withdraw, submit, join), info blue for neutral notices.
+ * Type follows HeroUI (Tailwind's scale): 14px for interface text, 12px small, semibold headings.
  */
 @theme {
-  /* Type scale (DESIGN.md → Type). Phone sizes here; one step up from 768px below. Use these,
-     not raw pixel sizes, so small text stays small and the hierarchy reads at a glance. */
-  --text-fine: 0.6875rem;
-  --text-fine--line-height: 0.9375rem;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1rem;
-  --text-small: 0.8125rem;
-  --text-small--line-height: 1.125rem;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.25rem;
-  --text-subhead: 1rem;
-  --text-subhead--line-height: 1.375rem;
-  /* Headings and key numbers: calmer on phones so screens breathe, full size from 768px. */
-  --text-section: 1rem;
-  --text-section--line-height: 1.375rem;
-  --text-stat: 1.25rem;
-  --text-stat--line-height: 1.625rem;
-  --text-page: 1.375rem;
-  --text-page--line-height: 1.75rem;
+  /* Our text names, HeroUI sizes. One scale for every screen width. */
+  --text-fine: 0.75rem; /* 12 / 16: badges, tiny labels */
+  --text-fine--line-height: 1rem;
+  --text-caption: 0.75rem; /* 12 / 20: body xs, metadata */
+  --text-caption--line-height: 1.25rem;
+  --text-small: 0.875rem; /* 14 / 20: body sm, most interface text */
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.875rem; /* 14 / 24: paragraphs */
+  --text-body--line-height: 1.5rem;
+  --text-subhead: 1rem; /* 16 / 24: heading 6, card titles that lead */
+  --text-subhead--line-height: 1.5rem;
+  --text-section: 1.125rem; /* 18 / 28: heading 5, sections */
+  --text-section--line-height: 1.75rem;
+  --text-stat: 1.125rem; /* 18 / 28: numbers in stat boxes (small boxes, many per row) */
+  --text-stat--line-height: 1.75rem;
+  --text-hero: 2.25rem; /* 36 / 40: heading 1, the ONE main number on a screen (e.g. above a chart) */
+  --text-hero--line-height: 2.5rem;
+  --text-page: 1.5rem; /* 24 / 32: page titles */
+  --text-page--line-height: 2rem;
 
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
@@ -43,155 +46,55 @@
   --color-brand-950: #2e2305;
 }
 
-/*
- * Clippifi tokens (see DESIGN.md). Surfaces, not borders: three layers that differ only
- * by shade (page --background, raised --card, inner blocks and tracks --muted). Borders
- * are near-invisible and used only on inputs and table dividers. Charcoal for neutral
- * actions and text, brand yellow only for core brand actions, green only for money.
- */
 :root {
-  --radius: 0.625rem;
-  /* Surfaces */
-  --background: #f2f2f2;
-  --foreground: #252525;
-  --card: #ffffff;
-  --card-foreground: #252525;
-  --popover: #ffffff;
-  --popover-foreground: #252525;
-  /* Actions */
-  --primary: #252525;
-  --primary-foreground: #ffffff;
-  --secondary: #efefef;
-  --secondary-foreground: #252525;
-  --muted: #efefef;
-  --muted-foreground: #626262;
-  --accent: #efefef;
-  --accent-foreground: #252525;
+  /* HeroUI tokens we set */
+  --accent: var(--eclipse);
+  --accent-foreground: var(--snow);
+  --focus: color-mix(in oklab, var(--eclipse) 55%, transparent);
+  /* Page a step whiter than HeroUI's 0.97 (user, 2026-12-11): white cards keep their surface shadow,
+     and the grey inner boxes and fills stand out more against it. */
+  --background: oklch(0.985 0 0);
+  /* Ours */
   --brand: var(--color-brand-400);
-  --brand-foreground: #252525;
-  /* Meaning */
-  --success: #1a8f4c;
-  --success-muted: #e3f5ea;
-  --warning: #a35b00;
-  --warning-muted: #fff1d6;
-  --destructive: #d70015;
-  --destructive-muted: #ffe8e8;
-  --info: #0a64d8;
-  --info-muted: #e5efff;
-  /* Lines and focus */
-  --border: rgb(37 37 37 / 7%);
-  --hairline: rgb(37 37 37 / 12%);
-  --input: #efefef;
-  /* Controls (search, switches, fields) sit one step darker than the surface under them:
-     this on the grey page; inside cards and dialogs the rule below swaps in --muted. */
-  --field: #e6e6e6;
-  /* Soft outline round every card, so parts read as parts (white on grey alone is too faint). */
-  --card-border: #e0e0e0;
-  --ring: rgb(37 37 37 / 45%); /* focus rings: soft charcoal; yellow is kept for core brand actions */
-  /* Charts */
-  --chart-1: #252525;
+  --brand-hover: var(--color-brand-500);
+  --brand-foreground: var(--eclipse);
+  --info: oklch(0.58 0.17 254);
+  --info-soft: color-mix(in oklab, var(--info) 12%, transparent);
+  --info-soft-foreground: color-mix(in oklab, var(--info) 75%, var(--foreground) 25%);
+  --chart-1: var(--foreground);
   --chart-2: var(--color-brand-500);
-  --chart-3: #1a8f4c;
-  --chart-4: #0a64d8;
-  --chart-5: #ababab;
-  /* Sidebar */
-  --sidebar: #f2f2f2;
-  --sidebar-foreground: #252525;
-  --sidebar-primary: #252525;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8e8e8;
-  --sidebar-accent-foreground: #252525;
-  /* The one structural line: a faint divider between the sidebar and the content. */
-  --sidebar-border: rgb(37 37 37 / 6%);
-  --sidebar-ring: var(--color-brand-500);
+  --chart-3: var(--success);
+  --chart-4: var(--info);
+  --chart-5: var(--muted);
+  /* Sidebar (shadcn sidebar part): HeroUI's page grey, selection in default grey */
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-foreground);
+  --sidebar-accent: var(--default);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--separator);
+  --sidebar-ring: var(--focus);
 }
 
 .dark {
-  /* Lifted, desaturated dark: soft charcoal layers, never pure black or pure white. */
-  --background: #1c1c1c;
-  --foreground: #ededed;
-  --card: #2a2a2a;
-  --card-foreground: #ededed;
-  --popover: #323232;
-  --popover-foreground: #ededed;
-  --primary: #ededed;
-  --primary-foreground: #1c1c1c;
-  --secondary: #363636;
-  --secondary-foreground: #ededed;
-  --muted: #363636;
-  --muted-foreground: #a3a3a3;
-  --accent: #333333;
-  --accent-foreground: #ededed;
-  --brand: var(--color-brand-400);
-  --brand-foreground: #1c1c1c;
-  --success: #4cc77a;
-  --success-muted: rgb(76 199 122 / 15%);
-  --warning: #f2b24c;
-  --warning-muted: rgb(242 178 76 / 15%);
-  --destructive: #f06a5e;
-  --destructive-muted: rgb(240 106 94 / 15%);
-  --info: #5aa2f0;
-  --info-muted: rgb(90 162 240 / 15%);
-  --border: rgb(255 255 255 / 7%);
-  --hairline: rgb(255 255 255 / 13%);
-  --input: #363636;
-  --field: #303030;
-  --card-border: rgb(255 255 255 / 8%);
-  --ring: rgb(237 237 237 / 50%);
-  --chart-1: #ededed;
-  --chart-2: var(--color-brand-400);
-  --chart-3: #4cc77a;
-  --chart-4: #5aa2f0;
-  --chart-5: #737373;
-  --sidebar: #1c1c1c;
-  --sidebar-foreground: #ededed;
-  --sidebar-primary: #ededed;
-  --sidebar-primary-foreground: #1c1c1c;
-  --sidebar-accent: #2e2e2e;
-  --sidebar-accent-foreground: #ededed;
-  --sidebar-border: rgb(255 255 255 / 6%);
-  --sidebar-ring: var(--color-brand-400);
+  --accent: var(--snow);
+  --accent-foreground: var(--eclipse);
+  --focus: color-mix(in oklab, var(--snow) 55%, transparent);
+  --brand-foreground: var(--eclipse);
+  --info: oklch(0.7 0.13 252);
 }
 
 @theme inline {
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-inter);
-  /* Elevation: cards are flat with a hairline; only floating things get shadow */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
-  --shadow-float: 0 8px 30px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 6%);
-  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
-  --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --color-success-muted: var(--success-muted);
-  --color-warning: var(--warning);
-  --color-warning-muted: var(--warning-muted);
-  --color-destructive-muted: var(--destructive-muted);
   --color-info: var(--info);
-  --color-info-muted: var(--info-muted);
-  --color-border: var(--border);
-  --color-hairline: var(--hairline);
-  --color-input: var(--field);
-  --color-field: var(--field);
-  --color-card-border: var(--card-border);
-  --color-ring: var(--ring);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -205,18 +108,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  /* The shape rule lives here (DESIGN.md → Shape). No box is ever rounder than a card:
-     the larger steps are capped, so components added later can't bring in bubbles. */
-  --radius-card: 12px;
-  --radius-inner: 10px;
-  --radius-thumb: 8px;
-  --radius-xl: var(--radius-card);
-  --radius-2xl: var(--radius-card);
-  --radius-3xl: var(--radius-card);
-  --radius-4xl: var(--radius-card);
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* Box shapes in HeroUI's radius scale (base 8px): cards 24, blocks inside them 16, thumbnails 12. */
+  --radius-card: calc(var(--radius) * 3);
+  --radius-inner: calc(var(--radius) * 2);
+  --radius-thumb: calc(var(--radius) * 1.5);
 }
 
 html {
@@ -293,14 +190,16 @@ body {
   }
 }
 
-/* The placeholder shimmer (ui/skeleton.tsx): one highlight for the whole screen. */
+/* The placeholder shimmer (ui/skeleton.tsx): HeroUI's skeleton colour (surface-tertiary) and its
+   single synchronised sweep. The highlight is drawn against the viewport, so every block on the
+   screen lights up as one wave instead of each pulsing on its own. */
 .skeleton-shimmer {
-  --skeleton-highlight: rgb(255 255 255 / 0.64);
-  background: linear-gradient(120deg, transparent 40%, var(--skeleton-highlight), transparent 60%) var(--muted) 0 0 / 200% 100% fixed;
+  --skeleton-highlight: rgb(255 255 255 / 0.5);
+  background: linear-gradient(110deg, transparent 40%, var(--skeleton-highlight), transparent 60%) var(--surface-tertiary) 0 0 / 200% 100% fixed;
   animation: skeleton-sweep 1.8s linear infinite;
 }
 .dark .skeleton-shimmer {
-  --skeleton-highlight: rgb(255 255 255 / 0.05);
+  --skeleton-highlight: rgb(255 255 255 / 0.06);
 }
 @keyframes skeleton-sweep {
   from {
@@ -470,7 +369,7 @@ body {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-focus/50;
   }
   body {
     @apply bg-background text-foreground;
@@ -484,28 +383,6 @@ body {
 @keyframes featured-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
-}
-
-/* Type scale, from tablet up: each step one size larger than on phones. */
-@media (width >= 48rem) {
-  :root {
-    --text-fine: 0.75rem;
-    --text-fine--line-height: 1rem;
-    --text-caption: 0.8125rem;
-    --text-caption--line-height: 1.125rem;
-    --text-small: 0.875rem;
-    --text-small--line-height: 1.25rem;
-    --text-body: 0.9375rem;
-    --text-body--line-height: 1.375rem;
-    --text-subhead: 1.0625rem;
-    --text-subhead--line-height: 1.5rem;
-    --text-section: 1.25rem;
-    --text-section--line-height: 1.75rem;
-    --text-stat: 1.625rem;
-    --text-stat--line-height: 2rem;
-    --text-page: 1.75rem;
-    --text-page--line-height: 2.125rem;
-  }
 }
 
 /* Small text links ("See all", "Show more"): a larger invisible tap area around the same
@@ -602,17 +479,10 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
   appearance: none;
 }
 
-/* One step darker than the surface: inside white cards, dialogs, drawers and menus a control
-   uses the inner-box grey; on the page it keeps the darker --field (DESIGN.md → Colour). */
-:where(.bg-card, .bg-popover, [data-slot="card"], [data-slot="dialog-content"], [data-slot="drawer-content"],
-  [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"]) {
-  --field: var(--muted);
-}
-
-/* Every card surface gets the soft outline (DESIGN.md → Surfaces). In the base layer with no
-   specificity, so a card that sets its own border (border-hairline, border-0) keeps it. */
+/* HeroUI surfaces: white panels on the grey page carry HeroUI's surface shadow (a 1px ring plus a
+   1px drop) instead of a border. Base layer, no specificity, so a panel can still opt out. */
 @layer base {
-  :where(.rounded-card.bg-card, [data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"]) {
-    border: 1px solid var(--card-border);
+  :where(.rounded-card.bg-surface, .rounded-inner.bg-surface) {
+    box-shadow: var(--surface-shadow);
   }
 }

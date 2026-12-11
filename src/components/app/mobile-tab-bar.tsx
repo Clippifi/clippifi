@@ -25,7 +25,7 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="relative flex items-center gap-1 rounded-full bg-card/75 p-1.5 shadow-[0_8px_32px_rgb(0_0_0/0.14),0_1px_3px_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/0.55)] ring-1 ring-white/50 backdrop-blur-2xl backdrop-saturate-150 dark:bg-card/65 dark:shadow-[0_8px_32px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.08)] dark:ring-white/10">
+      <ul className="relative flex items-center gap-1 rounded-full bg-surface/75 p-1.5 shadow-[0_8px_32px_rgb(0_0_0/0.14),0_1px_3px_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/0.55)] ring-1 ring-white/50 backdrop-blur-2xl backdrop-saturate-150 dark:bg-surface/65 dark:shadow-[0_8px_32px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.08)] dark:ring-white/10">
         {NAV[mode].map(({ title, href, icon: Icon, count }) => {
           const active = isActive(href, pathname);
           return (
@@ -42,7 +42,7 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
                 }}
                 className={cn(
                   "relative flex size-11 items-center justify-center rounded-full transition-colors duration-150",
-                  active ? "text-foreground" : "text-muted-foreground active:text-foreground",
+                  active ? "text-foreground" : "text-muted active:text-foreground",
                 )}
               >
                 {active && (
@@ -69,7 +69,7 @@ export function MobileTabBar({ mode, reviewCount = 0 }: { mode: AppMode; reviewC
             onClick={() => setOpenMobile(true)}
             aria-label="Open menu"
             aria-expanded={openMobile}
-            className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 active:text-foreground"
+            className="flex size-11 items-center justify-center rounded-full text-muted transition-colors duration-150 active:text-foreground"
           >
             <Menu className="size-[1.375rem]" />
           </button>

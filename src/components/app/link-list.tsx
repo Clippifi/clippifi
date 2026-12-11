@@ -64,12 +64,12 @@ export function LinkList({
         const last = i === rows.length - 1;
         const rowId = i === 0 ? id : `${id}-${i}`;
         return (
-          <InputGroup key={i} className="h-11 rounded-inner border-hairline bg-transparent dark:bg-transparent">
+          <InputGroup key={i} className="h-11 rounded-inner border-separator bg-transparent dark:bg-transparent">
             <InputGroupAddon className="pl-3.5">
               {service ? (
                 createElement(ServiceIcons[service], { className: cn("size-5", TINT[service]), "aria-label": SERVICE_NAME[service] })
               ) : (
-                <LinkIcon className="size-4.5 text-muted-foreground" />
+                <LinkIcon className="size-4.5 text-muted" />
               )}
             </InputGroupAddon>
             <InputGroupInput
@@ -94,7 +94,7 @@ export function LinkList({
               {...(i === 0 ? invalid : {})}
             />
             <InputGroupAddon align="inline-end" className="gap-1 pr-1.5">
-              {service && <span className="hidden pr-1 text-caption text-muted-foreground sm:inline">{SERVICE_NAME[service]}</span>}
+              {service && <span className="hidden pr-1 text-caption text-muted sm:inline">{SERVICE_NAME[service]}</span>}
               {valid && !service && (
                 <input
                   aria-label={`Name for link ${i + 1}`}
@@ -104,11 +104,11 @@ export function LinkList({
                   onChange={(e) => update(i, { label: e.target.value })}
                   // The addon focuses the link box when clicked; keep focus here instead.
                   onClick={(e) => e.stopPropagation()}
-                  className="h-8 w-24 rounded-thumb bg-muted px-2.5 text-small outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50 sm:w-32"
+                  className="h-8 w-24 rounded-field bg-field px-2.5 text-sm text-field-foreground shadow-field outline-none placeholder:text-field-placeholder focus-visible:ring-2 focus-visible:ring-focus sm:w-32"
                 />
               )}
               {rows.length > 1 && (
-                <InputGroupButton size="icon-sm" aria-label={`Remove link ${i + 1}`} title="Remove link" onClick={() => remove(i)} className="rounded-full text-muted-foreground">
+                <InputGroupButton size="icon-sm" aria-label={`Remove link ${i + 1}`} title="Remove link" onClick={() => remove(i)} className="rounded-full text-muted">
                   <Trash className="size-4" />
                 </InputGroupButton>
               )}
@@ -135,12 +135,12 @@ export function LinkBadge({ url, label }: LinkItem) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-muted pr-3.5 pl-2.5 text-small font-medium transition-colors hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_7%)] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-default pr-3.5 pl-2.5 text-small font-medium transition-colors hover:bg-[color-mix(in_oklch,var(--default),var(--foreground)_7%)] focus-visible:ring-2 focus-visible:ring-focus/50 focus-visible:outline-none"
     >
       {service ? (
         createElement(ServiceIcons[service], { className: cn("size-4.5 shrink-0", TINT[service]) })
       ) : (
-        <LinkIcon className="size-4 shrink-0 text-muted-foreground" />
+        <LinkIcon className="size-4 shrink-0 text-muted" />
       )}
       <span className="truncate">{name}</span>
     </a>

@@ -54,7 +54,7 @@ export function TypesPicker({
       role="combobox"
       aria-expanded={open}
       aria-haspopup="listbox"
-      className={cn(fieldClass, "flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left", picked.length === 0 && "text-muted-foreground")}
+      className={cn(fieldClass, "flex min-h-11 w-full items-center gap-2.5 border px-3.5 py-2 text-left", picked.length === 0 && "text-muted")}
       {...invalid}
     >
       <span className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
@@ -67,7 +67,7 @@ export function TypesPicker({
               </span>
             ))}
       </span>
-      <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+      <ChevronDown className="size-4 shrink-0 text-muted" />
     </button>
   );
 
@@ -78,7 +78,7 @@ export function TypesPicker({
           const on = value.includes(t.value);
           return (
             <CommandItem key={t.value} value={t.label} aria-checked={on} onSelect={() => toggle(t.value)}>
-              <TypeIcon type={t.value} className="text-muted-foreground" />
+              <TypeIcon type={t.value} className="text-muted" />
               <span className="flex-1">{t.label}</span>
               <Check className={cn("size-4", !on && "invisible")} />
             </CommandItem>

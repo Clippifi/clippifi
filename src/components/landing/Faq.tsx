@@ -39,7 +39,7 @@ export default function Faq() {
     <section id="faq" className="scroll-mt-20 bg-white py-20 dark:bg-[#0a0a0a]">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-balance text-slate-900 sm:text-4xl dark:text-white">Questions</h2>
+          <h2 className="text-3xl font-semibold text-balance text-slate-900 sm:text-4xl dark:text-white">Questions</h2>
           <p className="mt-3 text-slate-500 dark:text-slate-400">
             The full rules are in our <Link href="/terms" className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white">Terms</Link> and{" "}
             <Link href="/refund-policy" className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white">Refund &amp; Payout Policy</Link>.

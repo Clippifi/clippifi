@@ -77,27 +77,27 @@ export function BillingView({ today }: { today: string }) {
       </MoneyHero>
 
       <section aria-labelledby="billing-list" className="flex flex-col gap-3">
-        <h2 id="billing-list" className="text-subhead leading-6 font-semibold tracking-[-0.01em]">
+        <h2 id="billing-list" className="text-subhead leading-6 font-semibold ">
           Credits and withdrawals
         </h2>
         {entries.length === 0 ? (
-          <div className="rounded-card bg-card">
+          <div className="rounded-card bg-surface">
             <EmptyState icon={<Wallet />} title="No credit yet" description="When you end a campaign, its unspent budget comes here." />
           </div>
         ) : (
-          <ul className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
+          <ul className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
             {entries.map((e) => (
               <li key={e.id} className="flex items-center gap-3 py-3.5">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-body font-semibold">{e.title}</span>
-                  <span className="block text-caption text-muted-foreground tabular-nums">
+                  <span className="block truncate text-body font-medium">{e.title}</span>
+                  <span className="block text-caption text-muted tabular-nums">
                     {formatDate(new Date(e.at))}
                     {e.status === "pending" && " · after review, 5 business days"}
                     {e.status === "on_its_way" && " · 5 business days"}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className={cn("text-body font-semibold tabular-nums", e.amountCents > 0 && "text-success")}>
+                  <span className={cn("text-body font-semibold tabular-nums", e.amountCents > 0 && "text-success-soft-foreground")}>
                     {e.amountCents > 0 ? "+" : "−"}
                     {formatUSD(Math.abs(e.amountCents))}
                   </span>
@@ -109,7 +109,7 @@ export function BillingView({ today }: { today: string }) {
         )}
       </section>
 
-      <p className="text-caption text-muted-foreground">
+      <p className="text-caption text-muted">
         Questions about a payment?{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline-offset-4 hover:underline">
           Contact Clippifi
@@ -169,11 +169,11 @@ function WithdrawDialog({ bank, creditCents, onClose, onWithdraw }: { bank: stri
       }
     >
       <div className="flex flex-col gap-2">
-        <label htmlFor="billing-withdraw-amount" className="text-small font-semibold">
+        <label htmlFor="billing-withdraw-amount" className="text-small font-medium">
           Amount in USD
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[1.25rem] font-semibold text-muted-foreground">$</span>
+          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-subhead font-semibold text-muted">$</span>
           <Input
             id="billing-withdraw-amount"
             inputMode="decimal"
@@ -182,14 +182,14 @@ function WithdrawDialog({ bank, creditCents, onClose, onWithdraw }: { bank: stri
             onChange={(e) => setText(e.target.value)}
             aria-invalid={Boolean(error) || undefined}
             aria-describedby="billing-withdraw-error"
-            className="h-14 rounded-inner border-hairline bg-transparent pr-20 pl-9 text-[1.375rem] font-semibold tabular-nums md:text-[1.375rem] dark:bg-transparent"
+            className="h-14 rounded-inner border-separator bg-transparent pr-20 pl-9 text-stat font-semibold tabular-nums md:text-stat dark:bg-transparent"
           />
           <Button variant="secondary" size="sm" onClick={() => setText((creditCents / 100).toFixed(2))} className="absolute top-1/2 right-2.5 -translate-y-1/2">
             Max
           </Button>
         </div>
         {/* Space kept for the error, so nothing jumps when it appears. */}
-        <p id="billing-withdraw-error" className="min-h-5 text-caption text-destructive">
+        <p id="billing-withdraw-error" className="min-h-5 text-caption text-danger">
           {error}
         </p>
       </div>

@@ -77,7 +77,7 @@ function ToggleGroupItem({
             variant: contextVariant || variant,
             size: contextSize || size,
           }),
-          'shrink-0 h-9 rounded-full border border-hairline px-3.5 text-[0.875rem] shadow-none focus:z-10 focus-visible:z-10 hover:bg-transparent hover:text-foreground data-[state=on]:border-transparent data-[state=on]:text-background data-[state=on]:hover:text-background [&_[data-count]]:tabular-nums [&_[data-count]]:opacity-60',
+          'shrink-0 h-8 rounded-3xl border border-border px-3 text-sm shadow-none focus:z-10 focus-visible:z-10 hover:bg-transparent hover:text-foreground data-[state=on]:border-transparent data-[state=on]:text-background data-[state=on]:hover:text-background [&_[data-count]]:tabular-nums [&_[data-count]]:opacity-60',
           className,
         )}
         {...props}

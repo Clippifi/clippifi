@@ -57,13 +57,13 @@ export function ActiveFilterChips({ filters, onChange }: { filters: DiscoverFilt
           type="button"
           onClick={() => onChange({ ...filters, [chip.key]: DEFAULT_FILTERS[chip.key] })}
           aria-label={`Remove filter: ${chip.label}`}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-2.5 pl-3.5 text-caption font-medium text-background outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-2.5 pl-3.5 text-caption font-medium text-background outline-none focus-visible:ring-2 focus-visible:ring-focus/50"
         >
           {chip.label}
           <Close className="size-3.5" />
         </button>
       ))}
-      <Button variant="link" size="sm" onClick={() => onChange(DEFAULT_FILTERS)} className="px-1 text-muted-foreground">
+      <Button variant="link" size="sm" onClick={() => onChange(DEFAULT_FILTERS)} className="px-1 text-muted">
         Clear all
       </Button>
     </div>
@@ -126,17 +126,17 @@ export function FiltersSheet({
           value={filters.sort}
           onValueChange={(v) => set("sort", v as SortOrder)}
           aria-label="Sort by"
-          className="grid-cols-1 gap-0 divide-y divide-hairline overflow-hidden rounded-inner border border-hairline"
+          className="grid-cols-1 gap-0 divide-y divide-separator overflow-hidden rounded-inner bg-surface shadow-surface"
         >
           {SORT_OPTIONS.map((o) => (
             <label
               key={o.value}
-              className="flex min-w-0 cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors has-data-[state=checked]:bg-muted/70"
+              className="flex min-w-0 cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors has-data-[state=checked]:bg-default/70"
             >
               <RadioGroupItem value={o.value} />
               <span className="min-w-0">
                 <span className="block text-body font-medium">{o.label}</span>
-                <span className="block text-caption text-muted-foreground">{o.hint}</span>
+                <span className="block text-caption text-muted">{o.hint}</span>
               </span>
             </label>
           ))}
@@ -149,7 +149,7 @@ export function FiltersSheet({
 function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2.5">
-      <h3 className="text-small font-semibold">{title}</h3>
+      <h3 className="text-small font-medium">{title}</h3>
       {children}
     </section>
   );

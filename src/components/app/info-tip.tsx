@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const triggerClass =
-  "tap-target relative inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+  "tap-target relative inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus/50";
 
 // The full definition behind a number: an ⓘ beside its label. Desktop: a small popover on hover
 // (or click). Phones have no hover, so there it opens our bottom drawer instead, the way iOS
@@ -18,7 +18,7 @@ export function InfoTip({ label, decorative, children }: { label: string; decora
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
 
-  if (decorative) return <Info aria-hidden className="size-4 shrink-0 text-muted-foreground" />;
+  if (decorative) return <Info aria-hidden className="size-4 shrink-0 text-muted" />;
 
   if (isMobile) {
     return (
@@ -36,7 +36,7 @@ export function InfoTip({ label, decorative, children }: { label: string; decora
             </Button>
           }
         >
-          <p className="text-body text-muted-foreground">{children}</p>
+          <p className="text-body text-muted">{children}</p>
         </ResponsiveDialog>
       </>
     );
@@ -53,8 +53,8 @@ export function InfoTip({ label, decorative, children }: { label: string; decora
         <Info className="size-4" />
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-72 text-small leading-5">
-        <p className="font-semibold">{label}</p>
-        <p className="text-muted-foreground">{children}</p>
+        <p className="font-medium">{label}</p>
+        <p className="text-muted">{children}</p>
       </PopoverContent>
     </Popover>
   );

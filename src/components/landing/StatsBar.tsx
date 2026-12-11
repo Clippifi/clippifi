@@ -21,7 +21,7 @@ export default function StatsBar() {
                 <Icon className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-base font-bold text-slate-900 sm:text-lg dark:text-white">{value}</p>
+                <p className="text-base font-semibold text-slate-900 sm:text-lg dark:text-white">{value}</p>
                 <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">{label}</p>
               </div>
             </div>

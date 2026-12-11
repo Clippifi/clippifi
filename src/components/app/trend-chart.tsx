@@ -58,7 +58,7 @@ export default function TrendChart({
     return (
       <ChartContainer config={config} className={cn("aspect-auto h-48 w-full", className)}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="var(--hairline)" strokeDasharray="3 4" />
+          <CartesianGrid vertical={false} stroke="var(--separator)" strokeDasharray="3 4" />
           <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={48} tickFormatter={dayLabel} />
           {tooltip}
           <Bar dataKey="value" fill="var(--color-value)" fillOpacity={0.28} radius={[4, 4, 0, 0]} isAnimationActive={false} />
@@ -75,7 +75,7 @@ export default function TrendChart({
             <stop offset="100%" stopColor="var(--color-value)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="var(--hairline)" strokeDasharray="3 4" />
+        <CartesianGrid vertical={false} stroke="var(--separator)" strokeDasharray="3 4" />
         <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={48} tickFormatter={dayLabel} />
         {tooltip}
         <Area isAnimationActive={false} dataKey="value" type="monotone" stroke="var(--color-value)" strokeWidth={2.5} fill={`url(#trend-fill-${unit})`} />

@@ -1,25 +1,31 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonCard, SkeletonChart, SkeletonHeader, SkeletonLine, SkeletonPage, SkeletonRow, SkeletonStat } from "@/components/app/skeletons";
 
-// The page's shape while it loads: the same boxes, chart and lists, so nothing jumps when it arrives.
-export default function AnalyticsLoading() {
+// Analytics while it loads: filters, the numbers, the big chart, then the top creators and videos.
+export default function Loading() {
   return (
-    <div className="flex flex-col gap-6 pt-2" aria-busy>
-      <Skeleton className="h-9 w-40" />
-      <div className="flex gap-2">
-        <Skeleton className="h-9 w-44 rounded-full" />
-        <Skeleton className="h-9 w-48 rounded-full" />
-        <Skeleton className="h-9 w-36 rounded-full" />
+    <SkeletonPage>
+      <SkeletonHeader />
+      <div className="flex flex-wrap gap-2">
+        <SkeletonLine className="h-9 w-36 rounded-full" />
+        <SkeletonLine className="h-9 w-44 rounded-full" />
+        <SkeletonLine className="h-9 w-32 rounded-full" />
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-32 rounded-inner" />
+      <SkeletonCard className="grid grid-cols-2 gap-3 p-3 sm:p-4 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <SkeletonStat key={i} />
+        ))}
+      </SkeletonCard>
+      <SkeletonChart />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        {Array.from({ length: 2 }, (_, i) => (
+          <SkeletonCard key={i}>
+            <SkeletonLine className="h-4 w-28" />
+            {Array.from({ length: 5 }, (_, j) => (
+              <SkeletonRow key={j} thumb={i === 0 ? "size-8 rounded-full" : "h-10 w-8"} />
+            ))}
+          </SkeletonCard>
         ))}
       </div>
-      <Skeleton className="h-80 rounded-card" />
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        <Skeleton className="h-96 rounded-card" />
-        <Skeleton className="h-96 rounded-card" />
-      </div>
-    </div>
+    </SkeletonPage>
   );
 }

@@ -22,9 +22,9 @@ function TagsInputList({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="tags-input-list"
       className={cn(
-        "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-inner border border-hairline bg-transparent px-2 py-1.5 text-body transition-shadow",
-        "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50",
-        "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive/20",
+        "flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-field bg-field shadow-field px-2 py-1.5 text-body transition-shadow",
+        "focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/50",
+        "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-danger/20",
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ function TagsInputInput({ className, ...props }: React.ComponentProps<typeof Tag
   return (
     <TagsInputPrimitive.Input
       data-slot="tags-input-input"
-      className={cn("h-8 min-w-24 flex-1 bg-transparent px-1.5 outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50", className)}
+      className={cn("h-8 min-w-24 flex-1 bg-transparent px-1.5 outline-hidden placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50", className)}
       {...props}
     />
   );
@@ -47,14 +47,14 @@ function TagsInputItem({ className, children, ...props }: React.ComponentProps<t
     <TagsInputPrimitive.Item
       data-slot="tags-input-item"
       className={cn(
-        "inline-flex h-8 max-w-[calc(100%-8px)] items-center gap-1 rounded-full bg-muted pr-1 pl-3 text-small font-medium outline-hidden",
-        "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:ring-2 data-highlighted:ring-ring/50",
+        "inline-flex h-8 max-w-[calc(100%-8px)] items-center gap-1 rounded-full bg-default pr-1 pl-3 text-small font-medium outline-hidden",
+        "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:ring-2 data-highlighted:ring-focus/50",
         className,
       )}
       {...props}
     >
       <TagsInputPrimitive.ItemText className="truncate">{children}</TagsInputPrimitive.ItemText>
-      <TagsInputPrimitive.ItemDelete className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-foreground/10 hover:text-foreground">
+      <TagsInputPrimitive.ItemDelete className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors after:absolute after:-inset-1.5 hover:bg-foreground/10 hover:text-foreground">
         <Close className="size-3.5" />
       </TagsInputPrimitive.ItemDelete>
     </TagsInputPrimitive.Item>

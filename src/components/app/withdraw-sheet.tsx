@@ -59,7 +59,7 @@ function blockLine(block: WithdrawBlock): string {
   }
 }
 
-const fieldClass = "h-11 w-full rounded-inner border-hairline bg-transparent px-3.5 text-body dark:bg-transparent";
+const fieldClass = "h-11 w-full rounded-inner border-separator bg-transparent px-3.5 text-body dark:bg-transparent";
 
 export function WithdrawSheet({
   open,
@@ -215,7 +215,7 @@ export function WithdrawSheet({
       {twoSteps && (current === "details" || current === "bank") && (
         <div className="flex items-center gap-3">
           <Progress value={stepOf * 50} aria-label={`Step ${stepOf} of 2`} className="h-1.5" />
-          <span className="shrink-0 text-caption text-muted-foreground tabular-nums">{stepOf} of 2</span>
+          <span className="shrink-0 text-caption text-muted tabular-nums">{stepOf} of 2</span>
         </div>
       )}
       <AnimatePresence mode="popLayout" initial={false} custom={direction}>
@@ -272,11 +272,11 @@ function AmountPanel({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <label htmlFor="withdraw-amount" className="text-small font-semibold">
+        <label htmlFor="withdraw-amount" className="text-small font-medium">
           Amount
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[1.25rem] font-semibold text-muted-foreground">$</span>
+          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-subhead font-semibold text-muted">$</span>
           <Input
             id="withdraw-amount"
             inputMode="decimal"
@@ -286,14 +286,14 @@ function AmountPanel({
             onChange={(e) => onText(e.target.value)}
             aria-invalid={Boolean(problem) || undefined}
             aria-describedby="withdraw-amount-note"
-            className="h-14 rounded-inner border-hairline bg-transparent pr-20 pl-9 text-[1.375rem] font-semibold tabular-nums md:text-[1.375rem] dark:bg-transparent"
+            className="h-14 rounded-inner border-separator bg-transparent pr-20 pl-9 text-stat font-semibold tabular-nums md:text-stat dark:bg-transparent"
           />
           <Button variant="secondary" size="sm" onClick={() => onText((availableCents / 100).toFixed(2))} className="absolute top-1/2 right-2.5 -translate-y-1/2">
             Max
           </Button>
         </div>
         {/* Space kept for the one line, so nothing jumps. */}
-        <p id="withdraw-amount-note" aria-live="polite" className={problem ? "min-h-[1.125rem] text-caption text-pretty text-destructive" : "min-h-[1.125rem] text-caption text-pretty text-muted-foreground"}>
+        <p id="withdraw-amount-note" aria-live="polite" className={problem ? "min-h-[1.125rem] text-caption text-pretty text-danger" : "min-h-[1.125rem] text-caption text-pretty text-muted"}>
           {problem ?? (firstTime ? "First time? We'll ask for your BVN and bank once. About 2 minutes." : "")}
         </p>
       </div>
@@ -345,29 +345,29 @@ function useQuote({ enabled, amountCents, ngnPerUsd, feeNaira }: { enabled: bool
 function Summary({ to, quote }: { to: string; quote: QuoteState }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <dl className="divide-y divide-hairline rounded-inner bg-muted text-small">
+      <dl className="divide-y divide-separator rounded-inner bg-surface-secondary text-small">
         <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
-          <dt className="text-muted-foreground">To</dt>
+          <dt className="text-muted">To</dt>
           <dd className="truncate">{to}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 px-3.5 py-3" aria-live="polite">
-          <dt className="text-muted-foreground">Arrives as</dt>
-          <dd className="text-subhead font-bold tabular-nums">
+          <dt className="text-muted">Arrives as</dt>
+          <dd className="text-subhead font-semibold tabular-nums">
             {quote.state === "ready" && quote.quote ? (
               formatNGN(quote.quote.naira)
             ) : quote.state === "error" ? (
-              <button type="button" onClick={quote.retry} className="text-small font-medium text-destructive underline-offset-4 hover:underline">
+              <button type="button" onClick={quote.retry} className="text-small font-medium text-danger underline-offset-4 hover:underline">
                 Couldn&apos;t get the rate. Try again.
               </button>
             ) : (
-              <span className="flex items-center gap-1.5 text-small font-normal text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-small font-normal text-muted">
                 <Spinner className="size-3.5 animate-spin" /> Getting the rate…
               </span>
             )}
           </dd>
         </div>
       </dl>
-      <p className="px-0.5 text-fine leading-4 text-pretty text-muted-foreground" aria-live="polite">
+      <p className="px-0.5 text-fine leading-4 text-pretty text-muted" aria-live="polite">
         {quote.updated ? (
           <span className="font-medium text-foreground">Rate updated. </span>
         ) : null}
@@ -413,17 +413,17 @@ function SendButton({ amountCents, disabled, quote, onSent }: { amountCents: num
 function DetailsPanel({ checking }: { checking: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body leading-[1.375rem] text-muted-foreground">
+      <p className="text-body leading-[1.375rem] text-muted">
         A quick check with our ID partner: your BVN, NIN and a selfie. You only do this once.
       </p>
-      <p className="flex min-h-6 items-center gap-2 text-small text-muted-foreground" aria-live="polite">
+      <p className="flex min-h-6 items-center gap-2 text-small text-muted" aria-live="polite">
         {checking && (
           <>
             <Spinner className="size-4 animate-spin" /> Checking your details…
           </>
         )}
       </p>
-      <p className="text-fine leading-4 text-muted-foreground">Kept safe. Only shared with our payment partner to send your money.</p>
+      <p className="text-fine leading-4 text-muted">Kept safe. Only shared with our payment partner to send your money.</p>
     </div>
   );
 }
@@ -467,7 +467,7 @@ function BankPanel({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <label className="text-small font-semibold" htmlFor="withdraw-bank">
+        <label className="text-small font-medium" htmlFor="withdraw-bank">
           Bank
         </label>
         <Select value={bank} onValueChange={setBank}>
@@ -484,7 +484,7 @@ function BankPanel({
         </Select>
       </div>
       <div className="flex flex-col gap-2">
-        <label htmlFor="withdraw-number" className="text-small font-semibold">
+        <label htmlFor="withdraw-number" className="text-small font-medium">
           Account number
         </label>
         <Input
@@ -500,20 +500,20 @@ function BankPanel({
         {/* The bank's name for the account, or why it can't be used. Space kept so nothing jumps. */}
         <div className="min-h-6" aria-live="polite">
           {complete && !name && (
-            <p className="flex items-center gap-2 text-small text-muted-foreground">
+            <p className="flex items-center gap-2 text-small text-muted">
               <Spinner className="size-4 animate-spin" /> Checking…
             </p>
           )}
           {name && own && (
-            <p className="flex items-center gap-2 text-small font-semibold">
-              <CheckCircle className="size-4 shrink-0 text-success" />
+            <p className="flex items-center gap-2 text-small font-medium">
+              <CheckCircle className="size-4 shrink-0 text-success-soft-foreground" />
               <span className="truncate">{name}</span>
             </p>
           )}
           {name && !own && (
-            <p className="text-small text-destructive">
+            <p className="text-small text-danger">
               Use a bank account in your name.{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted-foreground underline-offset-4 hover:underline">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted underline-offset-4 hover:underline">
                 Contact Clippifi
               </a>
             </p>

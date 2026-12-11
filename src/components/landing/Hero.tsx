@@ -27,7 +27,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
         <div className="max-w-xl">
-          <h1 className="animate-fade-in-up text-4xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+          <h1 className="animate-fade-in-up text-4xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
             Real views.
             <br />
             <Highlight>Real pay.</Highlight>

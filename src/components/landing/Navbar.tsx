@@ -32,7 +32,7 @@ export default function Navbar({ privateBeta = false }: { privateBeta?: boolean 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-2 shrink-0">
           <Logo className="h-8 w-8 transition-transform duration-200 group-hover:rotate-6" />
-          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Clippifi</span>
+          <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Clippifi</span>
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">
@@ -49,7 +49,7 @@ export default function Navbar({ privateBeta = false }: { privateBeta?: boolean 
               href={dashboardHref}
               className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${btnPrimary}`}
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[0.625rem] font-bold">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[0.625rem] font-semibold">
                 {initials}
               </span>
               Dashboard

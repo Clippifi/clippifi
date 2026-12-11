@@ -1,4 +1,4 @@
-import { Analytics, Clapperboard, Compass, Home, Megaphone, Receipt, Settings, Stamp, SwitchMode, Users, Wallet } from "@/components/icons";
+import { NavIcons as I } from "@/components/icons";
 
 // The app's sections, shared by the desktop sidebar and the phone tab bar. One account has
 // two modes (creator ↔ brand); each mode has its own sections and its own route root.
@@ -6,31 +6,31 @@ import { Analytics, Clapperboard, Compass, Home, Megaphone, Receipt, Settings, S
 export type AppMode = "creator" | "brand" | "admin";
 /** `count`: show a live number beside the item (Review: clips waiting for the brand).
  *  `group`: the sidebar's section heading the item sits under (phones show one flat bar). */
-export type NavItem = { title: string; href: string; icon: typeof Home; group: NavGroup; count?: "review" };
+export type NavItem = { title: string; href: string; icon: (typeof I)[keyof typeof I]; group: NavGroup; count?: "review" };
 export type NavGroup = "Overview" | "Manage" | "Account" | "Admin";
 
 export const creatorNav: NavItem[] = [
-  { title: "Home", href: "/c", icon: Home, group: "Overview" },
-  { title: "Discover", href: "/c/campaigns", icon: Compass, group: "Overview" },
-  { title: "My clips", href: "/c/clips", icon: Clapperboard, group: "Manage" },
-  { title: "Earnings", href: "/c/earnings", icon: Wallet, group: "Manage" },
-  { title: "Settings", href: "/c/settings", icon: Settings, group: "Account" },
+  { title: "Home", href: "/c", icon: I.home, group: "Overview" },
+  { title: "Discover", href: "/c/campaigns", icon: I.discover, group: "Overview" },
+  { title: "My clips", href: "/c/clips", icon: I.clips, group: "Manage" },
+  { title: "Earnings", href: "/c/earnings", icon: I.earnings, group: "Manage" },
+  { title: "Settings", href: "/c/settings", icon: I.settings, group: "Account" },
 ];
 
 export const brandNav: NavItem[] = [
-  { title: "Home", href: "/b", icon: Home, group: "Overview" },
-  { title: "Campaigns", href: "/b/campaigns", icon: Megaphone, group: "Overview" },
-  { title: "Analytics", href: "/b/analytics", icon: Analytics, group: "Overview" },
+  { title: "Home", href: "/b", icon: I.home, group: "Overview" },
+  { title: "Campaigns", href: "/b/campaigns", icon: I.campaigns, group: "Overview" },
+  { title: "Analytics", href: "/b/analytics", icon: I.analytics, group: "Overview" },
   // Every clip waiting on the brand, across campaigns. No number in the nav (user: not needed).
-  { title: "Submissions", href: "/b/submissions", icon: Stamp, group: "Manage" },
-  { title: "Billing", href: "/b/billing", icon: Receipt, group: "Account" },
-  { title: "Settings", href: "/b/settings", icon: Settings, group: "Account" },
+  { title: "Submissions", href: "/b/submissions", icon: I.submissions, group: "Manage" },
+  { title: "Billing", href: "/b/billing", icon: I.billing, group: "Account" },
+  { title: "Settings", href: "/b/settings", icon: I.settings, group: "Account" },
 ];
 
 // Admin (founders only, ADMIN_EMAILS). Slice 1 has the waitlist; the rest arrives with the engine.
 export const adminNav: NavItem[] = [
-  { title: "Waitlist", href: "/admin/waitlist", icon: Users, group: "Admin" },
-  { title: "Back to app", href: "/c", icon: SwitchMode, group: "Account" },
+  { title: "Waitlist", href: "/admin/waitlist", icon: I.users, group: "Admin" },
+  { title: "Back to app", href: "/c", icon: I.switchMode, group: "Account" },
 ];
 
 /** The sidebar's sections, in order, each with its items. */

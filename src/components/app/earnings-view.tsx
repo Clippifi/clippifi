@@ -92,7 +92,7 @@ export function EarningsView({
             value={formatUSD(summary.pendingCents)}
             hint={
               stuckCents > 0 ? (
-                <Link href="/c/clips?show=action" className="font-medium text-warning underline-offset-4 hover:underline">
+                <Link href="/c/clips?show=action" className="font-medium text-warning-soft-foreground underline-offset-4 hover:underline">
                   {formatUSD(stuckCents)} needs a fix
                 </Link>
               ) : (
@@ -126,7 +126,7 @@ export function EarningsView({
 
         {tab === "unlocking" ? (
           <section aria-label="When your money unlocks" className="flex flex-col gap-3">
-            <p className="text-small text-muted-foreground">Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.</p>
+            <p className="text-small text-muted">Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.</p>
             <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {byClip.map(({ clip, rounds: clipRounds }) => (
                 <li key={clip.id} className="min-w-0">
@@ -199,7 +199,7 @@ function RoundState({ round, now }: { round: EarningRound; now: Date }) {
 function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[]; now: Date }) {
   const campaign = getSampleCampaign(clip.campaignId);
   return (
-    <div className="flex h-full flex-col gap-3 rounded-card bg-card p-4">
+    <div className="flex h-full flex-col gap-3 rounded-card bg-surface p-4">
       <div className="flex items-center gap-3">
         <span
           className="flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-thumb text-white"
@@ -208,23 +208,23 @@ function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[];
           <Play className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold">{clip.title}</p>
-          <p className="truncate text-caption text-muted-foreground">{campaign?.brand.name}</p>
+          <p className="truncate text-body font-medium">{clip.title}</p>
+          <p className="truncate text-caption text-muted">{campaign?.brand.name}</p>
         </div>
       </div>
-      <ol className="divide-y divide-hairline rounded-inner border border-hairline">
+      <ol className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
         {rounds.map((round) => (
           <li
             key={round.id}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
           >
-            <span className="min-w-0 text-caption text-muted-foreground tabular-nums">
+            <span className="min-w-0 text-caption text-muted tabular-nums">
               <span className="font-medium text-foreground">Round {round.index}</span> · {short(round.startsAt)} – {short(round.endsAt)}
             </span>
             <span
               className={cn(
-                "col-start-2 row-start-1 text-right text-body font-bold tabular-nums sm:col-start-3 sm:w-20",
-                round.state === "reversed" && "text-muted-foreground line-through",
+                "col-start-2 row-start-1 text-right text-body font-semibold tabular-nums sm:col-start-3 sm:w-20",
+                round.state === "reversed" && "text-muted line-through",
               )}
             >
               {formatUSD(round.amountCents)}
@@ -249,12 +249,12 @@ const WITHDRAWAL_STATUS = {
 
 function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-5">
-      <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Withdrawals</h2>
+    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4">
+      <h2 className="text-subhead leading-6 font-semibold ">Withdrawals</h2>
       {withdrawals.length === 0 ? (
-        <p className="text-small text-muted-foreground">Your withdrawals will show up here.</p>
+        <p className="text-small text-muted">Your withdrawals will show up here.</p>
       ) : (
-        <ul className="divide-y divide-hairline rounded-inner border border-hairline">
+        <ul className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
           {withdrawals.map((w) => {
             const status = WITHDRAWAL_STATUS[w.status];
             return (
@@ -262,7 +262,7 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-body font-semibold tabular-nums">{formatUSD(w.amountCents)}</p>
-                    <p className="text-caption text-muted-foreground tabular-nums">
+                    <p className="text-caption text-muted tabular-nums">
                       {formatNGN(w.naira)} · {formatDate(w.requestedAt, "UTC")}
                     </p>
                   </div>
@@ -270,7 +270,7 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
                 </div>
                 {w.status === "failed" && (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-caption leading-[1.125rem] text-muted-foreground">{w.failureReason}</p>
+                    <p className="text-caption leading-[1.125rem] text-muted">{w.failureReason}</p>
                     {/* SAMPLE: retries arrive with the engine (E5). */}
                     <Button
                       variant="secondary"
@@ -295,29 +295,29 @@ function PayoutAccountCard({ account, bank, now }: { account: PayoutAccount | nu
   // Only an account the creator switched to waits; the first one is ready at once.
   const waiting = account && bank?.last4 === account.last4 && account.withdrawalsFrom.getTime() > now.getTime();
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-5">
-      <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">Payout account</h2>
+    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4">
+      <h2 className="text-subhead leading-6 font-semibold ">Payout account</h2>
       {bank ? (
         <Link
           href="/c/earnings/payout-account"
-          className="group flex items-center gap-3 rounded-inner border border-hairline p-3 transition-colors hover:bg-muted/50"
+          className="group flex items-center gap-3 rounded-inner bg-surface shadow-surface p-3 transition-colors hover:bg-default/50"
         >
           <IconTile tone="muted" size="sm">
             <Bank />
           </IconTile>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-body font-semibold">
+            <span className="block truncate text-body font-medium">
               {bank.bank} •••• {bank.last4}
             </span>
-            <span className="block truncate text-caption text-muted-foreground">{bank.accountName}</span>
+            <span className="block truncate text-caption text-muted">{bank.accountName}</span>
           </span>
           {waiting && account && <Badge variant="info">From {day(account.withdrawalsFrom)}</Badge>}
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+          <ChevronRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-foreground" />
         </Link>
       ) : (
-        <p className="text-small text-muted-foreground">You&apos;ll add your bank the first time you withdraw.</p>
+        <p className="text-small text-muted">You&apos;ll add your bank the first time you withdraw.</p>
       )}
-      <p className="text-caption leading-[1.125rem] text-muted-foreground">Nigerian banks for now.</p>
+      <p className="text-caption leading-[1.125rem] text-muted">Nigerian banks for now.</p>
     </section>
   );
 }

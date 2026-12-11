@@ -26,15 +26,15 @@ function Switch({
   return (
     <SwitchPrimitive
       className={cn(
-        'relative peer focus-visible:border-ring focus-visible:ring-ring/50 flex h-5 w-8 px-px shrink-0 items-center justify-start rounded-full border border-transparent shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
-        'data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80 data-[state=checked]:justify-end',
+        'relative peer focus-visible:border-focus focus-visible:ring-focus/50 flex h-6 w-10 px-0.5 shrink-0 items-center justify-start rounded-xl border border-transparent outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[state=checked]:bg-accent data-[state=unchecked]:bg-default-foreground/20 data-[state=checked]:justify-end',
         className,
       )}
       {...props}
     >
       <SwitchThumbPrimitive
         className={cn(
-          'relative z-10 bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-primary-foreground pointer-events-none block size-4 rounded-full ring-0',
+          'relative z-10 bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-accent-foreground pointer-events-none block h-5 w-5 rounded-[0.625rem] ring-0 shadow-[0_0_5px_rgb(0_0_0/0.02),0_2px_10px_rgb(0_0_0/0.06),0_0_1px_rgb(0_0_0/0.3)]',
         )}
         pressedAnimation={{ width: pressedWidth }}
       >

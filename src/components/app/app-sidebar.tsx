@@ -46,7 +46,7 @@ export function AppSidebar({ mode, reviewCount = 0 }: { mode: AppMode; reviewCou
               <SidebarMenuButton size="lg" asChild className="group-data-[collapsible=icon]:justify-center">
                 <Link href={root} onClick={closeOnPhone}>
                   <Logo className="size-6" />
-                  <span className="text-subhead font-bold tracking-[-0.02em] text-foreground group-data-[collapsible=icon]:hidden">
+                  <span className="text-subhead font-semibold text-foreground group-data-[collapsible=icon]:hidden">
                     Clippifi
                   </span>
                 </Link>
@@ -57,7 +57,7 @@ export function AppSidebar({ mode, reviewCount = 0 }: { mode: AppMode; reviewCou
           <SidebarTrigger
             key={sidebarState}
             title="Collapse or expand the sidebar (Ctrl+B)"
-            className="size-9 shrink-0 rounded-xl text-muted-foreground hover:bg-sidebar-accent/55 hover:text-foreground group-data-[collapsible=icon]:size-10 [&_svg]:size-5 animate-in fade-in-0 duration-200 [animation-delay:180ms] [animation-fill-mode:backwards]"
+            className="size-9 shrink-0 rounded-xl text-muted hover:bg-sidebar-accent/55 hover:text-foreground group-data-[collapsible=icon]:size-10 [&_svg]:size-5 animate-in fade-in-0 duration-200 [animation-delay:180ms] [animation-fill-mode:backwards]"
           />
         </div>
       </SidebarHeader>
@@ -67,14 +67,14 @@ export function AppSidebar({ mode, reviewCount = 0 }: { mode: AppMode; reviewCou
           <div className="mx-3 mb-4 flex items-center gap-2.5 rounded-inner bg-sidebar-accent/60 px-3 py-2.5 group-data-[collapsible=icon]:hidden">
             <BrandMark hue={sampleBrand.hue} className="size-7" />
             <span className="min-w-0">
-              <span className="block truncate text-small font-semibold text-foreground">{sampleBrand.name}</span>
-              <span className="block text-fine text-muted-foreground">Brand account</span>
+              <span className="block truncate text-sm font-medium text-foreground">{sampleBrand.name}</span>
+              <span className="block text-xs text-muted">Brand account</span>
             </span>
           </div>
         )}
         {navGroups(NAV[mode]).map((group) => (
         <SidebarGroup key={group.label} className="px-3 pt-0 pb-6 group-data-[collapsible=icon]:px-4 group-data-[collapsible=icon]:pb-2">
-          <SidebarGroupLabel className="text-caption text-muted-foreground">{group.label}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-medium text-muted">{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {group.items.map((item) => (

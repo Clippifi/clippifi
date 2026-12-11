@@ -46,7 +46,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
         >
           {!tiktok && (
             <>
-              <p className="text-small leading-5 text-muted-foreground">
+              <p className="text-small leading-5 text-muted">
                 The account you post from.
               </p>
               <ConnectTikTokButton className="w-full" />
@@ -54,7 +54,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           )}
           {tiktok && overview?.needsReconnect && (
             <>
-              <p className="text-small leading-5 text-muted-foreground">
+              <p className="text-small leading-5 text-muted">
                 Connection expired.
               </p>
               <div className="flex gap-2">
@@ -65,14 +65,14 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           )}
           {tiktok && overview && !overview.needsReconnect && (
             <>
-              <div className="flex items-center gap-3 rounded-inner bg-muted p-3">
+              <div className="flex items-center gap-3 rounded-inner bg-surface-secondary p-3">
                 <UserAvatar
                   user={{ name: overview.profile.displayName, image: overview.profile.avatarUrl, email: tiktok.id }}
                   className="size-10"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-body font-semibold">{overview.profile.displayName}</p>
-                  <p className="text-caption text-muted-foreground">
+                  <p className="truncate text-body font-medium">{overview.profile.displayName}</p>
+                  <p className="text-caption text-muted">
                     Connected {tiktok.linkedAt.toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}
                   </p>
                 </div>
@@ -87,7 +87,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           tile={<IconTile className="bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white"><InstagramIcon /></IconTile>}
           status={<Badge>Coming soon</Badge>}
         >
-          <p className="text-small leading-5 text-muted-foreground">Instagram Reels campaigns are next on our list.</p>
+          <p className="text-small leading-5 text-muted">Instagram Reels campaigns are next on our list.</p>
           <Button variant="secondary" disabled className="w-full">
             Connect Instagram
           </Button>
@@ -98,7 +98,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           tile={<IconTile className="bg-[#ff0033] text-white"><YouTubeIcon /></IconTile>}
           status={<Badge>Coming soon</Badge>}
         >
-          <p className="text-small leading-5 text-muted-foreground">YouTube Shorts campaigns will follow Instagram.</p>
+          <p className="text-small leading-5 text-muted">YouTube Shorts campaigns will follow Instagram.</p>
           <Button variant="secondary" disabled className="w-full">
             Connect YouTube
           </Button>
@@ -124,11 +124,11 @@ function PlatformCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-card p-5">
+    <section className="flex flex-col gap-4 rounded-card bg-surface p-4">
       <div className="flex items-center gap-3">
         {tile}
         <div className="min-w-0 flex-1">
-          <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">{name}</h2>
+          <h2 className="text-subhead leading-6 font-semibold ">{name}</h2>
         </div>
         {status}
       </div>
@@ -151,13 +151,13 @@ function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-section font-bold tracking-[-0.02em]">Your recent TikTok videos</h2>
-        <p className="text-small leading-5 text-muted-foreground">
+        <h2 className="text-section font-semibold ">Your recent TikTok videos</h2>
+        <p className="text-small leading-5 text-muted">
           You&apos;ll pick from these when you submit a clip to a campaign.
         </p>
       </div>
       {videos.length === 0 ? (
-        <div className="rounded-card bg-card">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Video />}
             title="No public videos yet"
@@ -173,7 +173,7 @@ function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
               href={video.shareUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative aspect-[9/16] overflow-hidden rounded-inner bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="group relative aspect-[9/16] overflow-hidden rounded-inner bg-default outline-none focus-visible:ring-2 focus-visible:ring-focus/50"
             >
               {video.coverImageUrl && (
                 <Image

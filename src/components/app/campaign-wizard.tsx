@@ -253,26 +253,26 @@ function Wizard({
 
   return (
     <div className="@container/wizard flex min-h-svh flex-col">
-      <header className="sticky top-0 z-20 border-b border-hairline bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-separator bg-background/95 backdrop-blur">
         <div className="flex h-15 items-center justify-between gap-3 px-4 md:px-6">
           {/* Top left always leaves the wizard (the draft is kept as you type); the bottom bar's Back
               steps through the wizard. Labelled on every screen size so the two never blur. */}
           <Link
             href={exitHref}
             aria-label={editing ? "Leave the wizard, back to the campaign" : "Leave the wizard, back to Campaigns"}
-            className="tap-target flex shrink-0 items-center gap-1.5 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="tap-target flex shrink-0 items-center gap-1.5 text-small font-medium text-muted transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
             {editing ? "Campaign" : "Campaigns"}
           </Link>
 
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
-            <span aria-live="polite" className="shrink-0 text-small whitespace-nowrap text-muted-foreground tabular-nums">
+            <span aria-live="polite" className="shrink-0 text-small whitespace-nowrap text-muted tabular-nums">
               <span className="max-md:hidden">Step {index + 1} of {DRAFT_STEPS.length}</span>
               <span className="md:hidden" aria-hidden>{index + 1}/{DRAFT_STEPS.length}</span>
               <span className="sr-only md:hidden">Step {index + 1} of {DRAFT_STEPS.length}</span>
               <span className="max-md:sr-only">
-                {" "}· <span className="font-semibold text-foreground">{label}</span>
+                {" "}· <span className="font-medium text-foreground">{label}</span>
               </span>
             </span>
             <Progress index={index} reachedReview={reachedReview} onJump={(s) => (s === step ? undefined : reachedReview ? edit(s) : go(s))} />
@@ -319,17 +319,17 @@ function Wizard({
             </Notice>
           )}
           {isEmptyDraft(draft) && other && (
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner bg-muted px-4 py-3 text-small">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner bg-surface-secondary px-4 py-3 text-small">
               <span className="min-w-0">
-                Unfinished campaign: <span className="font-semibold">{other.saved.draft.name.trim() || "Untitled"}</span>
+                Unfinished campaign: <span className="font-medium">{other.saved.draft.name.trim() || "Untitled"}</span>
               </span>
-              <Link href={`/b/campaigns/new?draft=${encodeURIComponent(other.id)}`} className="tap-target font-semibold underline-offset-4 hover:underline">
+              <Link href={`/b/campaigns/new?draft=${encodeURIComponent(other.id)}`} className="tap-target font-medium underline-offset-4 hover:underline">
                 Continue it
               </Link>
             </div>
           )}
 
-          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-[-0.025em] outline-none">
+          <h1 ref={heading} tabIndex={-1} className="text-page font-semibold outline-none">
             {step === "basics" ? (editing ? "Edit campaign" : "New campaign") : label}
           </h1>
 
@@ -354,13 +354,13 @@ function Wizard({
       </Drawer>
 
       {/* Fixed actions. Phones: the reason and Continue only, hidden while the keyboard is open. */}
-      <footer className={cn("fixed inset-x-0 bottom-0 z-20 bg-card shadow-[0_-1px_0_var(--hairline)]", keyboardOpen && "max-md:hidden")}>
+      <footer className={cn("fixed inset-x-0 bottom-0 z-20 bg-surface shadow-[0_-1px_0_var(--separator)]", keyboardOpen && "max-md:hidden")}>
         <div className="flex flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:h-[68px] md:flex-row md:items-center md:justify-between md:px-6 md:py-0">
           {/* The reason's line is always there, so it never pushes the bar up when it appears. */}
-          <p aria-live="polite" className="flex min-h-5 items-center gap-2 text-small text-muted-foreground">
+          <p aria-live="polite" className="flex min-h-5 items-center gap-2 text-small text-muted">
             {reason && (
               <>
-                <AlertCircle className="size-4 shrink-0 text-warning" />
+                <AlertCircle className="size-4 shrink-0 text-warning-soft-foreground" />
                 {reason}
               </>
             )}
@@ -411,7 +411,7 @@ function Progress({ index, reachedReview, onJump }: { index: number; reachedRevi
               aria-current={i === index ? "step" : undefined}
               className="group flex h-6 w-full items-center disabled:cursor-default"
             >
-              <span className={cn("h-1.5 w-full rounded-full transition-colors", i <= index ? "bg-foreground" : "bg-muted", can && "group-hover:opacity-75")} />
+              <span className={cn("h-1.5 w-full rounded-full transition-colors", i <= index ? "bg-foreground" : "bg-default", can && "group-hover:opacity-75")} />
             </button>
           </li>
         );
@@ -428,11 +428,11 @@ type StepProps = {
 
 function Section({ title, hint, children }: { title?: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-card p-4 sm:p-5">
+    <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:p-4">
       {title && (
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-subhead leading-6 font-semibold tracking-[-0.01em]">{title}</h2>
-          {hint && <span className="text-caption text-muted-foreground">{hint}</span>}
+          <h2 className="text-subhead leading-6 font-semibold ">{title}</h2>
+          {hint && <span className="text-caption text-muted">{hint}</span>}
         </div>
       )}
       {children}
@@ -578,7 +578,7 @@ function BriefStep({ draft, set, errors }: StepProps) {
             <SoundCheck url={draft.soundUrl} />
           </FormField>
         )}
-        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-inner bg-muted px-4 py-3 text-body">
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-inner bg-surface-secondary px-4 py-3 text-body">
           Ask creators to add a link in bio
           <Switch checked={draft.linkInBio} onCheckedChange={set("linkInBio")} aria-label="Ask creators to add a link in bio" />
         </label>
@@ -645,7 +645,7 @@ function MoneyInput({ field, draft, set, errors, placeholder }: StepProps & { fi
   const locked = draft.moneyLocked;
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-body text-muted-foreground">$</span>
+      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-body text-muted">$</span>
       <Input
         id={id(field)}
         inputMode="decimal"
@@ -665,7 +665,7 @@ function MoneyInput({ field, draft, set, errors, placeholder }: StepProps & { fi
 // Money terms lock once a campaign is live (PRODUCT.md 2026-12-03): an icon, no explanation text.
 function LockMark() {
   return (
-    <span role="img" aria-label="Locked after launch" title="Locked after launch" className="absolute top-1/2 right-3.5 -translate-y-1/2 text-muted-foreground">
+    <span role="img" aria-label="Locked after launch" title="Locked after launch" className="absolute top-1/2 right-3.5 -translate-y-1/2 text-muted">
       <Lock className="size-4" />
     </span>
   );
@@ -689,7 +689,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             error={errors.rate}
             help={t.rateCents !== null && (
               <>
-                Creators get <span className="font-semibold text-success">{formatRate(takeHomeCents(t.rateCents), "short")}</span>
+                Creators get <span className="font-medium text-success-soft-foreground">{formatRate(takeHomeCents(t.rateCents), "short")}</span>
               </>
             )}
           >
@@ -724,7 +724,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             <MoneyInput field="maxPerCreator" draft={draft} set={set} errors={errors} placeholder="500" />
           </FormField>
         ) : draft.moneyLocked ? null : (
-          <button type="button" onClick={() => setCreatorCap(true)} className="tap-target flex w-fit items-center gap-1.5 text-small font-medium text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => setCreatorCap(true)} className="tap-target flex w-fit items-center gap-1.5 text-small font-medium text-muted hover:text-foreground">
             <Plus className="size-3.5" />
             Limit what one creator can earn
           </button>
@@ -744,7 +744,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
               className={cn(fieldClass, "pr-16 tabular-nums", draft.moneyLocked && "pr-20")}
               {...invalid(errors, "maxPosts")}
             />
-            <span className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-body text-muted-foreground", draft.moneyLocked ? "right-10" : "right-3.5")}>posts</span>
+            <span className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-body text-muted", draft.moneyLocked ? "right-10" : "right-3.5")}>posts</span>
             {draft.moneyLocked && <LockMark />}
           </div>
         </FormField>
@@ -802,27 +802,27 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
   return (
     <div className="grid grid-cols-1 gap-6 @3xl/wizard:grid-cols-[340px_minmax(0,1fr)] @3xl/wizard:gap-8">
       <div className="flex flex-col gap-2.5">
-        <span className="text-small text-muted-foreground">How creators see it on Discover</span>
+        <span className="text-small text-muted">How creators see it on Discover</span>
         {/* A picture of the card: inert, so it can't be opened from here. */}
         <div inert>
           <CampaignCard campaign={previewCampaign(draft, brand, new Date())} noBudget />
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <dl className="flex flex-col divide-y divide-hairline rounded-card bg-card px-4 sm:px-5">
+        <dl className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
           {rows.map((r) => (
             <div key={r.label} className="flex items-baseline justify-between gap-4 py-3.5 text-small">
-              <dt className="shrink-0 text-muted-foreground">{r.label}</dt>
+              <dt className="shrink-0 text-muted">{r.label}</dt>
               <dd className="flex min-w-0 items-baseline gap-3">
                 <span className="min-w-0 truncate text-right font-medium">{r.value}</span>
-                <button type="button" onClick={() => onEdit(r.step)} aria-label={`Edit ${r.label.toLowerCase()}`} className="tap-target shrink-0 font-medium text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => onEdit(r.step)} aria-label={`Edit ${r.label.toLowerCase()}`} className="tap-target shrink-0 font-medium text-muted hover:text-foreground">
                   Edit
                 </button>
               </dd>
             </div>
           ))}
         </dl>
-        <p className="text-small text-muted-foreground">You choose the budget next, at Fund.</p>
+        <p className="text-small text-muted">You choose the budget next, at Fund.</p>
       </div>
     </div>
   );
@@ -864,14 +864,14 @@ function Summary({ draft, className }: { draft: CampaignDraft; className?: strin
   ];
   return (
     // Like the campaign page's side card: the artwork full width inside the card, then the facts.
-    <div className={cn("flex flex-col rounded-card bg-card p-1", className)}>
+    <div className={cn("flex flex-col rounded-card bg-surface p-1", className)}>
       <CampaignBanner banner={banner} className="rounded-thumb" />
-      <p className={cn("px-4 pt-4 pb-3 text-body font-semibold text-balance", !draft.name.trim() && "text-muted-foreground")}>{draft.name.trim() || "Campaign summary"}</p>
-      <dl className="mx-4 mb-2 flex flex-col divide-y divide-hairline border-t border-hairline">
+      <p className={cn("px-4 pt-4 pb-3 text-body font-semibold text-balance", !draft.name.trim() && "text-muted")}>{draft.name.trim() || "Campaign summary"}</p>
+      <dl className="mx-4 mb-2 flex flex-col divide-y divide-separator border-t border-separator">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-2.5 text-small">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className={cn("min-w-0 truncate text-right font-medium tabular-nums", value == null && "font-normal text-muted-foreground")}>{value ?? "—"}</dd>
+            <dt className="text-muted">{label}</dt>
+            <dd className={cn("min-w-0 truncate text-right font-medium tabular-nums", value == null && "font-normal text-muted")}>{value ?? "—"}</dd>
           </div>
         ))}
       </dl>
@@ -882,7 +882,7 @@ function Summary({ draft, className }: { draft: CampaignDraft; className?: strin
 function WizardSkeleton() {
   return (
     <div aria-busy className="flex min-h-svh flex-col">
-      <div className="h-15 border-b border-hairline" />
+      <div className="h-15 border-b border-separator" />
       <div className="mx-auto flex w-full max-w-[620px] flex-col gap-5 px-4 pt-8">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-28 w-full rounded-card" />
@@ -896,7 +896,7 @@ function MissingDraft() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-3 px-4 text-center">
       <h1 className="text-section font-semibold">That draft isn&apos;t on this device</h1>
-      <p className="max-w-sm text-small text-muted-foreground">Drafts are kept on the device they were started on, for now.</p>
+      <p className="max-w-sm text-small text-muted">Drafts are kept on the device they were started on, for now.</p>
       <div className="flex gap-2.5 pt-2">
         <Button asChild variant="secondary">
           <Link href="/b/campaigns">Campaigns</Link>

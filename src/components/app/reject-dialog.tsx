@@ -16,8 +16,8 @@ export function ChoiceChip({ picked, onToggle, children }: { picked: boolean; on
       aria-pressed={picked}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-10 items-center rounded-inner px-4 py-2 text-left text-small font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        picked ? "bg-foreground text-background" : "bg-muted text-foreground hover:bg-muted/70",
+        "inline-flex min-h-10 items-center rounded-inner px-4 py-2 text-left text-small font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/50",
+        picked ? "bg-foreground text-background" : "bg-default text-foreground hover:bg-default/70",
       )}
     >
       {children}

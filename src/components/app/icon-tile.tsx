@@ -6,19 +6,19 @@ import { cn } from "@/lib/utils";
 // colours; platform tiles pass their own className (e.g. the TikTok black).
 const tones = {
   brand: "bg-brand text-brand-foreground",
-  ink: "bg-primary text-primary-foreground",
-  muted: "bg-muted text-foreground",
-  success: "bg-success-muted text-success",
-  warning: "bg-warning-muted text-warning",
-  info: "bg-info-muted text-info",
-  danger: "bg-destructive-muted text-destructive",
+  ink: "bg-default text-foreground",
+  muted: "bg-default text-foreground",
+  success: "bg-success-soft text-success-soft-foreground",
+  warning: "bg-warning-soft text-warning-soft-foreground",
+  info: "bg-info-soft text-info-soft-foreground",
+  danger: "bg-danger-soft text-danger",
 } as const;
 
-// px and radius match the tokens (thumb 8, inner 10); the squircle draws them as G2 corners.
+// HeroUI proportions: 32 / 40 / 48px tiles with 16 / 20 / 24px icons, radius 8 / 12 / 16 (HeroUI lg / xl / 2xl).
 const sizes = {
-  sm: { className: "size-9 rounded-thumb [&_svg]:size-[1.125rem]", px: 36, radius: 8 },
-  md: { className: "size-11 rounded-inner [&_svg]:size-[1.375rem]", px: 44, radius: 10 },
-  lg: { className: "size-14 rounded-inner [&_svg]:size-7", px: 56, radius: 10 },
+  sm: { className: "size-8 rounded-lg [&_svg]:size-4", px: 32, radius: 8 },
+  md: { className: "size-10 rounded-xl [&_svg]:size-5", px: 40, radius: 12 },
+  lg: { className: "size-12 rounded-2xl [&_svg]:size-6", px: 48, radius: 16 },
 } as const;
 
 export function IconTile({

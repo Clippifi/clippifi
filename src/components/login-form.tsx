@@ -83,7 +83,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
     return (
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Check your email</CardTitle>
+          <CardTitle className="text-section">Check your email</CardTitle>
           <CardDescription>
             We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>.
           </CardDescription>
@@ -137,7 +137,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome to Clippifi</CardTitle>
+          <CardTitle className="text-section">Welcome to Clippifi</CardTitle>
           <CardDescription>{privateBeta ? "Sign in with your invite" : "Sign in or create an account"}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -151,7 +151,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
                       Continue with Google
                     </Button>
                   </Field>
-                  <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">Or</FieldSeparator>
+                  <FieldSeparator className="*:data-[slot=field-separator-content]:bg-surface">Or</FieldSeparator>
                 </>
               )}
               <Field>
@@ -177,7 +177,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
           </form>
         </CardContent>
       </Card>
-      <FieldDescription className="px-6 text-center text-fine text-muted-foreground/80">
+      <FieldDescription className="px-6 text-center text-fine text-muted/80">
         By continuing, you agree to our <Link href="/terms">Creator Terms</Link> or{" "}
         <Link href="/terms/brands">Brand Terms</Link> and our{" "}
         <Link href="/privacy">Privacy Policy</Link>.

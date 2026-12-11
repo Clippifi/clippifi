@@ -42,7 +42,7 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative grow overflow-hidden rounded-full bg-muted data-horizontal:h-2 data-horizontal:w-full data-vertical:h-full data-vertical:w-2"
+        className="relative grow overflow-hidden rounded-full bg-default data-horizontal:h-2 data-horizontal:w-full data-vertical:h-full data-vertical:w-2"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
@@ -55,7 +55,7 @@ function Slider({
           key={index}
           // The handle is what screen readers announce (role="slider"), so it carries the label.
           aria-label={ariaLabel}
-          className="relative block size-6 shrink-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2),0_4px_12px_rgb(0_0_0/0.12)] transition-[box-shadow,transform] duration-150 select-none after:absolute after:-inset-3 [@media(hover:hover)]:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-6 shrink-0 rounded-full bg-white shadow-[0_0_5px_rgb(0_0_0/0.02),0_2px_10px_rgb(0_0_0/0.06),0_0_1px_rgb(0_0_0/0.3)] transition-[box-shadow,transform] duration-150 select-none after:absolute after:-inset-3 [@media(hover:hover)]:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/40 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

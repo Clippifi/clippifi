@@ -28,11 +28,11 @@ export function ResponsiveDialog({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <DrawerHeader className="text-left">
-            <DrawerTitle className="text-[1.125rem] sm:text-[1.25rem] font-bold tracking-[-0.02em]">{title}</DrawerTitle>
+            <DrawerTitle className="text-base font-medium">{title}</DrawerTitle>
             {description && <DrawerDescription className="text-body leading-[1.375rem]">{description}</DrawerDescription>}
           </DrawerHeader>
           <div className="flex flex-col gap-4 px-4">{children}</div>
-          {footer && <div className="flex flex-col gap-2 p-4">{footer}</div>}
+          {footer && <div className="flex flex-row flex-wrap items-center justify-end gap-2 p-4">{footer}</div>}
         </DrawerContent>
       </Drawer>
     );
@@ -42,11 +42,11 @@ export function ResponsiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-[1.125rem] sm:text-[1.25rem] font-bold tracking-[-0.02em]">{title}</DialogTitle>
+          <DialogTitle className="text-base font-medium">{title}</DialogTitle>
           {description && <DialogDescription className="text-body leading-[1.375rem]">{description}</DialogDescription>}
         </DialogHeader>
         {children && <div className="flex flex-col gap-4">{children}</div>}
-        {footer && <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}
+        {footer && <div className="flex flex-row flex-wrap items-center justify-end gap-2">{footer}</div>}
       </DialogContent>
     </Dialog>
   );

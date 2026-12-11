@@ -123,8 +123,8 @@ export function ClipVideo({
       </span>
       <p
         className={cn(
-          "absolute inset-x-0 text-center font-bold [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]",
-          thumb ? "top-[22%] line-clamp-4 px-3 text-small leading-[1.0625rem]" : "top-[20%] px-6 text-[0.9375rem] leading-5",
+          "absolute inset-x-0 text-center font-semibold [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]",
+          thumb ? "top-[22%] line-clamp-4 px-3 text-small leading-[1.0625rem]" : "top-[20%] px-6 text-small leading-5",
         )}
       >
         {clip.title}
@@ -138,7 +138,7 @@ export function ClipVideo({
           type="button"
           onClick={() => (clip.tiktokId && !thumb ? setPlaying(true) : onPlay())}
           aria-label={`Play ${clip.creatorName}'s clip`}
-          className="absolute inset-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+          className="absolute inset-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-focus/50 focus-visible:ring-inset"
         >
           <span className={cn("flex items-center justify-center rounded-full bg-white/22 backdrop-blur-sm transition-transform hover:scale-105", thumb ? "size-11" : "size-14")}>
             <Play className={cn("translate-x-px", thumb ? "size-4" : "size-6")} />
@@ -149,7 +149,7 @@ export function ClipVideo({
         <button
           type="button"
           onClick={onOpenTikTok}
-          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-fine font-medium whitespace-nowrap backdrop-blur-sm outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-fine font-medium whitespace-nowrap backdrop-blur-sm outline-none hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-focus/50"
         >
           <TikTokIcon className="size-3.5" />
           Open on TikTok
@@ -176,7 +176,7 @@ function CopyCode({ code }: { code: string }) {
               toast.error("Couldn't copy. Select the ID and copy it instead.");
             }
           }}
-          className="tap-target relative inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-fine text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="tap-target relative inline-flex shrink-0 items-center gap-1 rounded-full bg-default px-2 py-0.5 font-mono text-fine text-muted transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus/50"
         >
           {code}
           <Copy className="size-3" />
@@ -208,18 +208,18 @@ function Tile({
     <>
       <span
         className={cn(
-          "flex min-w-0 items-center gap-1.5 text-body font-semibold tabular-nums @3xl/card:text-subhead @3xl/card:leading-6 @3xl/card:tracking-[-0.01em]",
-          tone === "success" && "text-success",
-          tone === "warning" && "text-warning",
-          tone === "danger" && "text-destructive",
-          tone === "muted" && "text-muted-foreground",
+          "flex min-w-0 items-center gap-1.5 text-body font-semibold tabular-nums @3xl/card:text-subhead @3xl/card:leading-6 @3xl/card:",
+          tone === "success" && "text-success-soft-foreground",
+          tone === "warning" && "text-warning-soft-foreground",
+          tone === "danger" && "text-danger",
+          tone === "muted" && "text-muted",
         )}
       >
         {icon}
         <span className="truncate @3xl/card:hidden">{short?.value ?? value}</span>
         <span className="hidden truncate @3xl/card:inline">{value}</span>
       </span>
-      <span className="flex items-center gap-1 text-caption text-muted-foreground">
+      <span className="flex items-center gap-1 text-caption text-muted">
         <span className="truncate @3xl/card:hidden">{short?.label ?? label}</span>
         <span className="hidden truncate @3xl/card:inline">{label}</span>
         {onOpen && <ChevronRight className="size-3 shrink-0" />}
@@ -228,12 +228,12 @@ function Tile({
   );
   // Compact card: plain rows, so the clip stays the biggest thing. Wide card: soft tiles.
   const cls =
-    "flex min-w-0 flex-col justify-center text-left @3xl/card:gap-0.5 @3xl/card:rounded-inner @3xl/card:bg-muted/70 @3xl/card:px-3.5 @3xl/card:py-2.5";
+    "flex min-w-0 flex-col justify-center text-left @3xl/card:gap-0.5 @3xl/card:rounded-inner @3xl/card:bg-surface-secondary/70 @3xl/card:px-3.5 @3xl/card:py-2.5";
   return onOpen ? (
     <button
       type="button"
       onClick={onOpen}
-      className={cn(cls, "rounded-thumb transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 @3xl/card:hover:bg-muted")}
+      className={cn(cls, "rounded-thumb transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/50 @3xl/card:hover:bg-default")}
     >
       {body}
     </button>
@@ -257,14 +257,14 @@ function MetricPanel({ clip, now }: { clip: CardClip; now: Date }) {
     { key: "shares", label: "Shares", icon: Share, value: formatCompact(clip.shares) },
   ];
   return (
-    <div className="flex min-w-0 flex-col gap-2 @3xl/card:flex-1 @3xl/card:gap-3 @3xl/card:rounded-inner @3xl/card:bg-muted/70 @3xl/card:p-4">
+    <div className="flex min-w-0 flex-col gap-2 @3xl/card:flex-1 @3xl/card:gap-3 @3xl/card:rounded-inner @3xl/card:bg-surface-secondary/70 @3xl/card:p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-small text-muted-foreground">View curve</p>
+        <p className="text-small text-muted">View curve</p>
         <p className="text-small font-semibold tabular-nums @3xl/card:text-subhead">
-          {formatCompact(clip.views)} <span className="font-normal text-muted-foreground">views</span>
+          {formatCompact(clip.views)} <span className="font-normal text-muted">views</span>
         </p>
       </div>
-      {fresh && <p className="text-fine text-muted-foreground @3xl/card:text-caption">Still coming in. TikTok reports new posts with a delay.</p>}
+      {fresh && <p className="text-fine text-muted @3xl/card:text-caption">Still coming in. TikTok reports new posts with a delay.</p>}
       {/* On desktop the chart fills the panel down to the bottom of the video. */}
       <div aria-hidden className="@3xl/card:min-h-32 @3xl/card:flex-1">
         <MetricChart
@@ -278,33 +278,33 @@ function MetricPanel({ clip, now }: { clip: CardClip; now: Date }) {
         Views rose from 0 to {formatCompact(clip.views)} over {hours} hours.
       </p>
       {showMinimum && (
-        <p className="flex items-center gap-2 text-fine text-muted-foreground @3xl/card:text-caption">
-          <span aria-hidden className="w-4 border-t border-dashed border-muted-foreground/70" />
+        <p className="flex items-center gap-2 text-fine text-muted @3xl/card:text-caption">
+          <span aria-hidden className="w-4 border-t border-dashed border-muted/70" />
           {clip.soFarCents > 0 ? "Earning started at " : "Earns from "}
           {formatCount(clip.minimumViews)} views
         </p>
       )}
       {/* Likes, comments, shares and the engagement rate: plain numbers, one row. */}
-      <dl className="grid grid-cols-4 gap-1 border-t border-hairline pt-2 @3xl/card:pt-3">
+      <dl className="grid grid-cols-4 gap-1 border-t border-separator pt-2 @3xl/card:pt-3">
         {stats.map((m) => (
           <div key={m.key} className="flex min-w-0 flex-col">
-            <dt className="sr-only @xs/card:not-sr-only @xs/card:truncate @xs/card:text-fine @xs/card:text-muted-foreground">{m.label}</dt>
+            <dt className="sr-only @xs/card:not-sr-only @xs/card:truncate @xs/card:text-fine @xs/card:text-muted">{m.label}</dt>
             <dd className="flex items-center gap-1 text-small leading-5 font-semibold tabular-nums">
               {/* The narrowest cards show the icons instead of the words. */}
-              <m.icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground @xs/card:hidden" />
+              <m.icon aria-hidden className="size-3.5 shrink-0 text-muted @xs/card:hidden" />
               {m.value}
             </dd>
           </div>
         ))}
         <div className="flex min-w-0 flex-col">
-          <dt className="sr-only @xs/card:not-sr-only @xs/card:flex @xs/card:min-w-0 @xs/card:items-center @xs/card:gap-1 @xs/card:text-fine @xs/card:text-muted-foreground">
+          <dt className="sr-only @xs/card:not-sr-only @xs/card:flex @xs/card:min-w-0 @xs/card:items-center @xs/card:gap-1 @xs/card:text-fine @xs/card:text-muted">
             <span className="truncate">Engagement</span>
             <span className="-my-1 hidden @md/card:inline-flex">
               <InfoTip label="engagement">Likes, comments and shares added up, divided by views. It shows how many viewers did something with the clip.</InfoTip>
             </span>
           </dt>
           <dd className="text-small leading-5 font-semibold tabular-nums">
-            {engagementRate(clip)} <span className="font-normal text-muted-foreground @xs/card:hidden">eng.</span>
+            {engagementRate(clip)} <span className="font-normal text-muted @xs/card:hidden">eng.</span>
           </dd>
         </div>
       </dl>
@@ -402,8 +402,8 @@ export function ReviewCard({
   );
 
   return (
-    <article ref={cardRef} aria-labelledby={`${id}-name`} className="@container/card overflow-hidden rounded-card bg-card">
-      <header className="flex items-start gap-3 border-b border-hairline px-4 py-3.5 @3xl/card:items-center @3xl/card:px-5 @3xl/card:py-4">
+    <article ref={cardRef} aria-labelledby={`${id}-name`} className="@container/card overflow-hidden rounded-card bg-surface">
+      <header className="flex items-start gap-3 border-b border-separator px-4 py-3.5 @3xl/card:items-center @3xl/card:px-5 @3xl/card:py-4">
         <UserAvatar user={{ name: clip.handle }} className="size-9 @3xl/card:size-10" />
         <div className="flex min-w-0 flex-1 flex-col gap-1 @3xl/card:gap-0.5">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -411,12 +411,12 @@ export function ReviewCard({
               id={`${id}-name`}
               ref={headingRef}
               tabIndex={-1}
-              className="truncate rounded-thumb text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="truncate rounded-thumb text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus/50"
             >
               @{clip.handle}
             </h3>
           </div>
-          <p className="flex min-w-0 items-center gap-1.5 text-caption text-muted-foreground">
+          <p className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
             <span className="hidden min-w-0 truncate @md/card:inline">{clip.creatorName} ·</span>
             <span className="shrink-0">{pending ? when : `${PAST[clip.status as keyof typeof PAST].label.split(" ")[0]} ${when}`}</span>
             <CopyCode code={clip.code} />
@@ -515,8 +515,8 @@ export function ReviewCard({
             </span>
           )}
           {clip.status === "rejected" && (
-            <div className="rounded-inner bg-destructive-muted px-3.5 py-3 text-small">
-              <p className="font-semibold text-destructive">What the creator saw</p>
+            <div className="rounded-inner bg-danger-soft px-3.5 py-3 text-small">
+              <p className="font-medium text-danger">What the creator saw</p>
               <p className="text-foreground/85">{rejectionText(clip.missedRules ?? [], clip.note) || "Rejected."}</p>
             </div>
           )}
@@ -526,12 +526,12 @@ export function ReviewCard({
             type="button"
             onClick={() => setShowMetrics((v) => !v)}
             aria-expanded={showMetrics}
-            className="tap-target flex items-center justify-between gap-3 rounded-inner bg-muted px-3.5 py-2.5 text-small @3xl/card:hidden"
+            className="tap-target flex items-center justify-between gap-3 rounded-inner bg-surface-secondary px-3 py-2.5 text-small transition-colors hover:bg-surface-tertiary @3xl/card:hidden"
           >
-            <span className="text-muted-foreground">Views and likes</span>
+            <span className="text-muted">Views and likes</span>
             <span className="flex items-center gap-1.5 font-semibold tabular-nums">
               {formatCompact(clip.views)} views
-              <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", showMetrics && "rotate-180")} />
+              <ChevronDown className={cn("size-4 text-muted transition-transform", showMetrics && "rotate-180")} />
             </span>
           </button>
           {(wide || showMetrics) && <MetricPanel clip={clip} now={now} />}
@@ -574,8 +574,8 @@ export function ReviewCard({
           <ul className="flex flex-col gap-2 text-body">
             {clip.rules.map((r) => (
               <li key={r} className="flex items-start gap-2">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
-                <span className={cn(clip.missedRules?.includes(r) && "font-semibold text-destructive")}>
+                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-muted/60" />
+                <span className={cn(clip.missedRules?.includes(r) && "font-medium text-danger")}>
                   {r}
                   {clip.missedRules?.includes(r) && " (missed)"}
                 </span>
@@ -587,7 +587,7 @@ export function ReviewCard({
             <ul className="flex flex-col gap-2 text-body">
               {checks.items.map((c) => (
                 <li key={c.text} className="flex items-start gap-2">
-                  {c.ok ? <CheckCircle className="mt-0.5 size-4 shrink-0 text-success" /> : <Warning className="mt-0.5 size-4 shrink-0 text-warning" />}
+                  {c.ok ? <CheckCircle className="mt-0.5 size-4 shrink-0 text-success-soft-foreground" /> : <Warning className="mt-0.5 size-4 shrink-0 text-warning-soft-foreground" />}
                   <span>{c.text}</span>
                 </li>
               ))}

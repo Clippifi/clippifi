@@ -31,7 +31,7 @@ export default function ConnectDonePage() {
   }, []);
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted-foreground">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted">
       {stuck ? (
         <>
           <p>All done. You can close this window.</p>

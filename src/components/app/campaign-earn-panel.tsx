@@ -26,19 +26,19 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
   const earned = takeHomeEarnings(views, grossRate);
 
   return (
-    <section className="flex flex-col gap-5 rounded-card bg-card p-5">
+    <section className="flex flex-col gap-5 rounded-card bg-surface p-4">
       <div>
-        <p className="text-small font-medium text-muted-foreground">You earn on {PLATFORM_NAME[platform]}</p>
-        <p className="text-[1.625rem] leading-8 sm:text-[1.875rem] sm:leading-9 font-bold tracking-[-0.025em] tabular-nums">
+        <p className="text-small font-medium text-muted">You earn on {PLATFORM_NAME[platform]}</p>
+        <p className="text-stat leading-8 sm:text-hero sm:leading-9 font-semibold tabular-nums">
           {formatUSD(rate.rateCents)}
-          <span className="text-[1rem] font-medium text-muted-foreground"> per 1,000 views</span>
+          <span className="text-subhead font-medium text-muted"> per 1,000 views</span>
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-inner bg-muted/70 p-4">
+      <div className="flex flex-col gap-3 rounded-inner bg-surface-secondary p-4">
         {rates.length > 1 && (
           <Tabs value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
-            <TabsList variant="segmented" aria-label="Platform" className="w-full bg-card/70 dark:bg-background/40">
+            <TabsList variant="segmented" aria-label="Platform" className="w-full bg-surface/70 dark:bg-background/40">
               {rates.map(({ platform: p }) => (
                 <TabsTrigger key={p} value={p} className="flex-1">
                   {PLATFORM_NAME[p]}
@@ -51,13 +51,13 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
             re-anchors the scroll, the slider moves under the finger and the value jitters. So this
             row never wraps and the hint below always takes two lines. */}
         <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
-          <span className="min-w-0 truncate text-small text-muted-foreground">
+          <span className="min-w-0 truncate text-small text-muted">
             If one clip gets <span className="font-semibold text-foreground tabular-nums">{formatCompact(views)}</span> views
           </span>
-          <span className="shrink-0 text-[1.25rem] font-bold text-success tabular-nums">{formatUSD(earned)}</span>
+          <span className="shrink-0 text-subhead font-semibold text-success-soft-foreground tabular-nums">{formatUSD(earned)}</span>
         </div>
         <Slider tone="brand" value={[views]} min={0} max={maxViews} step={500} onValueChange={([v]) => setWanted(v)} aria-label="Views on one clip" />
-        <p className="line-clamp-2 min-h-8 text-fine leading-4 text-muted-foreground">
+        <p className="line-clamp-2 min-h-8 text-fine leading-4 text-muted">
           {earned === 0
             ? `Earnings start at ${formatCount(viewsToMinimum(rate.minPayoutCents, rate.rateCents))} views.`
             : views >= cap
@@ -68,7 +68,7 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
 
       <div className="flex flex-col gap-1.5">
         <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} />
-        <p className="text-caption text-muted-foreground">
+        <p className="text-caption text-muted">
           <span className="font-semibold text-foreground tabular-nums">{formatUSDCompact(budgetLeftCents(campaign))}</span> left.{" "}
           {budgetMessage(campaign)}
         </p>

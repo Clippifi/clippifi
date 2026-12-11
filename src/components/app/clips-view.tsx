@@ -62,7 +62,7 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
       </PinnedToolbar>
 
       {shown.length === 0 ? (
-        <div className="rounded-card bg-card">
+        <div className="rounded-card bg-surface">
           <EmptyState icon={<Clapperboard />} title="Nothing here right now" description="Clips with this status will show up here." />
         </div>
       ) : (
@@ -101,18 +101,18 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-full w-full gap-3 rounded-card bg-card p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.99]"
+      className="flex h-full w-full gap-3 rounded-card bg-surface p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus/50 active:scale-[0.99]"
     >
       <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
-        <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-caption text-muted">
           {campaign && <BrandMark hue={campaign.brand.hue} className="size-[1.125rem]" />}
           <span className="truncate font-medium text-foreground">{campaign?.brand.name}</span>
           <span className="shrink-0 whitespace-nowrap">· {formatAge(clip.postedAt, now)}</span>
         </span>
-        <span className="line-clamp-2 text-body leading-[1.3125rem] font-semibold tracking-[-0.01em]">{clip.title}</span>
+        <span className="line-clamp-2 text-body leading-[1.3125rem] font-medium ">{clip.title}</span>
         {clip.status === "in_review" && (
-          <span className="text-caption text-muted-foreground">
+          <span className="text-caption text-muted">
             {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}
           </span>
         )}
@@ -120,15 +120,15 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
         <span className="mt-auto flex flex-col items-start gap-1.5 pt-1">
           <ClipStatusChip status={clip.status} />
           <span className="flex w-full items-center justify-between gap-2 tabular-nums">
-            <span className="flex items-center gap-1 text-caption text-muted-foreground">
+            <span className="flex items-center gap-1 text-caption text-muted">
               <Eye className="size-3.5" />
               {formatCompact(clip.views)}
             </span>
             <span
               title={clip.status === "in_review" ? "Earned so far, waiting for the brand's approval" : undefined}
               className={cn(
-                "text-body font-bold",
-                clip.status === "in_review" ? "text-info" : clip.earnedCents > 0 ? "text-success" : "text-muted-foreground",
+                "text-body font-medium",
+                clip.status === "in_review" ? "text-info-soft-foreground" : clip.earnedCents > 0 ? "text-success-soft-foreground" : "text-muted",
               )}
             >
               {formatUSD(clip.earnedCents)}
@@ -184,13 +184,13 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
     >
       <div className="flex flex-wrap items-center gap-2">
         <ClipStatusChip status={clip.status} />
-        {campaign && <span className="truncate text-caption text-muted-foreground">{campaign.title}</span>}
+        {campaign && <span className="truncate text-caption text-muted">{campaign.title}</span>}
       </div>
       <dl className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-muted px-3 py-3">
-            <dd className="truncate text-body leading-[1.375rem] font-bold tabular-nums">{stat.value}</dd>
-            <dt className="text-fine leading-4 text-muted-foreground">{stat.label}</dt>
+          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-surface-secondary px-3 py-3">
+            <dd className="truncate text-body leading-[1.375rem] font-semibold tabular-nums">{stat.value}</dd>
+            <dt className="text-fine leading-4 text-muted">{stat.label}</dt>
           </div>
         ))}
       </dl>

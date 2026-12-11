@@ -16,14 +16,14 @@ export default async function WelcomePage() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2 self-center font-semibold">
+        <Link href="/" className="flex items-center gap-2 self-center font-medium">
           <Logo className="h-7 w-7" />
           Clippifi
         </Link>
-        <section className="flex flex-col gap-5 rounded-card bg-card p-6">
+        <section className="flex flex-col gap-5 rounded-card bg-surface p-4">
           <div className="flex flex-col gap-1">
-            <h1 className="text-section font-bold tracking-[-0.02em]">What should we call you?</h1>
-            <p className="text-small text-muted-foreground">You can change it later in Settings.</p>
+            <h1 className="text-section font-semibold ">What should we call you?</h1>
+            <p className="text-small text-muted">You can change it later in Settings.</p>
           </div>
           <NameForm mode="welcome" />
         </section>

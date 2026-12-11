@@ -1,50 +1,45 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import { chipVariants } from "@heroui/styles"
 import { Slot } from "radix-ui"
+import { cn } from "@/lib/utils"
 
-// Status chips (DESIGN.md → Chips): pills with a tinted fill and no border. Colour follows
+// Status chips are HeroUI's Chip (.chip classes: 12px medium text, soft tinted fill). Colour follows
 // meaning and every chip carries a word, so state never relies on colour alone.
-const badgeVariants = cva(
-  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:pointer-events-none [&>svg]:size-3.5!",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground",
-        secondary: "bg-muted text-muted-foreground",
-        brand: "bg-brand text-brand-foreground",
-        success: "bg-success-muted text-success",
-        warning: "bg-warning-muted text-warning",
-        destructive: "bg-destructive-muted text-destructive",
-        info: "bg-info-muted text-info",
-        outline: "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
-        ghost: "hover:bg-muted hover:text-muted-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-    },
-    defaultVariants: {
-      variant: "secondary",
-    },
-  }
-)
+type Variant = "default" | "secondary" | "brand" | "success" | "warning" | "destructive" | "info" | "outline" | "ghost" | "link"
+
+const HERO: Partial<Record<Variant, { color: "default" | "success" | "warning" | "danger" | "accent"; variant: "secondary" | "soft" | "tertiary" }>> = {
+  default: { color: "default", variant: "secondary" },
+  secondary: { color: "default", variant: "soft" },
+  success: { color: "success", variant: "soft" },
+  warning: { color: "warning", variant: "soft" },
+  destructive: { color: "danger", variant: "soft" },
+  outline: { color: "default", variant: "tertiary" },
+  ghost: { color: "default", variant: "tertiary" },
+  link: { color: "default", variant: "tertiary" },
+}
+
+function badgeVariants({ variant = "secondary" }: { variant?: Variant | null } = {}) {
+  const v = variant ?? "secondary"
+  const hero = HERO[v]
+  return cn(
+    chipVariants({ color: hero?.color ?? "default", variant: hero?.variant ?? "secondary" }).base(),
+    "gap-1 [&>svg]:pointer-events-none [&>svg]:size-3.5!",
+    v === "secondary" && "text-muted",
+    v === "brand" && "[--chip-bg:var(--brand)] [--chip-fg:var(--brand-foreground)]",
+    v === "info" && "[--chip-bg:var(--info-soft)] [--chip-fg:var(--info-soft-foreground)]",
+    v === "outline" && "shadow-field bg-surface",
+    v === "link" && "underline-offset-4 hover:underline",
+  )
+}
 
 function Badge({
   className,
   variant = "secondary",
   asChild = false,
   ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<"span"> & { variant?: Variant | null; asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "span"
-
-  return (
-    <Comp
-      data-slot="badge"
-      data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
-      {...props}
-    />
-  )
+  return <Comp data-slot="badge" data-variant={variant} className={cn(badgeVariants({ variant }), className)} {...props} />
 }
 
 export { Badge, badgeVariants }

@@ -37,7 +37,7 @@ export default function MetricChart({
         <YAxis hide domain={[0, (max: number) => Math.max(max, line ? line * 1.15 : 0, 1)]} />
         {interactive && (
           <ChartTooltip
-            cursor={{ stroke: "var(--hairline)" }}
+            cursor={{ stroke: "var(--separator)" }}
             content={
               <ChartTooltipContent
                 indicator="line"
@@ -51,7 +51,7 @@ export default function MetricChart({
             }
           />
         )}
-        {line !== undefined && <ReferenceLine y={line} stroke="var(--muted-foreground)" strokeOpacity={0.55} strokeDasharray="4 4" />}
+        {line !== undefined && <ReferenceLine y={line} stroke="var(--default)" strokeOpacity={0.55} strokeDasharray="4 4" />}
         <Line
           dataKey="views"
           type="monotone"
@@ -62,7 +62,7 @@ export default function MetricChart({
           activeDot={{ r: 3.5 }}
           isAnimationActive={false}
         />
-        {crossed && <ReferenceDot x={crossed.day} y={crossed.views} r={4} fill="var(--foreground)" stroke="var(--card)" strokeWidth={2} />}
+        {crossed && <ReferenceDot x={crossed.day} y={crossed.views} r={4} fill="var(--foreground)" stroke="var(--surface)" strokeWidth={2} />}
       </LineChart>
     </ChartContainer>
   );

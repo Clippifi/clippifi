@@ -21,7 +21,7 @@ import type { Campaign, RecentVideo } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
 const rowClass =
-  "flex min-w-0 cursor-pointer items-center gap-3 px-3 py-3 transition-colors has-data-[state=checked]:bg-muted/70 has-disabled:cursor-not-allowed";
+  "flex min-w-0 cursor-pointer items-center gap-3 px-3 py-3 transition-colors has-data-[state=checked]:bg-default/70 has-disabled:cursor-not-allowed";
 
 export function SubmitClip({
   campaigns,
@@ -61,7 +61,7 @@ export function SubmitClip({
 
   if (campaigns.length === 0) {
     return (
-      <div className="rounded-card bg-card">
+      <div className="rounded-card bg-surface">
         <EmptyState
           icon={<Compass />}
           title="Join a campaign first"
@@ -78,7 +78,7 @@ export function SubmitClip({
 
   if (submitted > 0) {
     return (
-      <div className="rounded-card bg-card">
+      <div className="rounded-card bg-surface">
         <EmptyState
           icon={<CheckCircle />}
           title={submitted === 1 ? "Clip submitted" : `${submitted} clips submitted`}
@@ -116,7 +116,7 @@ export function SubmitClip({
           value={campaignId}
           onValueChange={setCampaignId}
           aria-label="Campaign"
-          className="grid-cols-1 gap-0 divide-y divide-hairline overflow-hidden rounded-inner border border-hairline"
+          className="grid-cols-1 gap-0 divide-y divide-separator overflow-hidden rounded-inner bg-surface shadow-surface"
         >
           {campaigns.map((c) => (
             <label key={c.id} className={rowClass}>
@@ -126,8 +126,8 @@ export function SubmitClip({
                 style={{ backgroundImage: `linear-gradient(135deg, ${c.banner.from}, ${c.banner.to})` }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-body font-semibold">{c.title}</span>
-                <span className="block truncate text-caption text-muted-foreground">{c.brand.name}</span>
+                <span className="block truncate text-body font-medium">{c.title}</span>
+                <span className="block truncate text-caption text-muted">{c.brand.name}</span>
               </span>
               <RateChip campaign={c} className="hidden sm:inline-flex" />
             </label>
@@ -146,8 +146,8 @@ export function SubmitClip({
         {source === "recent" ? (
           <div className="flex flex-col gap-3">
             {!tiktokConnected && (
-              <div className="flex flex-col gap-3 rounded-inner border border-dashed border-hairline p-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-small leading-5 text-muted-foreground">Connect TikTok to see your own videos here. These are samples.</p>
+              <div className="flex flex-col gap-3 rounded-inner border border-dashed border-separator p-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-small leading-5 text-muted">Connect TikTok to see your own videos here. These are samples.</p>
                 <ConnectTikTokButton className="shrink-0" />
               </div>
             )}
@@ -155,7 +155,7 @@ export function SubmitClip({
               value={videoId}
               onValueChange={setVideoId}
               aria-label="Recent videos"
-              className="grid-cols-1 gap-0 divide-y divide-hairline overflow-hidden rounded-inner border border-hairline"
+              className="grid-cols-1 gap-0 divide-y divide-separator overflow-hidden rounded-inner bg-surface shadow-surface"
             >
               {videos.map((video) => (
                 <VideoRow key={video.id} video={video} now={now} />
@@ -170,20 +170,20 @@ export function SubmitClip({
               placeholder="Paste one or more clip links, one per line"
               aria-label="Clip links"
               rows={4}
-              className="min-h-28 rounded-inner border-hairline bg-transparent px-3.5 py-3 text-body dark:bg-transparent"
+              className="min-h-28 rounded-inner border-separator bg-transparent px-3.5 py-3 text-body dark:bg-transparent"
             />
             {links.length > 0 && (
-              <ul className="divide-y divide-hairline rounded-inner border border-hairline">
+              <ul className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
                 {links.map((link, i) => (
                   <li key={`${link.url}-${i}`} className="flex items-start gap-2.5 px-3 py-2.5">
                     {link.ok ? (
-                      <CheckCircle className="mt-px size-[1.125rem] shrink-0 text-success" />
+                      <CheckCircle className="mt-px size-[1.125rem] shrink-0 text-success-soft-foreground" />
                     ) : (
-                      <ErrorCircle className="mt-px size-[1.125rem] shrink-0 text-destructive" />
+                      <ErrorCircle className="mt-px size-[1.125rem] shrink-0 text-danger" />
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-small font-medium">{link.url}</span>
-                      <span className="block text-caption leading-[1.125rem] text-muted-foreground">{link.ok ? "Ready to submit" : link.reason}</span>
+                      <span className="block text-caption leading-[1.125rem] text-muted">{link.ok ? "Ready to submit" : link.reason}</span>
                     </span>
                   </li>
                 ))}
@@ -195,7 +195,7 @@ export function SubmitClip({
       </Step>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-caption leading-[1.125rem] text-muted-foreground">Keep every clip public for about 33 days to get paid in full.</p>
+        <p className="text-caption leading-[1.125rem] text-muted">Keep every clip public for about 33 days to get paid in full.</p>
         <Button variant="brand" size="lg" disabled={count === 0} onClick={() => {
           setSubmitted(count);
           setVideoId("");
@@ -212,16 +212,16 @@ export function SubmitClip({
 // Ticks off live as the creator picks a clip, so there are no surprises after submitting.
 function ClipChecks({ checks }: { checks: ClipCheck[] }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-hairline pt-4">
-      <h3 className="text-small font-semibold">Every clip is checked for</h3>
+    <div className="flex flex-col gap-2 border-t border-separator pt-4">
+      <h3 className="text-small font-medium">Every clip is checked for</h3>
       <ul aria-live="polite" className="flex flex-col gap-2">
         {checks.map((check) => (
           <li key={check.id} className="flex items-start gap-2.5 text-small leading-5">
             <CheckIcon state={check.state} />
-            <span className={cn("min-w-0 flex-1", check.state === "idle" && "text-muted-foreground")}>
+            <span className={cn("min-w-0 flex-1", check.state === "idle" && "text-muted")}>
               {check.label}
               {check.detail && (
-                <span className={cn("block text-caption leading-[1.125rem]", check.state === "fail" ? "text-destructive" : "text-muted-foreground")}>
+                <span className={cn("block text-caption leading-[1.125rem]", check.state === "fail" ? "text-danger" : "text-muted")}>
                   {check.detail}
                 </span>
               )}
@@ -234,17 +234,17 @@ function ClipChecks({ checks }: { checks: ClipCheck[] }) {
 }
 
 function CheckIcon({ state }: { state: ClipCheck["state"] }) {
-  if (state === "pass") return <CheckCircle className="size-5 shrink-0 text-success" aria-label="Passed" />;
-  if (state === "fail") return <ErrorCircle className="size-5 shrink-0 text-destructive" aria-label="Failed" />;
-  if (state === "later") return <Timer className="size-5 shrink-0 text-muted-foreground" aria-label="Checked when you submit" />;
-  return <span aria-label="Not checked yet" className="m-0.5 size-4 shrink-0 rounded-full border-[1.5px] border-hairline" />;
+  if (state === "pass") return <CheckCircle className="size-5 shrink-0 text-success-soft-foreground" aria-label="Passed" />;
+  if (state === "fail") return <ErrorCircle className="size-5 shrink-0 text-danger" aria-label="Failed" />;
+  if (state === "later") return <Timer className="size-5 shrink-0 text-muted" aria-label="Checked when you submit" />;
+  return <span aria-label="Not checked yet" className="m-0.5 size-4 shrink-0 rounded-full border-[1.5px] border-separator" />;
 }
 
 function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card bg-card p-4 sm:p-5">
-      <h2 className="flex items-center gap-2.5 text-subhead leading-6 font-semibold tracking-[-0.01em]">
-        <span className="flex size-7 items-center justify-center rounded-full border border-hairline text-caption tabular-nums">{number}</span>
+    <section className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-4">
+      <h2 className="flex items-center gap-2.5 text-subhead leading-6 font-semibold ">
+        <span className="flex size-7 items-center justify-center rounded-full border border-separator text-caption tabular-nums">{number}</span>
         {title}
       </h2>
       {children}
@@ -265,8 +265,8 @@ function VideoRow({ video, now }: { video: RecentVideo; now: Date }) {
         <Play className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block truncate text-body font-semibold", disabled && "text-muted-foreground")}>{video.title}</span>
-        <span className="block truncate text-caption text-muted-foreground">
+        <span className={cn("block truncate text-body font-medium", disabled && "text-muted")}>{video.title}</span>
+        <span className="block truncate text-caption text-muted">
           {video.alreadySubmitted ? (
             "Already submitted"
           ) : minutesLeft === 0 ? (
@@ -274,7 +274,7 @@ function VideoRow({ video, now }: { video: RecentVideo; now: Date }) {
           ) : (
             <>
               {/* Phones: the time left moves here so the title keeps its room. */}
-              <span className={cn("font-semibold sm:hidden", minutesLeft <= 10 ? "text-warning" : "text-success")}>{minutesLeft} min left · </span>
+              <span className={cn("font-semibold sm:hidden", minutesLeft <= 10 ? "text-warning-soft-foreground" : "text-success-soft-foreground")}>{minutesLeft} min left · </span>
               Posted {formatAge(video.postedAt, now)} ago
             </>
           )}

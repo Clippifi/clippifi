@@ -136,7 +136,7 @@ export function InviteNextDialog({
             </Tabs>
 
             <div className="flex items-center justify-between gap-4">
-              <label htmlFor={countId} className="text-small font-semibold">
+              <label htmlFor={countId} className="text-small font-medium">
                 How many
               </label>
               {/* No ready-made number stepper in our registries: our buttons around a number input. */}
@@ -155,7 +155,7 @@ export function InviteNextDialog({
                     const v = Number.parseInt(e.target.value, 10);
                     if (Number.isFinite(v)) setN(Math.min(Math.max(v, 1), INVITE_BATCH_MAX));
                   }}
-                  className="h-9 w-14 rounded-inner border border-hairline bg-transparent text-center text-body font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="h-9 w-14 rounded-field bg-field shadow-field text-center text-body font-semibold tabular-nums outline-none focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/25 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <Button variant="secondary" size="icon-sm" aria-label="One more" disabled={count >= max} onClick={() => setN(Math.min(max, count + 1))}>
                   <Plus />
@@ -164,19 +164,19 @@ export function InviteNextDialog({
             </div>
 
             {/* Space kept so the dialog doesn't jump as the preview loads. */}
-            <div className="min-h-[4.5rem] rounded-inner bg-muted px-3.5 py-3 text-small" aria-live="polite">
+            <div className="min-h-[4.5rem] rounded-inner bg-surface-secondary px-3.5 py-3 text-small" aria-live="polite">
               {!role ? (
-                <span className="text-muted-foreground">Pick creators or brands.</span>
+                <span className="text-muted">Pick creators or brands.</span>
               ) : brandClosed ? (
-                <span className="text-muted-foreground">Brands not open.</span>
+                <span className="text-muted">Brands not open.</span>
               ) : !preview ? (
-                <span className="text-muted-foreground">Loading…</span>
+                <span className="text-muted">Loading…</span>
               ) : waiting === 0 ? (
-                <span className="text-muted-foreground">No one waiting.</span>
+                <span className="text-muted">No one waiting.</span>
               ) : (
                 <>
-                  {waiting < n && <span className="mb-1 block font-semibold">Only {waiting} waiting</span>}
-                  <span className="text-muted-foreground">
+                  {waiting < n && <span className="mb-1 block font-medium">Only {waiting} waiting</span>}
+                  <span className="text-muted">
                     {preview.people.map((p) => p.label).join(", ")}
                     {count > preview.people.length ? ` + ${count - preview.people.length} more` : ""}
                   </span>
@@ -184,7 +184,7 @@ export function InviteNextDialog({
               )}
             </div>
             {error && (
-              <p role="alert" className="text-small text-destructive">
+              <p role="alert" className="text-small text-danger">
                 {error}
               </p>
             )}

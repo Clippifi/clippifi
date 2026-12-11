@@ -81,14 +81,14 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
       <PinnedToolbar>
         <div className="flex items-center gap-2 md:gap-3">
           <div className="relative min-w-0 flex-1 md:max-w-80">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted" />
             <Input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search campaigns"
               aria-label="Search campaigns"
-              className="h-11 rounded-full bg-card pr-10 pl-10 text-body shadow-[0_1px_2px_rgb(0_0_0/0.04)] md:text-body [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 rounded-full bg-surface pr-10 pl-10 text-body shadow-[0_1px_2px_rgb(0_0_0/0.04)] md:text-body [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <Button
@@ -143,12 +143,12 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           <Rail title="Almost full" subtitle="Post soon." campaigns={almostFull} now={now} />
           <Rail title="New this week" subtitle="Launched in the last 7 days" campaigns={fresh} now={now} />
           <section className="flex flex-col gap-3">
-            <h2 className="text-section font-bold tracking-[-0.02em]">All campaigns</h2>
+            <h2 className="text-section font-semibold ">All campaigns</h2>
             <CampaignList campaigns={open} now={now} />
           </section>
         </>
       ) : results.length === 0 ? (
-        <div className="rounded-card bg-card">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Compass />}
             title={q ? "No campaigns match your search" : "No campaigns match these filters"}
@@ -168,7 +168,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
         </div>
       ) : (
         <section className="flex flex-col gap-3">
-          <p className="text-small text-muted-foreground">
+          <p className="text-small text-muted">
             {results.length} campaign{results.length === 1 ? "" : "s"}
           </p>
           <CampaignList campaigns={results} now={now} />

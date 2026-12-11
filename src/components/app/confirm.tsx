@@ -51,14 +51,15 @@ export function Confirm({
     if (!keepOpen) setOpen(false);
   }
 
+  // HeroUI modal footer: Cancel, then the action, side by side on the right at every size.
   const actions = (
     <>
-      <Button variant={destructive ? "destructive" : "default"} onClick={confirm} disabled={busy} className="w-full sm:w-auto">
+      <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>
+        Cancel
+      </Button>
+      <Button variant={destructive ? "destructive" : "default"} onClick={confirm} disabled={busy}>
         {busy && <Spinner className="animate-spin" />}
         {confirmLabel}
-      </Button>
-      <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy} className="w-full sm:w-auto">
-        Cancel
       </Button>
     </>
   );
@@ -69,7 +70,7 @@ export function Confirm({
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
         <DrawerContent>
           <DrawerHeader className="text-left">
-            <DrawerTitle className="text-[1.125rem] sm:text-[1.25rem] font-bold tracking-[-0.02em]">{title}</DrawerTitle>
+            <DrawerTitle className="text-base font-medium">{title}</DrawerTitle>
             <DrawerDescription className="text-body leading-[1.375rem]">{description}</DrawerDescription>
           </DrawerHeader>
           <DrawerFooter>{actions}</DrawerFooter>
@@ -83,10 +84,10 @@ export function Confirm({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="text-[1.125rem] sm:text-[1.25rem] font-bold tracking-[-0.02em]">{title}</DialogTitle>
+          <DialogTitle className="text-base font-medium">{title}</DialogTitle>
           <DialogDescription className="text-body leading-[1.375rem]">{description}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row-reverse sm:justify-start">{actions}</DialogFooter>
+        <DialogFooter>{actions}</DialogFooter>
       </DialogContent>
     </Dialog>
   );

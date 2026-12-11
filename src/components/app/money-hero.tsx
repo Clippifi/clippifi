@@ -19,12 +19,12 @@ export function MoneyHero({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col gap-5 rounded-card bg-card p-5 sm:p-6", className)}>
+    <section className={cn("flex flex-col gap-5 rounded-card bg-surface p-4 sm:p-4", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-4 [&>*:last-child:not(:first-child)]:shrink-0">
         <div className="min-w-0">
-          <p className="text-small font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 text-[1.875rem] leading-[2.5rem] font-semibold tracking-[-0.03em] tabular-nums sm:text-[2.5rem] sm:leading-[2.75rem]">{amount}</p>
-          {estimate && <p className="mt-1 text-caption text-muted-foreground tabular-nums">{estimate}</p>}
+          <p className="text-small font-medium text-muted">{label}</p>
+          <p className="mt-1 text-hero leading-[2.5rem] font-semibold tabular-nums sm:text-hero sm:leading-[2.75rem]">{amount}</p>
+          {estimate && <p className="mt-1 text-caption text-muted tabular-nums">{estimate}</p>}
         </div>
         {action}
       </div>

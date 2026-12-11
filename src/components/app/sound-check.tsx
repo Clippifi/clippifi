@@ -34,11 +34,11 @@ export function SoundCheck({ url }: { url: string }) {
   const found: SoundLookup | null = needsServer ? (result.url === wanted ? result.found : null) : (local as SoundLookup);
 
   return (
-    <div aria-live="polite" className="flex min-h-12 items-center gap-3 rounded-inner bg-muted px-3 py-2.5 text-small">
+    <div aria-live="polite" className="flex min-h-12 items-center gap-3 rounded-inner bg-surface-secondary px-3 py-2.5 text-small">
       {!found ? (
         <>
-          <Spinner className="size-4 animate-spin text-muted-foreground" />
-          <span className="text-muted-foreground">Looking up sound…</span>
+          <Spinner className="size-4 animate-spin text-muted" />
+          <span className="text-muted">Looking up sound…</span>
         </>
       ) : found.kind === "sound" ? (
         <>
@@ -46,13 +46,13 @@ export function SoundCheck({ url }: { url: string }) {
             <Music className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">{found.name}</span>
-            <span className="flex items-center gap-1 text-caption text-muted-foreground">
+            <span className="block truncate font-medium">{found.name}</span>
+            <span className="flex items-center gap-1 text-caption text-muted">
               <TikTokIcon className="size-3" />
               TikTok sound
             </span>
           </span>
-          <a href={found.url} target="_blank" rel="noreferrer" className="tap-target shrink-0 font-medium text-muted-foreground hover:text-foreground">
+          <a href={found.url} target="_blank" rel="noreferrer" className="tap-target shrink-0 font-medium text-muted hover:text-foreground">
             Open
           </a>
         </>
@@ -62,15 +62,15 @@ export function SoundCheck({ url }: { url: string }) {
             <TikTokIcon className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">The sound in {found.author}&apos;s video</span>
-            <span className="block text-caption text-muted-foreground">A sound link works best: tap Share on the sound&apos;s page.</span>
+            <span className="block truncate font-medium">The sound in {found.author}&apos;s video</span>
+            <span className="block text-caption text-muted">A sound link works best: tap Share on the sound&apos;s page.</span>
           </span>
-          <a href={found.url} target="_blank" rel="noreferrer" className="tap-target shrink-0 font-medium text-muted-foreground hover:text-foreground">
+          <a href={found.url} target="_blank" rel="noreferrer" className="tap-target shrink-0 font-medium text-muted hover:text-foreground">
             Open
           </a>
         </>
       ) : (
-        <span className="text-destructive">We couldn&apos;t read that link. Paste a TikTok sound or video link.</span>
+        <span className="text-danger">We couldn&apos;t read that link. Paste a TikTok sound or video link.</span>
       )}
     </div>
   );
