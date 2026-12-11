@@ -1,4 +1,4 @@
-import { Clapperboard, Compass, Home, Megaphone, Receipt, Settings, Stamp, SwitchMode, Users, Wallet } from "@/components/icons";
+import { Analytics, Clapperboard, Compass, Home, Megaphone, Receipt, Settings, Stamp, SwitchMode, Users, Wallet } from "@/components/icons";
 
 // The app's sections, shared by the desktop sidebar and the phone tab bar. One account has
 // two modes (creator ↔ brand); each mode has its own sections and its own route root.
@@ -20,6 +20,7 @@ export const creatorNav: NavItem[] = [
 export const brandNav: NavItem[] = [
   { title: "Home", href: "/b", icon: Home, group: "Overview" },
   { title: "Campaigns", href: "/b/campaigns", icon: Megaphone, group: "Overview" },
+  { title: "Analytics", href: "/b/analytics", icon: Analytics, group: "Overview" },
   // Every clip waiting on the brand, across campaigns. No number in the nav (user: not needed).
   { title: "Submissions", href: "/b/submissions", icon: Stamp, group: "Manage" },
   { title: "Billing", href: "/b/billing", icon: Receipt, group: "Account" },

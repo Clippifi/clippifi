@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AnalyticsCampaign, type AnalyticsClip, analyticsSummary, budgetPace, change, type ClipDay, daysFromReads } from "@/lib/brand-analytics";
+import { type AnalyticsCampaign, type AnalyticsClip, analyticsSummary, autoGroup, budgetPace, change, type ClipDay, cumulative, daysFromReads, groupSeries } from "@/lib/brand-analytics";
 import { brandCostCents, effectiveCpmCents } from "@/lib/brand-math";
 
 const terms = { rateCents: 200, minPayoutCents: 200, maxPerClipCents: 10_000 }; // $2 per 1K, $2 minimum, $100 cap
@@ -166,5 +166,30 @@ describe("speed", () => {
     run(); // a server stays warm: the first runs pay for compiling
     run();
     expect(Math.min(run(), run(), run())).toBeLessThan(200);
+  });
+});
+
+describe("chart grouping", () => {
+  const pt = (d: string, views: number) => ({ day: d, views, likes: 0, comments: 0, shares: 0, spentCents: views, posts: 1 });
+  const days = ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-07"].map((d) => pt(d, 10));
+
+  it("groups weeks from Monday, labelling a partial first week with its real start", () => {
+    const weeks = groupSeries(days, "week");
+    expect(weeks.map((w) => [w.day, w.views])).toEqual([["2026-11-27", 30], ["2026-11-30", 20], ["2026-12-07", 10]]);
+  });
+
+  it("groups calendar months and keeps every total", () => {
+    const months = groupSeries(days, "month");
+    expect(months.map((m) => [m.day, m.views, m.posts])).toEqual([["2026-11-27", 40, 4], ["2026-12-01", 20, 2]]);
+  });
+
+  it("picks days up to 90, then weeks, then months", () => {
+    expect(autoGroup(90)).toBe("day");
+    expect(autoGroup(91)).toBe("week");
+    expect(autoGroup(401)).toBe("month");
+  });
+
+  it("makes running totals for the Cumulative view", () => {
+    expect(cumulative(days).map((p) => p.views)).toEqual([10, 20, 30, 40, 50, 60]);
   });
 });

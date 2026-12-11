@@ -4,6 +4,7 @@
 import { type AnalyticsCampaign, type AnalyticsClip, analyticsSummary, budgetPace, type ClipOutcome, type ClipRead, daysFromReads } from "@/lib/brand-analytics";
 import { brandCostCents, savedShare } from "@/lib/brand-math";
 import { estimateClipEarnings } from "@/lib/campaign-math";
+import type { AnalyticsInput } from "@/lib/analytics-data";
 import { comparisonRange, dayKey, resolveRange } from "@/lib/date-range";
 import { viewsToMinimum } from "@/lib/format";
 import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
@@ -646,3 +647,32 @@ export const sampleBilling = {
     { id: "b1", kind: "refund", title: "Refund from Clip the Founders Podcast, season 2", at: "2026-11-02", amountCents: 46240, status: "credited" },
   ] satisfies BillingEntry[],
 };
+
+/** SAMPLE: the inputs /b/analytics needs, from the records above (the engine supplies the same shape). */
+export function sampleAnalyticsInput(filters: AnalyticsInput["filters"], now = SAMPLE_NOW): AnalyticsInput {
+  const waitingByCampaign = (id: string) =>
+    samplePendingReviews.filter((r) => r.campaignId === id).reduce((s, r) => s + estimateClipEarnings(r.views, sampleBrandCampaigns.find((b) => b.campaign.id === id)!.campaign.rates.tiktok!), 0);
+  const overdueByCampaign: Record<string, number> = {};
+  for (const r of samplePendingReviews) {
+    const due = reviewDueAt(r);
+    if (due && due.getTime() <= now.getTime()) overdueByCampaign[r.campaignId] = (overdueByCampaign[r.campaignId] ?? 0) + 1;
+  }
+  return {
+    clips: sampleAnalyticsClips,
+    campaigns: sampleBrandCampaigns
+      .filter((b) => b.status === "live" || b.status === "paused" || b.status === "ended")
+      .map(({ campaign: c, status }) => ({
+        id: c.id,
+        title: c.title,
+        budgetCents: c.budgetCents,
+        rates: c.rates,
+        status: status as "live" | "paused" | "ended",
+        spentCents: c.spentCents,
+        leftCents: status === "ended" ? 0 : Math.max(0, c.budgetCents - c.spentCents - waitingByCampaign(c.id)),
+      })),
+    today: dayKey(now),
+    now,
+    overdueByCampaign,
+    filters,
+  };
+}

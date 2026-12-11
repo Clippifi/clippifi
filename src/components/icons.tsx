@@ -5,7 +5,9 @@ import {
   ArrowRight as ArrowRightIcon,
   Bank as BankIcon,
   CalendarDots,
+  ChartLineUp,
   CaretDown,
+  CaretLeft,
   CaretRight,
   CaretUpDown,
   Check as CheckIcon,
@@ -144,6 +146,7 @@ export const AlertCircle = make(WarningCircle, "AlertCircle");
 export const Bank = make(BankIcon, "Bank");
 export const Banknote = make(Money, "Banknote");
 export const Calendar = make(CalendarDots, "Calendar");
+export const Analytics = make(ChartLineUp, "Analytics");
 export const CheckCircle = make(CheckCircleIcon, "CheckCircle");
 export const SealCheck = make(SealCheckIcon, "SealCheck");
 
@@ -238,6 +241,7 @@ export const ArrowLeft = make(ArrowLeftIcon, "ArrowLeft", "bold");
 export const ArrowRight = make(ArrowRightIcon, "ArrowRight", "bold");
 export const Check = make(CheckIcon, "Check", "bold");
 export const ChevronDown = make(CaretDown, "ChevronDown", "bold");
+export const ChevronLeft = make(CaretLeft, "ChevronLeft", "bold");
 export const ChevronRight = make(CaretRight, "ChevronRight", "bold");
 export const ChevronsUpDown = make(CaretUpDown, "ChevronsUpDown", "bold");
 export const Close = make(X, "Close", "bold");

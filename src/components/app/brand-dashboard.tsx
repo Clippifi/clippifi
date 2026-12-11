@@ -215,12 +215,20 @@ export function BrandDashboard({
         aria-labelledby="health"
         className="flex flex-col gap-4 xl:col-span-3"
       >
-        <h2
-          id="health"
-          className="text-section font-semibold tracking-[-0.01em]"
-        >
-          Campaign health
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="health"
+            className="text-section font-semibold tracking-[-0.01em]"
+          >
+            Campaign health
+          </h2>
+          <Link
+            href={`/b/analytics${range === "30d" ? "" : `?range=${range}`}`}
+            className="tap-target text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            See analytics
+          </Link>
+        </div>
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
           <div className="flex flex-col gap-3 self-start lg:grid lg:grid-cols-2 lg:self-stretch">
             {/* How much: views and spend, each with its trend line. */}

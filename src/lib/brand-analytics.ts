@@ -280,3 +280,52 @@ export function budgetPace(clips: AnalyticsClip[], campaignIds: string[], leftCe
     runsOutOn: runway === null ? null : addDays(today, runway),
   };
 }
+
+export type SeriesGroup = "day" | "week" | "month";
+
+/** The chart's grouping when the brand hasn't picked one: days up to 90, then weeks; months past ~400 days. */
+export function autoGroup(days: number): SeriesGroup {
+  return days > 400 ? "month" : days > 90 ? "week" : "day";
+}
+
+/**
+ * Adds days into weeks (starting Monday) or calendar months. Each bucket is labelled with its first
+ * day inside the range, so a partial first week shows its real start date.
+ */
+export function groupSeries(series: SeriesPoint[], group: SeriesGroup): SeriesPoint[] {
+  if (group === "day") return series;
+  const buckets = new Map<string, SeriesPoint>();
+  for (const p of series) {
+    let key: string;
+    if (group === "month") key = p.day.slice(0, 7);
+    else {
+      const weekday = (new Date(`${p.day}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+      key = addDays(p.day, -weekday);
+    }
+    const b = buckets.get(key);
+    if (!b) buckets.set(key, { ...p });
+    else {
+      b.views += p.views;
+      b.likes += p.likes;
+      b.comments += p.comments;
+      b.shares += p.shares;
+      b.spentCents += p.spentCents;
+      b.posts += p.posts;
+    }
+  }
+  return [...buckets.values()];
+}
+
+/** Running totals, for the Cumulative view. */
+export function cumulative(series: SeriesPoint[]): SeriesPoint[] {
+  const run = { views: 0, likes: 0, comments: 0, shares: 0, spentCents: 0, posts: 0 };
+  return series.map((p) => {
+    run.views += p.views;
+    run.likes += p.likes;
+    run.comments += p.comments;
+    run.shares += p.shares;
+    run.spentCents += p.spentCents;
+    run.posts += p.posts;
+    return { day: p.day, ...run };
+  });
+}

@@ -15,7 +15,7 @@ import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { ReviewView } from "@/components/app/review-view";
 import { TypeIcon, typesLabel } from "@/components/app/types-picker";
-import { ArrowLeft, Eye, Medal, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
+import { Analytics, ArrowLeft, Eye, Medal, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -80,6 +80,8 @@ export function BrandCampaignPage({
   const [dialog, setDialog] = useState<"pause" | "refund" | null>(null);
   const funded = state !== "draft" && state !== "awaiting_payment";
   const running = state === "live" || state === "out_of_budget" || state === "paused";
+  // Analytics only has something to show once the campaign was funded.
+  const hasResults = funded;
   const showTabs = funded;
   const current = showTabs ? tab : "details";
   const spentCents = money.paidOutCents + money.owedCents;
@@ -179,6 +181,13 @@ export function BrandCampaignPage({
           </Link>
           {/* Phones: Edit and … sit in the top row; the yellow action gets its own full row below. */}
           <div className="flex items-center gap-2 @3xl/campaign:hidden">
+            {hasResults && (
+              <Button asChild variant="secondary" size="icon" aria-label="See analytics">
+                <Link href={`/b/analytics?campaign=${c.id}`}>
+                  <Analytics />
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="secondary" size="icon" aria-label="View as creator">
               <Link href={previewHref}>
                 <Eye />
@@ -221,6 +230,14 @@ export function BrandCampaignPage({
             </div>
           </div>
           <div className="hidden shrink-0 items-center gap-2 @3xl/campaign:flex">
+            {hasResults && (
+              <Button asChild variant="secondary">
+                <Link href={`/b/analytics?campaign=${c.id}`}>
+                  <Analytics />
+                  See analytics
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="secondary">
               <Link href={previewHref}>
                 <Eye />
