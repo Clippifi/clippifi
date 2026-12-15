@@ -139,7 +139,7 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
             <header className="flex items-center justify-between gap-3">
               <h2 className="text-subhead font-semibold">Top clips</h2>
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/c/clips">See all</Link>
+                <Link href="/c/submissions">See all</Link>
               </Button>
             </header>
             <ul className="flex flex-col gap-1">

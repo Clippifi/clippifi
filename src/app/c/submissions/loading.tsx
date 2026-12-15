@@ -4,16 +4,16 @@ import { PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { PLACEHOLDER_CLIPS, PLACEHOLDER_NOW } from "@/lib/placeholders";
 
-// My clips while it loads: the real page in loading mode (DESIGN.md → Loading), six clips.
+// Submissions while it loads: the real page in loading mode (DESIGN.md → Loading), two rows of clips.
 export default function Loading() {
   return (
     <LoadingProvider>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <PageHeader title="My clips" />
+          <PageHeader title="Submissions" />
           <SampleNotice />
         </div>
-        <ClipsView clips={PLACEHOLDER_CLIPS} now={PLACEHOLDER_NOW} />
+        <ClipsView clips={PLACEHOLDER_CLIPS} rounds={[]} now={PLACEHOLDER_NOW} />
       </div>
     </LoadingProvider>
   );

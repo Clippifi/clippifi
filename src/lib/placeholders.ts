@@ -54,8 +54,8 @@ export const PLACEHOLDER_CREATOR_SUMMARY = sampleCreatorSummary;
 /** A placeholder "now", so relative dates read like real ones. */
 export const PLACEHOLDER_NOW = SAMPLE_NOW;
 
-/** My clips (a typical page: six clips). */
-export const PLACEHOLDER_CLIPS = sampleClips.slice(0, 6);
+/** Submissions (a typical page: two rows of four clips). */
+export const PLACEHOLDER_CLIPS = sampleClips.slice(0, 8);
 
 /** Everything Earnings shows. */
 export const PLACEHOLDER_EARNINGS = {

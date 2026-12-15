@@ -1,7 +1,9 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Close } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 // One component for "show this in a panel": a bottom drawer (Vaul) on phones and a
@@ -13,6 +15,7 @@ export function ResponsiveDialog({
   description,
   children,
   footer,
+  closeButton = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -20,6 +23,8 @@ export function ResponsiveDialog({
   description?: string;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  /** A close (×) button in the header, for read-only popups with no Cancel in the footer. */
+  closeButton?: boolean;
 }) {
   const isMobile = useIsMobile();
 
@@ -27,11 +32,18 @@ export function ResponsiveDialog({
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
-          <DrawerHeader className="text-left">
+          <DrawerHeader className="relative text-left">
             <DrawerTitle className="text-base font-medium">{title}</DrawerTitle>
+            {closeButton && (
+              <DrawerClose asChild>
+                <Button variant="ghost" size="icon-sm" className="absolute top-2 right-2" aria-label="Close">
+                  <Close />
+                </Button>
+              </DrawerClose>
+            )}
             {description && <DrawerDescription className="text-body leading-[1.375rem]">{description}</DrawerDescription>}
           </DrawerHeader>
-          <div className="flex flex-col gap-4 px-4">{children}</div>
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-1">{children}</div>
           {footer && <div className="flex flex-row flex-wrap items-center justify-end gap-2 p-4">{footer}</div>}
         </DrawerContent>
       </Drawer>
@@ -40,12 +52,12 @@ export function ResponsiveDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent showCloseButton={closeButton} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-base font-medium">{title}</DialogTitle>
           {description && <DialogDescription className="text-body leading-[1.375rem]">{description}</DialogDescription>}
         </DialogHeader>
-        {children && <div className="flex flex-col gap-4">{children}</div>}
+        {children && <div className="flex min-w-0 flex-col gap-4">{children}</div>}
         {footer && <div className="flex flex-row flex-wrap items-center justify-end gap-2">{footer}</div>}
       </DialogContent>
     </Dialog>

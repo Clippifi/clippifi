@@ -86,7 +86,7 @@ export function SubmitClip({
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button asChild>
-                <Link href="/c/clips">View my clips</Link>
+                <Link href="/c/submissions">View submissions</Link>
               </Button>
               <Button
                 variant="secondary"

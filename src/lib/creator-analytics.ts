@@ -1,6 +1,6 @@
 // Creator Analytics (/c/analytics): one creator's own clips over time. Pure, so the page and tests
 // share it. SAMPLE: each clip's totals (views, earnings) are spread over its days in a fixed way, so
-// Analytics always adds up to My clips and Earnings; the engine (E4) stores real daily reads.
+// Analytics always adds up to Submissions and Earnings; the engine (E4) stores real daily reads.
 
 import type { SeriesPoint } from "@/lib/brand-analytics";
 import type { ClipStatus } from "@/lib/clip-status";

@@ -363,7 +363,7 @@ export const sampleClips: Clip[] = [
   },
   {
     // An older clip, paid out in full: the two paid withdrawals ($50 + $40) came from it, so Lifetime
-    // earned on Home and Earnings equals what the clips earned (My clips, Analytics).
+    // earned on Home and Earnings equals what the clips earned (Submissions, Analytics).
     id: "clip-8",
     campaignId: "studio-nine-s4",
     platform: "tiktok",

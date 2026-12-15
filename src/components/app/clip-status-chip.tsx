@@ -16,13 +16,17 @@ const statusIcon: Record<ClipStatus, React.ComponentType<{ className?: string }>
   finished: CheckCircle,
 };
 
-export function ClipStatusChip({ status }: { status: ClipStatus }) {
+// On a clip's cover space is tight: the shorter word, kept on one line.
+const coverLabel: Partial<Record<ClipStatus, string>> = { reconnect_tiktok: "Reconnect", clip_not_found: "Not found", under_review: "Checking" };
+
+/** `onCover`: on a clip's cover, a solid surface so the coloured word stays readable. */
+export function ClipStatusChip({ status, onCover = false }: { status: ClipStatus; onCover?: boolean }) {
   const { label, tone } = CLIP_STATUS[status];
   const Icon = statusIcon[status];
   return (
-    <Badge variant={toneToVariant[tone]}>
+    <Badge variant={toneToVariant[tone]} className={onCover ? "max-w-full bg-surface whitespace-nowrap shadow-sm" : undefined}>
       <Icon />
-      {label}
+      {onCover ? <span className="truncate">{coverLabel[status] ?? label}</span> : label}
     </Badge>
   );
 }

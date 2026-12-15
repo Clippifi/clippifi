@@ -12,7 +12,7 @@ export type NavGroup = "Overview" | "Manage" | "Account" | "Admin";
 export const creatorNav: NavItem[] = [
   { title: "Home", href: "/c", icon: I.home, group: "Overview" },
   { title: "Discover", href: "/c/campaigns", icon: I.discover, group: "Overview" },
-  { title: "My clips", href: "/c/clips", icon: I.clips, group: "Manage" },
+  { title: "Submissions", href: "/c/submissions", icon: I.clips, group: "Manage" },
   { title: "Analytics", href: "/c/analytics", icon: I.analytics, group: "Manage" },
   { title: "Earnings", href: "/c/earnings", icon: I.earnings, group: "Manage" },
   { title: "Settings", href: "/c/settings", icon: I.settings, group: "Account" },
