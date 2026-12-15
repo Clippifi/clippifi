@@ -103,7 +103,7 @@ export function StatTile({ label, info, icon, backdrop, backdropColor, glow, ton
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-1/2 -right-[8%] aspect-square h-[85%] max-w-[30%] -translate-y-1/2 opacity-20 [mask-image:linear-gradient(to_left,black_30%,transparent_95%)] [&_svg]:size-full",
+            "pointer-events-none absolute top-1/2 right-0 aspect-square h-[85%] max-w-[30%] translate-x-1/3 -translate-y-1/2 opacity-20 [mask-image:linear-gradient(to_left,black_30%,transparent_95%)] [&_svg]:size-full",
             backdropColor ?? "text-muted",
           )}
         >
