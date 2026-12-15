@@ -113,6 +113,20 @@
 
 ## Design
 
+### Creator side refresh (after brand Analytics is finished)
+
+**What:** Bring the creator side up to the new brand look. Plan and build it once the brand Analytics plan is done.
+1. **Narrower page:** creator pages sit in a centred column of about 64rem, not the 1400px brand width.
+2. **Same icon style everywhere:** big faded background icon plus the soft corner glow, as on brand Analytics. No icons in coloured circles. Tiles stay label + number only.
+3. **Home:** greeting; a "Finish setting up" checklist (account, connect socials, join a campaign, submit a first clip) that goes away once everything is done; Lifetime earned with Withdraw; tiles for Balance, Views, Campaigns and Clips; then the campaigns you've joined.
+4. **Earnings:** Lifetime earned with Withdraw; tiles for Today, This week, This month and Balance; the shared date picker; a timeline of Waiting → On the way → Paid, each with a count and a total, folding open, with a short empty state.
+5. **Billing / payouts:** the same pass on brand Billing and on the creator's payout screens (Earnings and payout account).
+6. **Creator Analytics:** a new page made from the brand Analytics parts (stat cards, chart, 5-row lists) for the creator's own clips.
+7. **Other creator screens:** Campaigns, Clips, Submit, Connections and Settings each get checked against the new style.
+**Why:** The user asked for it on 2026-12-15. The brand side has the new look and the creator side doesn't yet.
+**Context:** Reference screens and notes: private-docs/docs/designs/creator-refresh.md.
+**Effort:** L (human) / M (CC) · **Priority:** P1, next after brand Analytics · **Depends on:** brand Analytics steps 2–4 and the All clips / All creators pages.
+
 ### Tap targets: 44px on phones (2026-12-09, polish)
 
 **What:** Buttons are 40px tall (DESIGN.md default), under the 44px tap guideline; found by /design-review on the Withdraw popup. Decide app-wide whether `default` becomes 44px under 768px.
