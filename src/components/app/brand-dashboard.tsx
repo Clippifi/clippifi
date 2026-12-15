@@ -17,6 +17,7 @@ import { useQueryHref } from "@/hooks/use-query-href";
 import { changeShare } from "@/lib/brand-math";
 import { formatCompact, formatUSD } from "@/lib/format";
 import type { BrandPerformance as Perf, LiveBudgets, PerformanceRange, PreviousPerformance } from "@/lib/sample-brand";
+import { UserAvatar } from "@/components/app/user-avatar";
 import { cn } from "@/lib/utils";
 
 const RANGES: { value: PerformanceRange; short: string; label: string }[] = [
@@ -33,15 +34,6 @@ export type Attention = {
   lowBudgetHref: string;
   paymentsDue: number;
 };
-
-const AVATAR_TONES = ["bg-viz-blue", "bg-viz-pink", "bg-viz-violet", "bg-viz-orange", "bg-success"];
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 /**
  * Brand Home: five cards, one job each (user, 2026-12-15). Performance summary (the four numbers,
@@ -364,18 +356,17 @@ function Insights({ now, before, over }: { now: number; before: number | null; o
   );
 }
 
-/** Creators ranked by views in the range: initials, name, a bar against the leader, views. */
+/** Creators ranked by views in the range: avatar, name, a bar against the leader, views. */
 function TopClippers({ rows }: { rows: Perf["topClippers"] }) {
   if (rows.length === 0) return <CardEmpty icon={<Users />} title="No clipper views in this range" text="Creators with views in this range rank here." />;
   const top = Math.max(1, ...rows.map((c) => c.views));
   return (
     <ol className="flex flex-col gap-3">
-      {rows.map((c, i) => (
+      {rows.map((c) => (
         <li key={c.name} className="flex items-center gap-3">
+          {/* The same avatars as Creators and Analytics; the bars measure views, so they're Views blue. */}
           <LoadingAvatar className="size-8">
-            <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white", AVATAR_TONES[i % AVATAR_TONES.length])}>
-              {initials(c.name)}
-            </span>
+            <UserAvatar user={{ name: c.name }} className="size-8" />
           </LoadingAvatar>
           <span className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className="flex items-baseline justify-between gap-3">
@@ -387,7 +378,7 @@ function TopClippers({ rows }: { rows: Perf["topClippers"] }) {
             </span>
             <LoadingImage className="rounded-full">
               <span className="block h-1.5 overflow-hidden rounded-full bg-default">
-                <span className={cn("block h-full rounded-full", AVATAR_TONES[i % AVATAR_TONES.length])} style={{ width: `${Math.max(2, (c.views / top) * 100)}%` }} />
+                <span className="block h-full rounded-full bg-viz-blue" style={{ width: `${Math.max(2, (c.views / top) * 100)}%` }} />
               </span>
             </LoadingImage>
           </span>
