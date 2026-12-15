@@ -155,3 +155,15 @@ export function analyticsPageData(input: AnalyticsInput) {
   };
 }
 export type AnalyticsPageData = ReturnType<typeof analyticsPageData>;
+
+/**
+ * Clips sent but none approved yet, and the page counts only paid views: every number would be
+ * zero, so the page says how many are waiting instead. Returns that count, or 0 when it doesn't apply.
+ */
+export function waitingOnly(
+  summary: { views: number; submissionsSplit: { approved: number; waiting: number } },
+  paid: "paid" | "pending",
+): number {
+  if (paid !== "paid" || summary.views > 0 || summary.submissionsSplit.approved > 0) return 0;
+  return summary.submissionsSplit.waiting;
+}

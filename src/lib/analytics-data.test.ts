@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AnalyticsInput, analyticsPageData } from "@/lib/analytics-data";
+import { type AnalyticsInput, analyticsPageData, waitingOnly } from "@/lib/analytics-data";
 import { sampleAnalyticsInput } from "@/lib/sample-brand";
 
 const base: AnalyticsInput["filters"] = { campaign: "all", paid: "paid", platforms: null, range: "30d", from: null, to: null, compare: "previous" };
@@ -54,5 +54,18 @@ describe("the Analytics page's data", () => {
   it("keeps a bad custom range from breaking the page", () => {
     const p = page({ range: "custom", from: "2026-13-40", to: "nope" });
     expect(p.range.allTime).toBe(true);
+  });
+});
+
+describe("waitingOnly", () => {
+  const sum = (views: number, approved: number, waiting: number) => ({ views, submissionsSplit: { approved, waiting } });
+  it("counts waiting clips when nothing is approved and only paid views count", () => {
+    expect(waitingOnly(sum(0, 0, 3), "paid")).toBe(3);
+  });
+  it("doesn't apply with Paid + pending, any views, or any approval", () => {
+    expect(waitingOnly(sum(0, 0, 3), "pending")).toBe(0);
+    expect(waitingOnly(sum(10, 0, 3), "paid")).toBe(0);
+    expect(waitingOnly(sum(0, 1, 3), "paid")).toBe(0);
+    expect(waitingOnly(sum(0, 0, 0), "paid")).toBe(0);
   });
 });

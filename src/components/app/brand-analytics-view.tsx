@@ -9,7 +9,7 @@ import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-rang
 import { EmptyState } from "@/components/app/empty-state";
 import { InfoTip } from "@/components/app/info-tip";
 import { SampleNotice } from "@/components/app/sample-notice";
-import { Analytics, Banknote, Check, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
+import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
 import { AreaChart } from "@/components/goodui/area-chart";
 import { DonutChart } from "@/components/goodui/donut-chart";
 import { COMPACT, DOLLARS, StatPair, StatTile, StatTiles } from "@/components/app/stat-tile";
@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CHART_METRICS, dataParams, type ChartMetric, viewParams, type VideoSort } from "@/lib/analytics-params";
-import type { AnalyticsPageData } from "@/lib/analytics-data";
+import { type AnalyticsPageData, waitingOnly } from "@/lib/analytics-data";
 import { autoGroup, change, cumulative, groupSeries, type SeriesGroup } from "@/lib/brand-analytics";
 import { HIT_VIEWS } from "@/lib/brand-math";
 import { formatCompact, formatUSD } from "@/lib/format";
@@ -83,6 +83,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
   }
 
   const nothing = s.views === 0 && s.submissions === 0;
+  // Only clips still waiting for review: on "Paid" every number would be zero, so say why instead.
+  const waiting = nothing ? 0 : waitingOnly(s, filters.paid);
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,6 +124,19 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                     Show all time
                   </Button>
                 )
+              }
+            />
+          </div>
+        ) : waiting > 0 ? (
+          <div className="rounded-card bg-surface">
+            <EmptyState
+              icon={<Clapperboard />}
+              title={`${waiting} ${waiting === 1 ? "clip is" : "clips are"} waiting for you`}
+              description="Views and spend count once you approve them."
+              action={
+                <Button asChild>
+                  <Link href={filters.campaign === "all" ? "/b/submissions" : `/b/submissions?campaign=${encodeURIComponent(filters.campaign)}`}>Review clips</Link>
+                </Button>
               }
             />
           </div>
