@@ -23,6 +23,8 @@ export const brandNav: NavItem[] = [
   { title: "Analytics", href: "/b/analytics", icon: I.analytics, group: "Overview" },
   // Every clip waiting on the brand, across campaigns. No number in the nav (user: not needed).
   { title: "Submissions", href: "/b/submissions", icon: I.submissions, group: "Manage" },
+  // Everyone with clips in the brand's campaigns: numbers, their clips, block / unblock.
+  { title: "Creators", href: "/b/creators", icon: I.users, group: "Manage" },
   { title: "Billing", href: "/b/billing", icon: I.billing, group: "Account" },
   { title: "Settings", href: "/b/settings", icon: I.settings, group: "Account" },
 ];

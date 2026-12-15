@@ -91,3 +91,19 @@ export function visitSummary(approved: { count: number; cents: number }, rejecte
   if (rejected > 0) parts.push(`rejected ${approved.count > 0 ? rejected : `${rejected} clip${rejected === 1 ? "" : "s"}`}`);
   return `You ${parts.join(" and ")}.`;
 }
+
+/** SAMPLE: a 7-day round plus the 3-day hold; the engine knows each round. Approved money settles after it. */
+export const SETTLES_AFTER_DAYS = 10;
+
+/**
+ * What blocking a creator does to their clips here: waiting clips get rejected, and approved clips
+ * not yet settled are taken back (that money returns to the budget). Settled money is never touched.
+ */
+export function blockImpact(clips: { handle: string; status: string; decidedAt?: string | null; soFarCents: number }[], handle: string, now: Date) {
+  const theirs = clips.filter((c) => c.handle === handle);
+  const unsettled = theirs.filter((c) => c.status === "approved" && !!c.decidedAt && now.getTime() - new Date(c.decidedAt).getTime() <= SETTLES_AFTER_DAYS * 86_400_000);
+  return {
+    waiting: theirs.filter((c) => c.status === "pending").length,
+    approved: { count: unsettled.length, cents: unsettled.reduce((t, c) => t + c.soFarCents, 0) },
+  };
+}

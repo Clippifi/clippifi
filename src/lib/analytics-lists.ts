@@ -21,6 +21,11 @@ export type CreatorRow = {
   ecpmCents: number | null;
   engagementRate: number | null;
   totalViews?: number;
+  /** How many of the brand's campaigns they have clips in (the Creators page). */
+  campaigns?: number;
+  /** The last day they posted a clip here (YYYY-MM-DD). */
+  lastPostedDay?: string;
+  blocked?: boolean;
 };
 
 export const CLIP_SORTS = ["views", "engagement", "cheapest", "spend", "newest"] as const;
@@ -96,13 +101,13 @@ export function pageOf<T>(rows: T[], page: number, size = PAGE_SIZE) {
   return { rows: slice, page: current, pages, total: rows.length, from: slice.length ? start + 1 : 0, to: start + slice.length };
 }
 
-/** The address part for the Analytics filters (campaign, paid, platforms, dates), defaults left out. */
-export function filtersQuery(f: AnalyticsPageData["filters"]): string {
+/** The address part for the Analytics filters (campaign, paid, platforms, dates), defaults left out. `defaultRange` is the target page's own default (Creators: all time). */
+export function filtersQuery(f: AnalyticsPageData["filters"], defaultRange: AnalyticsPageData["filters"]["range"] = "30d"): string {
   const q = new URLSearchParams();
   if (f.campaign !== "all") q.set("campaign", f.campaign);
   if (f.paid !== "paid") q.set("paid", f.paid);
   if (f.platforms?.length) q.set("platforms", f.platforms.join(","));
-  if (f.range !== "30d") q.set("range", f.range);
+  if (f.range !== defaultRange) q.set("range", f.range);
   if (f.range === "custom" && f.from && f.to) {
     q.set("from", f.from);
     q.set("to", f.to);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyticsPageData } from "@/lib/analytics-data";
-import { analyticsCsv, analyticsCsvName, analyticsSummaryText } from "@/lib/analytics-export";
+import { analyticsCsv, analyticsCsvName, analyticsSummaryText, creatorsCsv, creatorsCsvName } from "@/lib/analytics-export";
 import { csvCell } from "@/lib/csv";
 import { sampleAnalyticsInput } from "@/lib/sample-brand";
 
@@ -50,5 +50,16 @@ describe("analyticsSummaryText", () => {
   it("reads as one line with views, spend, eCPM and engagement", () => {
     const text = analyticsSummaryText(page(), "1 Sep – 30 Sep 2026");
     expect(text).toMatch(/^1 Sep – 30 Sep 2026 · All campaigns: .+ views, \$[\d,.]+ spent, \$[\d.]+ eCPM, [\d.]+% engagement$/);
+  });
+});
+
+describe("creatorsCsv", () => {
+  it("has a note, a header and one row per creator, with campaigns and last posted", () => {
+    const data = page({ range: "all" });
+    const lines = creatorsCsv(data).trimEnd().split("\r\n");
+    expect(lines).toHaveLength(data.creators.length + 2);
+    expect(lines[1]).toBe("Creator,Handle,Campaigns,Clips,Views,Views per clip,\"Spend (USD, with fee)\",eCPM (USD),Engagement %,Last posted");
+    expect(cells(lines[2])[9]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(creatorsCsvName(data).startsWith("creators-all-campaigns-")).toBe(true);
   });
 });

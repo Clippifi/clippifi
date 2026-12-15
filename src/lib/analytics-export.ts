@@ -59,3 +59,18 @@ export function analyticsSummaryText(data: AnalyticsPageData, rangeLabel: string
   if (s.engagementRate !== null) parts.push(`${(s.engagementRate * 100).toFixed(1)}% engagement`);
   return `${rangeLabel} · ${campaignTitle(data) ?? "All campaigns"}: ${parts.join(", ")}`;
 }
+
+/** The Creators page as a CSV: one row per creator, the same numbers and filters as the screen. */
+export function creatorsCsv(data: AnalyticsPageData): string {
+  return csvFile([
+    csvRow([`Clippifi creators, ${data.range.from} to ${data.range.to}, ${campaignTitle(data) ?? "all campaigns"}. As of ${data.now}.`]),
+    csvRow(["Creator", "Handle", "Campaigns", "Clips", "Views", "Views per clip", "Spend (USD, with fee)", "eCPM (USD)", "Engagement %", "Last posted"]),
+    ...data.creators.map((c) =>
+      csvRow([c.name, c.handle, c.campaigns, c.clips, c.views, c.viewsPerClip, dollars(c.spentCents), c.ecpmCents === null ? "" : dollars(c.ecpmCents), percent(c.engagementRate), c.lastPostedDay]),
+    ),
+  ]);
+}
+
+export function creatorsCsvName(data: AnalyticsPageData): string {
+  return analyticsCsvName(data).replace(/^analytics-/, "creators-");
+}

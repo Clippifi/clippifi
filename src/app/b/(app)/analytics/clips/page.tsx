@@ -13,5 +13,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   await simulateLoading();
   const p = await analyticsSearchParams.parse(searchParams);
   const data = analyticsPageData(sampleAnalyticsInput({ campaign: p.campaign, paid: p.paid, platforms: p.platforms, range: p.range, from: p.from, to: p.to, compare: p.compare }));
-  return <AnalyticsListPage data={data} kind="clips" />;
+  return <AnalyticsListPage data={data} />;
 }

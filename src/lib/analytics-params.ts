@@ -30,3 +30,10 @@ export const viewParams = {
 };
 
 export const analyticsSearchParams = createSearchParamsCache({ ...dataParams, ...viewParams });
+
+/** Creators: the same data keys, all time by default (people, not a period's results). */
+export const creatorsSearchParams = createSearchParamsCache({
+  ...dataParams,
+  range: parseAsStringLiteral(RANGE_PRESETS).withDefault("all"),
+  tab: parseAsStringLiteral(["all", "active", "blocked"] as const).withDefault("all"),
+});

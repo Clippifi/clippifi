@@ -3,7 +3,7 @@
 import { useQueryStates } from "nuqs";
 import Link from "next/link";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
-import { ClipsList, CreatorsList } from "@/components/app/analytics-lists";
+import { ClipsList } from "@/components/app/analytics-lists";
 import { AnalyticsFilterBar, useAnalyticsFilters } from "@/components/app/brand-analytics-view";
 import { spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
@@ -16,17 +16,16 @@ import { filtersQuery } from "@/lib/analytics-lists";
 import { viewParams } from "@/lib/analytics-params";
 import { cn } from "@/lib/utils";
 
-const TITLE = { clips: "All clips", creators: "All creators" } as const;
-
 /**
- * The full lists behind Analytics' top 5s (docs/designs/brand-analytics.md §8, 2b): the same filters as
- * Analytics, carried both ways, then search, sort and pages over every clip or creator in them.
+ * All clips, the full list behind Analytics' Top videos (docs/designs/brand-analytics.md §8, 2b): the
+ * same filters as Analytics, carried both ways, then search, sort and pages over every clip in them.
+ * (Creators have their own page in the nav: /b/creators.)
  */
-export function AnalyticsListPage({ data, kind }: { data: AnalyticsPageData; kind: "clips" | "creators" }) {
+export function AnalyticsListPage({ data }: { data: AnalyticsPageData }) {
   const { pending, filters, setFilters } = useAnalyticsFilters();
   const [{ clip }, setView] = useQueryStates({ clip: viewParams.clip }, { history: "replace" });
   const query = filtersQuery(data.filters);
-  const empty = kind === "clips" ? data.videos.length === 0 : data.creators.length === 0;
+  const empty = data.videos.length === 0;
 
   return (
     <div className={cn("flex flex-col", FILTER_GAP)}>
@@ -35,7 +34,7 @@ export function AnalyticsListPage({ data, kind }: { data: AnalyticsPageData; kin
           <ArrowLeft className="size-4" />
           Analytics
         </Link>
-        <PageHeader title={TITLE[kind]} aside={data.campaigns.length > 0 ? <AnalyticsFilterBar data={data} filters={filters} setFilters={setFilters} /> : undefined}>
+        <PageHeader title="All clips" aside={data.campaigns.length > 0 ? <AnalyticsFilterBar data={data} filters={filters} setFilters={setFilters} /> : undefined}>
           <SampleNotice />
         </PageHeader>
       </div>
@@ -45,7 +44,7 @@ export function AnalyticsListPage({ data, kind }: { data: AnalyticsPageData; kin
           <div className="rounded-card bg-surface">
             <EmptyState
               icon={<Analytics />}
-              title={kind === "clips" ? "Your clips will show here" : "Your creators will show here"}
+              title="Your clips will show here"
               description="Once your first campaign is live."
               action={
                 <Button variant="brand" asChild>
@@ -69,19 +68,17 @@ export function AnalyticsListPage({ data, kind }: { data: AnalyticsPageData; kin
               }
             />
           </div>
-        ) : kind === "clips" ? (
+        ) : (
           <ClipsList
             rows={data.videos}
             campaignTitles={data.filters.campaign === "all" ? new Map(data.campaigns.map((c) => [c.id, c.title])) : undefined}
             onOpen={(id) => setView({ clip: id }, { history: "push" })}
             resetKey={query}
           />
-        ) : (
-          <CreatorsList rows={data.creators} resetKey={query} />
         )}
       </div>
 
-      {kind === "clips" && <ClipDetailPanel clipId={clip} onClose={() => setView({ clip: null })} />}
+      <ClipDetailPanel clipId={clip} onClose={() => setView({ clip: null })} />
     </div>
   );
 }

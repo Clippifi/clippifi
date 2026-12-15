@@ -37,13 +37,12 @@ import { setReviewCount } from "@/hooks/use-review-count";
 import { formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PinnedToolbar } from "@/components/app/header-action";
-import { rejectionText, reviewChecks, timeLeft, visitSummary } from "@/lib/review";
+import { blockImpact, rejectionText, reviewChecks, SETTLES_AFTER_DAYS, timeLeft, visitSummary } from "@/lib/review";
 import { dayKey } from "@/lib/date-range";
 import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
 import type { ReviewClip } from "@/lib/sample-brand";
 
 const UNDO_MS = 10_000; // plan D13
-const SETTLES_AFTER_DAYS = 10; // SAMPLE: a 7-day round plus the 3-day hold; the engine knows each round
 
 const STATUSES = ["pending", "approved", "rejected"] as const;
 const SORTS = ["time", "newest", "views"] as const;
@@ -270,16 +269,7 @@ export function ReviewView({
   }
 
   // What blocking this creator would do, worked out for the dialog (V3, V4).
-  const blockImpact = (handle: string) => {
-    const theirs = clips.filter((c) => c.handle === handle);
-    const unsettled = theirs.filter(
-      (c) => c.status === "approved" && now.getTime() - new Date(c.decidedAt!).getTime() <= SETTLES_AFTER_DAYS * 86_400_000,
-    );
-    return {
-      waiting: theirs.filter((c) => c.status === "pending").length,
-      approved: { count: unsettled.length, cents: unsettled.reduce((t, c) => t + c.soFarCents, 0) },
-    };
-  };
+  const impactOf = (handle: string) => blockImpact(clips, handle, now);
 
   const sampleClip = () => toast("Sample clip", { description: "Real clips play right here, in TikTok's own player." });
   const clearFilters = () => {
@@ -597,10 +587,10 @@ export function ReviewView({
         handle={blocking?.handle ?? ""}
         open={blocking !== null}
         onOpenChange={(open) => !open && setBlocking(null)}
-        {...(blocking ? blockImpact(blocking.handle) : { waiting: 0, approved: { count: 0, cents: 0 } })}
+        {...(blocking ? impactOf(blocking.handle) : { waiting: 0, approved: { count: 0, cents: 0 } })}
         onBlock={() => {
           if (!blocking) return;
-          const impact = blockImpact(blocking.handle);
+          const impact = impactOf(blocking.handle);
           // A decision on their clips still inside its Undo window is never saved: the block rejects them.
           for (const [key, p] of pending.current) {
             const rest = p.items.filter((i) => i.handle !== blocking.handle);

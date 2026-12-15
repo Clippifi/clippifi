@@ -9,6 +9,7 @@ import { PinnedToolbar } from "@/components/app/header-action";
 import { FILTER_GAP } from "@/components/app/page-header";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { ChevronLeft, ChevronRight, Search } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -57,6 +58,7 @@ function Toolbar<S extends string>({
   labels,
   onSort,
   under,
+  leading,
 }: {
   query: string;
   onQuery: (q: string) => void;
@@ -66,10 +68,14 @@ function Toolbar<S extends string>({
   labels: Record<S, string>;
   onSort: (s: S) => void;
   under?: "bar" | "tabs";
+  /** Tabs before the search (Creators: All, Active, Blocked). Phones put them on their own row. */
+  leading?: React.ReactNode;
 }) {
   return (
     <PinnedToolbar under={under}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2 @3xl/list:flex-row @3xl/list:items-center">
+      {leading}
+      <div className={cn("flex min-w-0 flex-1 items-center gap-2", leading && "@3xl/list:justify-end")}>
         <InputGroup className="h-10 min-w-0 flex-1 rounded-full border-transparent bg-fill has-[[data-slot=input-group-control]:focus-visible]:bg-surface sm:max-w-80">
           <InputGroupAddon>
             <Search className="text-muted" />
@@ -88,6 +94,7 @@ function Toolbar<S extends string>({
             ))}
           </SelectContent>
         </Select>
+      </div>
       </div>
     </PinnedToolbar>
   );
@@ -142,11 +149,62 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Photo, name and @handle, with a Blocked tag. */
+function Who({ r }: { r: CreatorRow }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <UserAvatar user={{ name: r.handle, image: r.image ?? null }} className="size-8" />
+      <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-small font-medium">{r.name}</span>
+          {r.blocked && (
+            <Badge variant="destructive" className="shrink-0">
+              Blocked
+            </Badge>
+          )}
+        </span>
+        <span className="truncate text-caption text-muted">@{r.handle}</span>
+      </span>
+    </span>
+  );
+}
+
+/** A phone card; a button when it opens something. */
+function CardShell({ onOpen, children }: { onOpen?: () => void; children: React.ReactNode }) {
+  const cls = "flex w-full flex-col gap-3 rounded-card bg-surface p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus/50";
+  return onOpen ? (
+    <button type="button" onClick={onOpen} className={cls}>
+      {children}
+    </button>
+  ) : (
+    <div className={cls}>{children}</div>
+  );
+}
+
 /**
  * Every creator with their numbers: clips, views, views per clip, spend (fee included), eCPM,
  * engagement. A table on wide screens, cards on phones; search, sort and pages in the address.
  */
-export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows: CreatorRow[]; prefix?: string; resetKey?: string; under?: "bar" | "tabs" }) {
+export function CreatorsList({
+  rows,
+  prefix = "",
+  resetKey = "",
+  under,
+  tabs,
+  empty,
+  onOpen,
+}: {
+  rows: CreatorRow[];
+  prefix?: string;
+  resetKey?: string;
+  under?: "bar" | "tabs";
+  /** Tabs shown before the search. */
+  tabs?: React.ReactNode;
+  /** Shown when there are no rows at all (before any search). */
+  empty?: React.ReactNode;
+  /** Opens a creator (their panel). Rows become buttons. */
+  onOpen?: (handle: string) => void;
+}) {
   const [{ q, sort, page }, set] = useListState(CREATOR_SORTS, "views", prefix, resetKey);
   const found = sortCreators(
     rows.filter((r) => matches(q, [r.name, r.handle])),
@@ -155,11 +213,14 @@ export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows
   const info = pageOf(found, page);
   // Engagement isn't known everywhere (the campaign page): no column of dashes.
   const engagement = rows.some((r) => r.engagementRate !== null);
+  const campaigns = rows.some((r) => r.campaigns !== undefined);
   const eng = (r: CreatorRow) => (r.totalViews !== undefined && r.totalViews < ENGAGEMENT_FLOOR ? "—" : pct(r.engagementRate));
   return (
     <div className={cn("@container/list flex flex-col", FILTER_GAP)}>
-      <Toolbar query={q} onQuery={(v) => set({ q: v || null, page: null })} placeholder="Search creators" sort={sort} sorts={engagement ? CREATOR_SORTS : CREATOR_SORTS.filter((k) => k !== "engagement")} labels={CREATOR_SORT_LABEL} onSort={(v) => set({ sort: v === "views" ? null : v, page: null })} under={under} />
-      {found.length === 0 ? (
+      <Toolbar query={q} onQuery={(v) => set({ q: v || null, page: null })} placeholder="Search creators" sort={sort} sorts={engagement ? CREATOR_SORTS : CREATOR_SORTS.filter((k) => k !== "engagement")} labels={CREATOR_SORT_LABEL} onSort={(v) => set({ sort: v === "views" ? null : v, page: null })} under={under} leading={tabs} />
+      {rows.length === 0 && empty ? (
+        empty
+      ) : found.length === 0 ? (
         <NoMatch what="creators" onClear={() => set({ q: null, page: null })} />
       ) : (
         <>
@@ -168,6 +229,7 @@ export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows
               <TableHeader>
                 <TableRow>
                   <TableHead>Creator</TableHead>
+                  {campaigns && <TableHead className="text-right">Campaigns</TableHead>}
                   <TableHead className="text-right">Clips</TableHead>
                   <TableHead className="text-right">Views</TableHead>
                   <TableHead className="text-right">Views per clip</TableHead>
@@ -178,16 +240,17 @@ export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows
               </TableHeader>
               <TableBody>
                 {info.rows.map((r) => (
-                  <TableRow key={r.handle}>
+                  <TableRow key={r.handle} className={cn(onOpen && "cursor-pointer")} onClick={onOpen ? () => onOpen(r.handle) : undefined}>
                     <TableCell>
-                      <span className="flex min-w-0 items-center gap-3">
-                        <UserAvatar user={{ name: r.handle, image: r.image ?? null }} className="size-8" />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-small font-medium">{r.name}</span>
-                          <span className="truncate text-caption text-muted">@{r.handle}</span>
-                        </span>
-                      </span>
+                      {onOpen ? (
+                        <button type="button" onClick={() => onOpen(r.handle)} className="w-full rounded-inner text-left outline-none focus-visible:ring-2 focus-visible:ring-focus/50">
+                          <Who r={r} />
+                        </button>
+                      ) : (
+                        <Who r={r} />
+                      )}
                     </TableCell>
+                    {campaigns && <TableCell className="text-right tabular-nums">{r.campaigns ?? "—"}</TableCell>}
                     <TableCell className="text-right tabular-nums">{r.clips}</TableCell>
                     <TableCell className="text-right font-medium tabular-nums">{formatCompact(r.views)}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatCompact(r.viewsPerClip)}</TableCell>
@@ -201,14 +264,9 @@ export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows
           </div>
           <ul className="flex flex-col gap-2 @3xl/list:hidden">
             {info.rows.map((r) => (
-              <li key={r.handle} className="flex flex-col gap-3 rounded-card bg-surface p-4">
-                <span className="flex min-w-0 items-center gap-3">
-                  <UserAvatar user={{ name: r.handle, image: r.image ?? null }} className="size-8" />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-small font-medium">{r.name}</span>
-                    <span className="truncate text-caption text-muted">@{r.handle}</span>
-                  </span>
-                </span>
+              <li key={r.handle}>
+                <CardShell onOpen={onOpen ? () => onOpen(r.handle) : undefined}>
+                <Who r={r} />
                 <span className="grid grid-cols-3 gap-3">
                   <Figure label="Views" value={formatCompact(r.views)} />
                   <Figure label="Clips" value={String(r.clips)} />
@@ -217,6 +275,7 @@ export function CreatorsList({ rows, prefix = "", resetKey = "", under }: { rows
                   <Figure label="eCPM" value={usd(r.ecpmCents)} />
                   {engagement && <Figure label="Engagement" value={eng(r)} />}
                 </span>
+                </CardShell>
               </li>
             ))}
           </ul>

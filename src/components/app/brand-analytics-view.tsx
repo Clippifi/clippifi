@@ -1,6 +1,7 @@
 "use client";
 
-import { useQueryStates } from "nuqs";
+import { parseAsStringLiteral, useQueryStates } from "nuqs";
+import { RANGE_PRESETS, type RangePreset } from "@/lib/date-range";
 import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -241,15 +242,29 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
 }
 
 /** The Analytics filters in the address. Data keys reload the slice on the server, dimming the page meanwhile. */
-export function useAnalyticsFilters() {
+export function useAnalyticsFilters(defaultRange: RangePreset = "30d") {
   const [pending, startTransition] = useTransition();
-  const [filters, setFilters] = useQueryStates(dataParams, { shallow: false, startTransition, history: "replace" });
+  const [filters, setFilters] = useQueryStates({ ...dataParams, range: parseAsStringLiteral(RANGE_PRESETS).withDefault(defaultRange) }, { shallow: false, startTransition, history: "replace" });
   return { pending, filters, setFilters };
 }
 type Filters = ReturnType<typeof useAnalyticsFilters>;
 
 /** Campaign, paid, platforms and dates: one row (sideways scroll on phones), shared by Analytics and its full lists. */
-export function AnalyticsFilterBar({ data, filters, setFilters }: { data: AnalyticsPageData; filters: Filters["filters"]; setFilters: Filters["setFilters"] }) {
+export function AnalyticsFilterBar({
+  data,
+  filters,
+  setFilters,
+  defaultRange = "30d",
+  compare = true,
+}: {
+  data: AnalyticsPageData;
+  filters: Filters["filters"];
+  setFilters: Filters["setFilters"];
+  /** The page's own default (left out of the address). */
+  defaultRange?: RangePreset;
+  /** Lists have nothing to compare with. */
+  compare?: boolean;
+}) {
   return (
     <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 @4xl/page-header:justify-end @4xl/page-header:pb-0 [&::-webkit-scrollbar]:hidden">
       <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
@@ -264,7 +279,8 @@ export function AnalyticsFilterBar({ data, filters, setFilters }: { data: Analyt
         today={data.today}
         firstDay={data.range.allTime ? data.range.from : undefined}
         value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
-        onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
+        onChange={(v) => setFilters({ range: v.range === defaultRange ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
+        compare={compare}
       />
     </div>
   );
@@ -539,7 +555,7 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
       </ol>
       {data.creators.length > LIST && (
         <Button variant="secondary" size="sm" className="self-start" asChild>
-          <Link href={`/b/analytics/creators${filtersQuery(data.filters)}`}>See all {data.creators.length}</Link>
+          <Link href={`/b/creators${filtersQuery(data.filters, "all")}`}>See all {data.creators.length}</Link>
         </Button>
       )}
     </section>

@@ -72,10 +72,12 @@ export function analyticsPageData(input: AnalyticsInput) {
     : null;
 
   // Top creators: the clips shown, by creator.
-  const byCreator = new Map<string, { handle: string; name: string; clips: number; views: number; spentCents: number; engagements: number; totalViews: number }>();
+  const byCreator = new Map<string, { handle: string; name: string; clips: number; views: number; spentCents: number; engagements: number; totalViews: number; campaignIds: Set<string>; lastPostedDay: string }>();
   for (const c of summary.clips) {
-    const row = byCreator.get(c.handle) ?? { handle: c.handle, name: c.creatorName, clips: 0, views: 0, spentCents: 0, engagements: 0, totalViews: 0 };
+    const row = byCreator.get(c.handle) ?? { handle: c.handle, name: c.creatorName, clips: 0, views: 0, spentCents: 0, engagements: 0, totalViews: 0, campaignIds: new Set<string>(), lastPostedDay: c.postedDay };
     row.clips += 1;
+    row.campaignIds.add(c.campaignId);
+    if (c.postedDay > row.lastPostedDay) row.lastPostedDay = c.postedDay;
     row.views += c.views;
     row.spentCents += c.spentCents;
     row.engagements += c.engagements;
@@ -84,8 +86,9 @@ export function analyticsPageData(input: AnalyticsInput) {
   }
   const creators = [...byCreator.values()]
     .sort((a, b) => b.views - a.views)
-    .map((r) => ({
+    .map(({ campaignIds, ...r }) => ({
       ...r,
+      campaigns: campaignIds.size,
       viewsPerClip: Math.round(r.views / r.clips),
       ecpmCents: r.views > 0 ? Math.round((r.spentCents * 1000) / r.views) : null,
       engagementRate: r.totalViews > 0 ? r.engagements / r.totalViews : null,
