@@ -76,7 +76,7 @@ export default function Loading() {
               <StatTile size="md" backdrop={<Banknote />} backdropColor="text-brand-800 dark:text-viz-money" label="Spend" value={1615.9} format={DOLLARS} delta={-8.8} neutral />
               <StatPair className="col-span-2 lg:col-span-1">
                 <StatTile size="md" backdrop={<Percent />} backdropColor="text-viz-orange" label="eCPM" value={1.47} format={DOLLARS} delta={3.5} />
-                <StatTile size="md" label="CPM" value={1.5} format={DOLLARS} />
+                <StatTile size="md" glow label="CPM" value={1.5} format={DOLLARS} />
               </StatPair>
               <StatTile size="md" className="col-span-2 lg:col-span-1" backdrop={<Heart />} backdropColor="text-viz-pink" label="Engagement" value={6.2} suffix="%" delta={-3.4} />
             </StatTiles>

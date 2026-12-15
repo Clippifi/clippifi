@@ -163,7 +163,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                     delta={deltaOf(change(s.ecpmCents, prev?.ecpmCents))}
                     lowerIsBetter
                   />
-                  <StatTile size="md" label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
+                  <StatTile size="md" glow label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
                 </StatPair>
                 <StatTile
                   size="md"

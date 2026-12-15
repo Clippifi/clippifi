@@ -60,6 +60,8 @@ export type StatTileProps = {
   backdrop?: React.ReactNode;
   /** Text colour class for the backdrop icon, from the theme tokens (e.g. "text-viz-blue"). */
   backdropColor?: string;
+  /** A soft corner glow (bottom right) in the backdrop colour, or neutral grey without one. Decoration only. */
+  glow?: boolean;
   /** Icon chip colours, e.g. "bg-viz-blue/12 text-viz-blue"; neutral by default. */
   tone?: string;
   /** A number rolls in; words (a date, an account ending) or null ("—") show as they are. */
@@ -80,7 +82,7 @@ export type StatTileProps = {
   className?: string;
 };
 
-export function StatTile({ label, info, icon, backdrop, backdropColor, tone, value, format, suffix, delta, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
+export function StatTile({ label, info, icon, backdrop, backdropColor, glow, tone, value, format, suffix, delta, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
   const loading = useLoading();
   const head = (
     <>
@@ -90,6 +92,13 @@ export function StatTile({ label, info, icon, backdrop, backdropColor, tone, val
   );
   return (
     <div className={cn("relative flex min-w-0 flex-col overflow-hidden bg-surface", className)}>
+      {(glow || backdrop) && (
+        <span
+          aria-hidden="true"
+          className={cn("pointer-events-none absolute inset-0", backdropColor ?? "text-muted")}
+          style={{ backgroundImage: "radial-gradient(circle 8rem at 100% 100%, color-mix(in oklab, currentColor 18%, transparent), transparent 70%)" }}
+        />
+      )}
       {backdrop && (
         <span
           aria-hidden="true"
