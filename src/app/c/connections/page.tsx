@@ -49,7 +49,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
               <p className="text-small leading-5 text-muted">
                 The account you post from.
               </p>
-              <ConnectTikTokButton className="w-full" />
+              <ConnectTikTokButton className="self-end" />
             </>
           )}
           {tiktok && overview?.needsReconnect && (
@@ -88,7 +88,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           status={<Badge>Coming soon</Badge>}
         >
           <p className="text-small leading-5 text-muted">Instagram Reels campaigns are next on our list.</p>
-          <Button variant="secondary" disabled className="w-full">
+          <Button variant="secondary" disabled className="self-end">
             Connect Instagram
           </Button>
         </PlatformCard>
@@ -99,7 +99,7 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           status={<Badge>Coming soon</Badge>}
         >
           <p className="text-small leading-5 text-muted">YouTube Shorts campaigns will follow Instagram.</p>
-          <Button variant="secondary" disabled className="w-full">
+          <Button variant="secondary" disabled className="self-end">
             Connect YouTube
           </Button>
         </PlatformCard>

@@ -194,13 +194,14 @@ export function SubmitClip({
         <ClipChecks checks={checks} />
       </Step>
 
+      {/* The button keeps its own size on the right (no full-width buttons on phones). */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption leading-[1.125rem] text-muted">Keep every clip public for about 33 days to get paid in full.</p>
         <Button variant="brand" size="lg" disabled={count === 0} onClick={() => {
           setSubmitted(count);
           setVideoId("");
           setPasted("");
-        }} className="w-full shrink-0 sm:w-auto">
+        }} className="shrink-0 self-end">
           <Upload />
           {count > 1 ? `Submit ${count} clips` : "Submit clip"}
         </Button>

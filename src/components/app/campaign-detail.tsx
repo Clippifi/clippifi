@@ -99,7 +99,7 @@ export function CampaignDetail({
           Capped at 1280px and centred: past that the hero and side panel stretch (DESIGN.md → Page width). */}
       <div className="@container -mx-4 -mt-4 max-w-[1280px] sm:mx-auto sm:mt-0 sm:w-full">
         <div className="grid gap-5 @[56rem]:grid-cols-[minmax(0,1fr)_340px] @[56rem]:items-start">
-          <CampaignHero ref={heroRef} campaign={campaign} action={action("h-11 w-full px-6 sm:w-auto")} previewBackHref={previewBackHref} />
+          <CampaignHero ref={heroRef} campaign={campaign} action={action("h-11 px-6")} previewBackHref={previewBackHref} />
 
           <aside className="flex min-w-0 flex-col gap-5 px-4 sm:px-0 @[56rem]:sticky @[56rem]:top-20 @[56rem]:col-start-2 @[56rem]:row-span-2 @[56rem]:row-start-1">
             <CampaignEarnPanel campaign={campaign} action={action("hidden w-full @[56rem]:inline-flex")} />
