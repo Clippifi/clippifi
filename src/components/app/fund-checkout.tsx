@@ -1,5 +1,6 @@
 "use client";
 
+import { dayKey } from "@/lib/date-range";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -97,7 +98,7 @@ export function FundCheckout({
   const [failed, setFailed] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // The brand's Clippifi credit (Billing). SAMPLE until the ledger (E1).
-  const credit = useBrandCredit(SAMPLE_NOW.toISOString().slice(0, 10));
+  const credit = useBrandCredit(dayKey(SAMPLE_NOW));
   const [useCredit, setUseCredit, clearUseCredit] = useTabState(`${formKey}:credit`, false);
   const creditUsed = useRef(false);
 

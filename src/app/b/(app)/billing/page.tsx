@@ -1,3 +1,4 @@
+import { dayKey } from "@/lib/date-range";
 import type { Metadata } from "next";
 import { BillingView } from "@/components/app/billing-view";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,7 +17,7 @@ export default async function BrandBillingPage() {
         <PageHeader title="Billing" info="Campaign budgets stay with their campaign. When you end one, its unspent budget comes here as credit after review: use it for another campaign, or withdraw it to the account you paid from." />
         <SampleNotice />
       </div>
-      <BillingView today={SAMPLE_NOW.toISOString().slice(0, 10)} />
+      <BillingView today={dayKey(SAMPLE_NOW)} />
     </>
   );
 }

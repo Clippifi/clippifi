@@ -1,9 +1,10 @@
+import { cn } from "@/lib/utils";
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
-import { PageHeader } from "@/components/app/page-header";
+import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
-import { Bank, Plus, Timer, Wallet } from "@/components/icons";
+import { Bank, Calendar, ChevronDown, Plus, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -40,10 +41,19 @@ export default function Loading() {
               <StatTile icon={<Wallet />} label="Withdraws to" value="GTBank ••••4821" />
             </StatTiles>
           </MoneyHero>
-          <section className="flex flex-col gap-3">
-            <LoadingText as="h2" className="text-subhead leading-6 font-semibold">
-              Credits and withdrawals
-            </LoadingText>
+          <section className={cn("flex flex-col", FILTER_GAP)}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <LoadingText as="h2" className="text-subhead leading-6 font-semibold">
+                Credits and withdrawals
+              </LoadingText>
+              <LoadingButton>
+                <Button variant="outline" className="shrink-0">
+                  <Calendar />
+                  All time
+                  <ChevronDown className="size-3.5" />
+                </Button>
+              </LoadingButton>
+            </div>
             <ul className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
               {[
                 ["Withdrawal to GTBank ••••4821", "−$150.00", "Sent"],

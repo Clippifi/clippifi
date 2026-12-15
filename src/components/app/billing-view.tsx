@@ -1,5 +1,9 @@
 "use client";
 
+import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
+import { FILTER_GAP } from "@/components/app/page-header";
+import { DateRangePicker, spanLabel } from "@/components/app/date-range-picker";
+import { useQueryStates } from "nuqs";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -7,7 +11,7 @@ import { MoneyHero } from "@/components/app/money-hero";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { EmptyState } from "@/components/app/empty-state";
-import { Bank, Plus, Timer, Wallet } from "@/components/icons";
+import { Bank, Calendar, Plus, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,8 +39,12 @@ const STATUS: Record<BillingEntry["status"], { label: string; variant: "info" | 
 };
 
 export function BillingView({ today }: { today: string }) {
-  const { bank, entries, creditCents, pendingCents, withdraw } = useBrandCredit(today);
+  const { bank, entries: all, creditCents, pendingCents, withdraw } = useBrandCredit(today);
   const [open, setOpen] = useState(false);
+  // The list follows the date range in the address; the balance above never does.
+  const [dates, setDates] = useQueryStates(rangeParams("all"), { history: "replace" });
+  const span = rangeDays(dates, today);
+  const entries = all.filter((e) => inRange(e.at.slice(0, 10), span));
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,13 +84,36 @@ export function BillingView({ today }: { today: string }) {
         </StatTiles>
       </MoneyHero>
 
-      <section aria-labelledby="billing-list" className="flex flex-col gap-3">
-        <h2 id="billing-list" className="text-subhead leading-6 font-semibold ">
-          Credits and withdrawals
-        </h2>
-        {entries.length === 0 ? (
+      <section aria-labelledby="billing-list" className={cn("flex flex-col", FILTER_GAP)}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="billing-list" className="text-subhead leading-6 font-semibold ">
+            Credits and withdrawals
+          </h2>
+          {all.length > 0 && (
+            <DateRangePicker
+              compare={false}
+              today={today}
+              value={{ ...dates, compare: "off" }}
+              onChange={(v) => setDates({ range: v.range === "all" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null })}
+            />
+          )}
+        </div>
+        {all.length === 0 ? (
           <div className="rounded-card bg-surface">
             <EmptyState icon={<Wallet />} title="No credit yet" description="When you end a campaign, its unspent budget comes here." />
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="rounded-card bg-surface">
+            <EmptyState
+              icon={<Calendar />}
+              title="Nothing in this range"
+              description={`No credits or withdrawals ${span.from ? `between ${spanLabel(span.from, span.to)}` : "yet"}.`}
+              action={
+                <Button variant="outline" onClick={() => setDates({ range: null, from: null, to: null })}>
+                  Show all time
+                </Button>
+              }
+            />
           </div>
         ) : (
           <ul className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">

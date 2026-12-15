@@ -98,7 +98,20 @@ export function BrandDashboard({
 
       {/* Row 1: how it's going (the one big number, its chart, the money numbers) beside what needs you. */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <HomeCard icon={<Analytics />} title="Performance" aside={r.label} flush className="xl:col-span-2">
+        <HomeCard
+          icon={<Analytics />}
+          title="Performance"
+          // The full picture, for the same days (Home's 7D / 30D / All are Analytics presets too).
+          aside={
+            <LoadingText className="text-caption">
+              <Link href={range === "30d" ? "/b/analytics" : `/b/analytics?range=${range}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+                See analytics
+              </Link>
+            </LoadingText>
+          }
+          flush
+          className="xl:col-span-2"
+        >
           <Performance p={p} before={previous[range]} />
         </HomeCard>
         <HomeCard icon={<Warning />} title="Needs attention" flush>
@@ -132,7 +145,7 @@ export function BrandDashboard({
 }
 
 /** A titled card: icon and title on a header row over a hairline, then its one job. */
-function HomeCard({ icon, title, aside, flush, className, children }: { icon: React.ReactNode; title: string; aside?: string; flush?: boolean; className?: string; children: React.ReactNode }) {
+function HomeCard({ icon, title, aside, flush, className, children }: { icon: React.ReactNode; title: string; aside?: React.ReactNode; flush?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className={cn("flex min-w-0 flex-col overflow-hidden rounded-card bg-surface", className)}>
       <header className="flex items-center justify-between gap-3 border-b border-separator px-4 py-3">
@@ -140,7 +153,7 @@ function HomeCard({ icon, title, aside, flush, className, children }: { icon: Re
           {icon}
           {title}
         </LoadingText>
-        {aside && <LoadingText className="text-caption text-muted">{aside}</LoadingText>}
+        {typeof aside === "string" ? <LoadingText className="text-caption text-muted">{aside}</LoadingText> : aside}
       </header>
       <div className={cn("flex flex-1 flex-col", !flush && "p-4")}>{children}</div>
     </section>

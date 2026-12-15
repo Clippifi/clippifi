@@ -4,17 +4,19 @@ import { FILTER_GAP } from "@/components/app/page-header";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
+import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { toast } from "sonner";
 import { ClipPlayerDrawer } from "@/components/app/clip-player-drawer";
+import { DateRangePicker, rangeLabel, type DateRangeValue } from "@/components/app/date-range-picker";
 import { Confirm } from "@/components/app/confirm";
 import { EmptyState } from "@/components/app/empty-state";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { RejectDialog } from "@/components/app/reject-dialog";
 import { ReviewCard, type CardClip } from "@/components/app/review-card";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useTabState } from "@/hooks/use-tab-state";
 import { BlockDialog, FlagDialog, ReportDialog } from "@/components/app/review-dialogs";
-import { CheckCircle, Close, Megaphone, Plus, Search, Sliders } from "@/components/icons";
+import { Calendar, CheckCircle, Close, Megaphone, Plus, Search, Sliders } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -35,7 +37,9 @@ import { setReviewCount } from "@/hooks/use-review-count";
 import { formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PinnedToolbar } from "@/components/app/header-action";
-import { rejectionText, reviewChecks, visitSummary } from "@/lib/review";
+import { rejectionText, reviewChecks, timeLeft, visitSummary } from "@/lib/review";
+import { dayKey } from "@/lib/date-range";
+import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
 import type { ReviewClip } from "@/lib/sample-brand";
 
 const UNDO_MS = 10_000; // plan D13
@@ -93,6 +97,12 @@ export function ReviewView({
   const searchInput = useRef<HTMLInputElement>(null);
   const [sort, setSort] = useQueryState("sort", parseAsStringLiteral(SORTS).withDefault("time"));
   const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOWS).withDefault("all"));
+  // Which days' clips (by when they were sent). On a campaign page it has its own keys, so it never
+  // mixes with the page's other filters.
+  const [dates, setDates] = useQueryStates(rangeParams("all"), {
+    history: "replace",
+    urlKeys: lockedCampaign ? { range: "srange", from: "sfrom", to: "sto" } : {},
+  });
   // SAMPLE: decisions, flags and blocks stay in this tab until the engine saves them (E2).
   const [decided, setDecided] = useTabState<Record<string, Decision>>("clippifi:submissions:decided", {});
   const [flagged, setFlagged] = useTabState<string[]>("clippifi:submissions:flagged", []);
@@ -141,7 +151,18 @@ export function ReviewView({
   const isOpen = (c: CardClip) => c.status === "pending";
   const inTab = (c: CardClip, s: Status) => c.status === s;
   const campaigns = [...new Map(initial.map((c) => [c.campaignId, c.campaignTitle])).entries()];
-  const scoped = clips.filter((c) => campaign === "all" || c.campaignId === campaign);
+  const today = dayKey(now);
+  const span = rangeDays(dates, today);
+  const sentInRange = (c: CardClip) => inRange(dayKey(new Date(c.submittedAt)), span);
+  const inCampaign = (c: CardClip) => campaign === "all" || c.campaignId === campaign;
+  const scoped = clips.filter((c) => inCampaign(c) && sentInRange(c));
+  // Overdue clips never hide behind the dates: say how many are outside them.
+  const overdueOutside =
+    span.from === null ? 0 : clips.filter((c) => inCampaign(c) && isOpen(c) && !sentInRange(c) && c.dueAt !== null && timeLeft(new Date(c.dueAt), now).state === "overdue").length;
+  const datesValue: DateRangeValue = { ...dates, compare: "off" };
+  const [datesOpen, setDatesOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const setDateRange = (v: DateRangeValue) => setDates({ range: v.range === "all" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null });
   const counts = {
     pending: scoped.filter((c) => inTab(c, "pending")).length,
     approved: scoped.filter((c) => inTab(c, "approved")).length,
@@ -162,7 +183,7 @@ export function ReviewView({
   const openCount = clips.filter(isOpen).length;
   const clean = scoped.filter((c) => isOpen(c) && !c.missing && !c.flagged && reviewChecks(c).clean);
   const cleanCents = clean.reduce((t, c) => t + c.soFarCents, 0);
-  const filtering = q !== "" || show !== "all";
+  const filtering = q !== "" || show !== "all" || dates.range !== "all";
 
   // The menu's "Submissions" count follows what's still waiting.
   useEffect(() => setReviewCount(openCount), [openCount]);
@@ -264,6 +285,7 @@ export function ReviewView({
   const clearFilters = () => {
     setQuery("");
     setShow("all");
+    setDates({ range: null, from: null, to: null });
   };
 
   const filterMenu = (
@@ -271,12 +293,20 @@ export function ReviewView({
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" size="icon" aria-label="Sort, filter and actions" className="relative">
           <Sliders />
-          {((campaign !== "all" && !lockedCampaign) || show !== "all") && (
+          {((campaign !== "all" && !lockedCampaign) || show !== "all" || dates.range !== "all") && (
             <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-foreground ring-2 ring-secondary" />
           )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[70svh] w-64 overflow-y-auto">
+        {isMobile && (
+          <>
+            <DropdownMenuItem onSelect={() => setDatesOpen(true)}>
+              <Calendar /> Dates: {rangeLabel(datesValue, today)}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {!lockedCampaign && (
           <>
             <DropdownMenuLabel>Campaign</DropdownMenuLabel>
@@ -423,18 +453,36 @@ export function ReviewView({
               </Tooltip>
             ))}
           </ToggleGroup>
+          {/* Phones: no room for a fourth button, so Dates sits in the menu and opens a drawer. */}
+          {isMobile ? (
+            <DateRangePicker compare={false} today={today} value={datesValue} onChange={setDateRange} open={datesOpen} onOpenChange={setDatesOpen} />
+          ) : (
+            <span className={cn("contents", searchOpen && "[&>*]:@max-3xl/review:hidden")}>
+              <DateRangePicker compare={false} today={today} value={datesValue} onChange={setDateRange} />
+            </span>
+          )}
           <span className={cn("contents", searchOpen && "[&>*]:@max-3xl/review:hidden")}>
             {filterMenu}
           </span>
         </div>
-        {(campaign !== "all" && !lockedCampaign) || show !== "all" ? (
+        {(campaign !== "all" && !lockedCampaign) || show !== "all" || (dates.range !== "all" && isMobile) ? (
           <div className="flex flex-wrap gap-2">
+            {/* Phones show the dates only as an icon, so the chosen range shows here. */}
+            {dates.range !== "all" && isMobile && <FilterChip label={rangeLabel(datesValue, today)} onClear={() => setDates({ range: null, from: null, to: null })} />}
             {campaign !== "all" && !lockedCampaign && (
               <FilterChip label={campaigns.find(([id]) => id === campaign)?.[1] ?? "Campaign"} onClear={() => setCampaign("all")} />
             )}
             {show !== "all" && <FilterChip label={show === "warning" ? "With a warning" : "Not found on TikTok"} onClear={() => setShow("all")} />}
           </div>
         ) : null}
+        {status === "pending" && overdueOutside > 0 && (
+          <p className="text-small text-muted">
+            {overdueOutside} overdue {overdueOutside === 1 ? "clip is" : "clips are"} outside these dates.{" "}
+            <button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={() => setDates({ range: null, from: null, to: null })}>
+              Show all time
+            </button>
+          </p>
+        )}
       </PinnedToolbar>
 
       {shown.length === 0 ? (

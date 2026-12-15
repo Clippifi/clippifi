@@ -46,9 +46,33 @@ export function rangeLabel(v: DateRangeValue, today: string) {
   return r.from ? spanLabel(r.from, r.to) : "All time";
 }
 
-export function DateRangePicker({ value, today, firstDay, onChange }: { value: DateRangeValue; today: string; firstDay?: string; onChange: (next: DateRangeValue) => void }) {
+export function DateRangePicker({
+  value,
+  today,
+  firstDay,
+  onChange,
+  compare = true,
+  compact = false,
+  open: openProp,
+  onOpenChange,
+}: {
+  value: DateRangeValue;
+  today: string;
+  firstDay?: string;
+  onChange: (next: DateRangeValue) => void;
+  /** Show "Compare to" (Analytics). Lists like Billing and Submissions have nothing to compare. */
+  compare?: boolean;
+  /** A round calendar icon instead of the labelled button, for crowded phone toolbars. */
+  compact?: boolean;
+  /** No button of its own: something else (a menu item) opens it through `open`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : ownOpen;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOwnOpen(next));
   const resolved = resolveRange(value.range, today, value);
   const [draft, setDraft] = useState<Draft>(resolved.from ? { start: parseDate(resolved.from), end: parseDate(resolved.to) } : null);
   const [focused, setFocused] = useState<CalendarDate>(parseDate(resolved.to));
@@ -132,7 +156,8 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
           <RangeCalendar.GridBody>{(date) => <RangeCalendar.Cell date={date} />}</RangeCalendar.GridBody>
         </RangeCalendar.Grid>
       </RangeCalendar>
-      <div className="flex items-center justify-between gap-3 border-t border-separator pt-3">
+      <div className={cn("flex items-center gap-3 border-t border-separator pt-3", compare ? "justify-between" : "justify-end")}>
+        {compare && (
         <Select value={value.range === "all" ? "off" : value.compare} disabled={value.range === "all"} onValueChange={(c) => onChange({ ...value, compare: c as CompareMode })}>
           <SelectTrigger size="sm" aria-label="Compare to" className="w-auto">
             <span className="text-muted">vs</span>
@@ -146,6 +171,7 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
             ))}
           </SelectContent>
         </Select>
+        )}
         <Button size="sm" onClick={applyCustom} disabled={!draft}>
           Apply
         </Button>
@@ -153,7 +179,11 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
     </div>
   );
 
-  const trigger = (
+  const trigger = compact ? (
+    <Button variant="secondary" size="icon" className="shrink-0" aria-label={`Dates: ${rangeLabel(value, today)}`} onClick={isMobile ? () => setOpen(true) : undefined}>
+      <CalendarIcon />
+    </Button>
+  ) : (
     <Button variant="outline" className="shrink-0" onClick={isMobile ? () => setOpen(true) : undefined}>
       <CalendarIcon />
       {rangeLabel(value, today)}
@@ -164,7 +194,7 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
   if (isMobile) {
     return (
       <>
-        {trigger}
+        {!controlled && trigger}
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerContent>
             <DrawerHeader className="text-left">
