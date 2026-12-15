@@ -87,7 +87,7 @@ function ClipCover({ clip, className }: { clip: Clip; className?: string }) {
   const Icon = PLATFORM_ICON[clip.platform];
   return (
     <span
-      className={cn("relative flex shrink-0 items-center justify-center overflow-hidden rounded-inner text-white", className)}
+      className={cn("relative flex shrink-0 items-center justify-center overflow-hidden text-white", className)}
       style={{ backgroundImage: `linear-gradient(160deg, hsl(${clip.coverHue} 55% 45%), hsl(${clip.coverHue + 40} 60% 20%))` }}
     >
       <Play className="size-6 opacity-90" />
@@ -98,59 +98,57 @@ function ClipCover({ clip, className }: { clip: Clip; className?: string }) {
   );
 }
 
+// A clip card, built like the campaign card: the cover fills the card's height inside the same inset
+// and corner radius (--spacing-inset, --radius-media), and every card is the same height. The status
+// pill is the only colour; earnings are plain text ($0.00 muted).
 function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => void }) {
   const campaign = getSampleCampaign(clip.campaignId);
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-full w-full gap-3 rounded-card bg-surface p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus/50 active:scale-[0.99]"
+      className="flex h-37.5 w-full gap-3 rounded-card bg-surface p-inset text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus/50 active:scale-[0.99]"
     >
-      <LoadingImage className="self-start rounded-inner">
-        <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
+      <LoadingImage className="h-full rounded-media">
+        <ClipCover clip={clip} className="aspect-[3/4] h-full rounded-media" />
       </LoadingImage>
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-1.5 pr-2">
         <LoadingText className="flex items-center gap-1.5 text-caption text-muted">
           {campaign && <BrandMark hue={campaign.brand.hue} className="size-[1.125rem]" />}
           <span className="truncate font-medium text-foreground">{campaign?.brand.name}</span>
           <span className="shrink-0 whitespace-nowrap">· {formatAge(clip.postedAt, now)}</span>
         </LoadingText>
-        <LoadingText className="line-clamp-2 text-body leading-[1.3125rem] font-medium">{clip.title}</LoadingText>
-        {clip.status === "in_review" && (
-          <LoadingText className="text-caption text-muted">
-            {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}
-          </LoadingText>
-        )}
-        {/* Always two lines, whatever the status label's length: the status, then views and amount. */}
-        <span className="mt-auto flex flex-col items-start gap-1.5 pt-1">
+        <LoadingText className="truncate text-body font-medium">{clip.title}</LoadingText>
+        {/* One slot for the status, whatever it is: the pill, and any extra word inline beside it. */}
+        <span className="flex min-w-0 items-center gap-1.5">
           <LoadingButton>
             <ClipStatusChip status={clip.status} />
           </LoadingButton>
-          <span className="flex w-full items-center justify-between gap-2 tabular-nums">
-            <LoadingText className="flex items-center gap-1 text-caption text-muted">
-              <Eye className="size-3.5" />
-              {formatCompact(clip.views)}
-            </LoadingText>
-            <LoadingText
-              title={clip.status === "in_review" ? "Earned so far, waiting for the brand's approval" : undefined}
-              className={cn(
-                "text-body font-medium",
-                clip.status === "in_review" ? "text-info-soft-foreground" : clip.earnedCents > 0 ? "text-success-soft-foreground" : "text-muted",
-              )}
-            >
-              {formatUSD(clip.earnedCents)}
-            </LoadingText>
-          </span>
+          {clip.status === "in_review" && (
+            <LoadingText className="truncate text-caption text-muted">· {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}</LoadingText>
+          )}
+        </span>
+        <span className="mt-auto flex w-full items-center justify-between gap-2 tabular-nums">
+          <LoadingText className="flex items-center gap-1 text-caption text-muted">
+            <Eye className="size-3.5" />
+            {formatCompact(clip.views)}
+          </LoadingText>
+          <LoadingText
+            title={clip.status === "in_review" ? "Earned so far, waiting for the brand's approval" : undefined}
+            className={cn("text-body font-semibold", clip.earnedCents > 0 ? "text-foreground" : "text-muted")}
+          >
+            {formatUSD(clip.earnedCents)}
+          </LoadingText>
         </span>
       </span>
     </button>
   );
 }
 
-/** The brand's deadline in a few words: "Brand decides within 53h", overdue, or not started. */
+/** The brand's deadline in a few words, shown beside the In review pill: "Decides within 53h". */
 function reviewLine(hoursLeft: number | null) {
   if (hoursLeft === null) return "No deadline yet";
-  return hoursLeft > 0 ? `Brand decides within ${hoursLeft}h` : "Brand is overdue";
+  return hoursLeft > 0 ? `Decides within ${hoursLeft}h` : "Brand is overdue";
 }
 
 function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () => void }) {
