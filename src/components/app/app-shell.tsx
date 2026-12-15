@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { AccountMenu } from "@/components/app/account-menu";
 import { HeaderActionSlot } from "@/components/app/header-action";
 import { AppSidebar } from "@/components/app/app-sidebar";
@@ -40,11 +41,12 @@ export async function AppShell({ mode, children }: { mode: AppMode; children: Re
           </div>
         </header>
         {/* Bottom padding on phones leaves room for the floating tab bar. Every page shares one
-            column, at most 1400px wide and centred, so big screens don't stretch it (DESIGN.md →
-            Page width); forms cap their own column inside it. A page that should use the full
-            width (Discover's rails) marks an element with data-page-width="full". */}
+            centred column so big screens don't stretch it (DESIGN.md → Page width): 1400px for brands
+            (tables, dashboards), 64rem for creators (one person's clips and money read better
+            narrow; user, 2026-12-15). Forms cap their own column inside it. A page that should use
+            the full width (Discover's rails) marks an element with data-page-width="full". */}
         <div className="flex w-full min-w-0 flex-1 flex-col px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-10">
-          <div className="mx-auto flex w-full max-w-[1400px] min-w-0 flex-1 flex-col gap-6 has-[[data-page-width=full]]:max-w-none">
+          <div className={cn("mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 has-[[data-page-width=full]]:max-w-none", mode === "creator" ? "max-w-[64rem]" : "max-w-[1400px]")}>
             {children}
           </div>
         </div>

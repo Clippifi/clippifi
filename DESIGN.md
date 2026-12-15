@@ -101,7 +101,8 @@ grey. Never yellow text on a light surface, never more than one yellow button pe
 - **Bottom haze (Discover):** a very light fade of the page colour pinned to the bottom of
   the screen, so cards rise out of it while scrolling. No blur; clicks pass through.
 - **Progress bars** use Animate UI `Progress` with HeroUI's track (`bg-default`, 8px, `rounded-sm`). Brand fill for money, neutral for steps.
-- **Page width:** every app page shares one column, **at most 1400px wide and centred**.
+- **Page width:** every app page shares one centred column: **1400px for brands**, **64rem (about
+  1,000px) for creators**, where one person's clips and money read better narrow.
   **Discover is the exception**: its rails keep the full width (`data-page-width="full"`).
   Forms cap their own column inside it. The campaign page caps at 1280px.
 - **Scrolling rails** (`ScrollRail`): on full-width pages each section is one sideways row
