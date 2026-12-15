@@ -14,6 +14,7 @@ import { LinkBadge } from "@/components/app/link-list";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
 import { ReviewView } from "@/components/app/review-view";
+import { CreatorsList } from "@/components/app/analytics-lists";
 import { TypeIcon, typesLabel } from "@/components/app/types-picker";
 import { Analytics, ArrowLeft, Eye, Medal, MoreHorizontal, Pause, Pencil, Play, Plus, Stop } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { useTabState } from "@/hooks/use-tab-state";
 import { brandRates } from "@/lib/campaign-math";
+import { brandCostCents } from "@/lib/brand-math";
 import { easiestFirstPayoutViews } from "@/lib/campaign-math";
 import { applyEdits, campaignEditsKey, campaignStateKey, type CampaignEdits } from "@/lib/campaign-sync";
 import { formatCompact, formatDate, formatUSD, formatUSDCompact } from "@/lib/format";
@@ -487,21 +489,17 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
         <span className="font-medium text-foreground">{formatCompact(posting)}</span> posting ·{" "}
         <span className="font-medium text-foreground">{formatCompact(clips > 0 ? Math.round(views / clips) : 0)}</span> average views per clip
       </p>
-    <ul className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
-      {data.creators.map((p) => (
-        <li key={p.handle} className="flex items-center gap-3 py-3.5">
-          {/* Their TikTok photo once they've linked TikTok; the gradient until then. */}
-          <UserAvatar user={{ name: p.handle, image: p.image }} className="size-10" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-body font-medium">@{p.handle}</span>
-            <span className="block truncate text-caption text-muted tabular-nums">
-              {p.clips} clip{p.clips === 1 ? "" : "s"} · {formatCompact(p.views)} views
-            </span>
-          </span>
-          <span className="shrink-0 text-body font-semibold tabular-nums">{formatUSD(p.earnedCents)}</span>
-        </li>
-      ))}
-    </ul>
+      {/* Everyone with clips here, numbers only: the same list as Analytics → All creators, with its
+          own keys (cq, csort, cpage) so it never mixes with the Submissions tab's search. Spend is
+          what the brand pays for their clips, our fee included; engagement isn't read here yet. */}
+      <CreatorsList
+        prefix="c"
+        under="tabs"
+        rows={data.creators.map((p) => {
+          const spentCents = brandCostCents(p.earnedCents);
+          return { handle: p.handle, name: p.name, image: p.image, clips: p.clips, views: p.views, viewsPerClip: p.clips ? Math.round(p.views / p.clips) : 0, spentCents, ecpmCents: p.views > 0 ? Math.round((spentCents * 1000) / p.views) : null, engagementRate: null };
+        })}
+      />
     </div>
   );
 }

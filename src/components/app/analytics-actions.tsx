@@ -7,22 +7,10 @@ import { Check, Copy, Download } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { AnalyticsPageData } from "@/lib/analytics-data";
 import { analyticsSummaryText } from "@/lib/analytics-export";
+import { filtersQuery } from "@/lib/analytics-lists";
 
 /** The CSV link for what's on screen: the server-checked filters, defaults left out. */
-function exportHref(data: AnalyticsPageData): string {
-  const f = data.filters;
-  const q = new URLSearchParams();
-  if (f.campaign !== "all") q.set("campaign", f.campaign);
-  if (f.paid !== "paid") q.set("paid", f.paid);
-  if (f.platforms?.length) q.set("platforms", f.platforms.join(","));
-  if (f.range !== "30d") q.set("range", f.range);
-  if (f.range === "custom" && f.from && f.to) {
-    q.set("from", f.from);
-    q.set("to", f.to);
-  }
-  const s = q.toString();
-  return `/b/analytics/export${s ? `?${s}` : ""}`;
-}
+const exportHref = (data: AnalyticsPageData) => `/b/analytics/export${filtersQuery(data.filters)}`;
 
 /** Older way to copy, for when the clipboard API is blocked (no permission, page not focused). */
 function copyWithSelection(text: string): boolean {

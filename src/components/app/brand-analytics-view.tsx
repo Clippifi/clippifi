@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CHART_METRICS, dataParams, type ChartMetric, viewParams, type VideoSort } from "@/lib/analytics-params";
 import { type AnalyticsPageData, waitingOnly } from "@/lib/analytics-data";
+import { ENGAGEMENT_FLOOR, filtersQuery } from "@/lib/analytics-lists";
 import { autoGroup, change, cumulative, groupSeries, type SeriesGroup } from "@/lib/brand-analytics";
 import { HIT_VIEWS } from "@/lib/brand-math";
 import { formatCompact, formatUSD } from "@/lib/format";
@@ -38,7 +39,7 @@ const SORT_LABEL: Record<VideoSort, string> = { views: "Most views", engagement:
 const pct = (share: number | null, digits = 1) => (share === null ? "—" : `${(share * 100).toFixed(digits)}%`);
 const usd = (cents: number | null) => (cents === null ? "—" : formatUSD(Math.round(cents)));
 /** Engagement is only ranked on clips with at least this many total views, so tiny posts don't top the list. */
-const ENGAGEMENT_FLOOR = 1_000;
+
 
 /** Summary and previous-period keys behind each chart metric. */
 const METRIC_KEY = { views: "views", likes: "likes", comments: "comments", shares: "shares", spend: "spentCents" } as const;
@@ -57,8 +58,7 @@ const LIST = 5;
  * roll in, sparklines and the big chart draw themselves, and the big chart can be scrubbed.
  */
 export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
-  const [pending, startTransition] = useTransition();
-  const [filters, setFilters] = useQueryStates(dataParams, { shallow: false, startTransition, history: "replace" });
+  const { pending, filters, setFilters } = useAnalyticsFilters();
   const [view, setView] = useQueryStates(viewParams, { history: "replace" });
   const s = data.summary;
   const prev = data.previous;
@@ -84,25 +84,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
     );
   }
 
-  // Filters: everything below follows them. One row; on phones it scrolls sideways.
-  const filterBar = (
-    <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 @4xl/page-header:justify-end @4xl/page-header:pb-0 [&::-webkit-scrollbar]:hidden">
-      <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
-      <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
-        <TabsList variant="segmented" aria-label="Which clips count">
-          <TabsTrigger value="paid">Paid</TabsTrigger>
-          <TabsTrigger value="pending">Paid + pending</TabsTrigger>
-        </TabsList>
-      </Tabs>
-      {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
-      <DateRangePicker
-        today={data.today}
-        firstDay={data.range.allTime ? data.range.from : undefined}
-        value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
-        onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
-      />
-    </div>
-  );
+  const filterBar = <AnalyticsFilterBar data={data} filters={filters} setFilters={setFilters} />;
 
   const nothing = s.views === 0 && s.submissions === 0;
   // Only clips still waiting for review: on "Paid" every number would be zero, so say why instead.
@@ -254,6 +236,36 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
       </div>
 
       <ClipDetailPanel clipId={view.clip} onClose={() => setView({ clip: null })} />
+    </div>
+  );
+}
+
+/** The Analytics filters in the address. Data keys reload the slice on the server, dimming the page meanwhile. */
+export function useAnalyticsFilters() {
+  const [pending, startTransition] = useTransition();
+  const [filters, setFilters] = useQueryStates(dataParams, { shallow: false, startTransition, history: "replace" });
+  return { pending, filters, setFilters };
+}
+type Filters = ReturnType<typeof useAnalyticsFilters>;
+
+/** Campaign, paid, platforms and dates: one row (sideways scroll on phones), shared by Analytics and its full lists. */
+export function AnalyticsFilterBar({ data, filters, setFilters }: { data: AnalyticsPageData; filters: Filters["filters"]; setFilters: Filters["setFilters"] }) {
+  return (
+    <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 @4xl/page-header:justify-end @4xl/page-header:pb-0 [&::-webkit-scrollbar]:hidden">
+      <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
+      <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
+        <TabsList variant="segmented" aria-label="Which clips count">
+          <TabsTrigger value="paid">Paid</TabsTrigger>
+          <TabsTrigger value="pending">Paid + pending</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
+      <DateRangePicker
+        today={data.today}
+        firstDay={data.range.allTime ? data.range.from : undefined}
+        value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
+        onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
+      />
     </div>
   );
 }
@@ -473,7 +485,7 @@ function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; val
   );
 }
 
-function Cover({ hue }: { hue: number }) {
+export function Cover({ hue }: { hue: number }) {
   return <span aria-hidden className="h-11 w-8 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(160deg, hsl(${hue} 55% 30%), hsl(${hue + 30} 65% 55%))` }} />;
 }
 
@@ -482,8 +494,7 @@ const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").s
 
 /** Top creators as a ranked bar list: who brought the views, and at what cost and engagement. */
 function TopCreators({ data }: { data: AnalyticsPageData }) {
-  const [all, setAll] = useState(false);
-  const rows = all ? data.creators : data.creators.slice(0, LIST);
+  const rows = data.creators.slice(0, LIST);
   const top = Math.max(1, ...data.creators.map((c) => c.views));
   const single = data.campaigns.find((c) => c.id === data.filters.campaign);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
@@ -527,8 +538,8 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
         ))}
       </ol>
       {data.creators.length > LIST && (
-        <Button variant="secondary" size="sm" className="self-start" onClick={() => setAll(!all)}>
-          {all ? `Show top ${LIST}` : `Show all ${data.creators.length}`}
+        <Button variant="secondary" size="sm" className="self-start" asChild>
+          <Link href={`/b/analytics/creators${filtersQuery(data.filters)}`}>See all {data.creators.length}</Link>
         </Button>
       )}
     </section>
@@ -536,7 +547,6 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
 }
 
 function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; sort: VideoSort; onSort: (s: VideoSort) => void; onOpen: (id: string) => void }) {
-  const [all, setAll] = useState(false);
   const sorted = useMemo(() => {
     const v = [...data.videos];
     if (sort === "engagement") {
@@ -548,7 +558,10 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
     }
     return v;
   }, [data.videos, sort]);
-  const rows = all ? sorted : sorted.slice(0, LIST);
+  const rows = sorted.slice(0, LIST);
+  // The full list opens on the same filters and the same order.
+  const query = filtersQuery(data.filters);
+  const seeAll = `/b/analytics/clips${query}${sort === "views" ? "" : `${query ? "&" : "?"}sort=${sort}`}`;
   return (
     <section aria-label="Top videos" className="flex flex-col gap-3 rounded-card bg-surface p-4">
       <header className="flex items-start justify-between gap-3">
@@ -590,8 +603,8 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
         ))}
       </ul>
       {data.videos.length > LIST && (
-        <Button variant="secondary" size="sm" className="self-start" onClick={() => setAll(!all)}>
-          {all ? `Show top ${LIST}` : `Show all ${data.videos.length}`}
+        <Button variant="secondary" size="sm" className="self-start" asChild>
+          <Link href={seeAll}>See all {data.videos.length}</Link>
         </Button>
       )}
     </section>
