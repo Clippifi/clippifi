@@ -44,6 +44,8 @@ export type KpiTrendProps = Omit<React.ComponentProps<"div">, "prefix"> & {
   loading?: boolean
   /** Muted text after the delta, e.g. "vs last week". */
   deltaLabel?: React.ReactNode
+  /** The change badge beside the number instead of under it: a thinner tile (wraps under it when there is no room). */
+  deltaInline?: boolean
   /** Sparkline values, oldest first. */
   data?: number[]
   /** One label per sparkline point, shown in its tooltip. */
@@ -136,6 +138,7 @@ export function KpiTrend({
   neutralDelta,
   loading,
   deltaLabel,
+  deltaInline,
   data,
   pointLabels,
   color = "var(--chart-1)",
@@ -188,24 +191,50 @@ export function KpiTrend({
       <div className={cn("flex min-w-0 flex-1", layout === "row" ? "items-center justify-between gap-4" : "flex-col", s.gap)}>
         <div className={cn("flex min-w-0 flex-col", size === "sm" ? "gap-1" : "gap-1.5")}>
           <span className={cn("flex min-w-0 items-center gap-1.5 text-muted", s.label, loading && cn("w-fit", ghost))}>{label}</span>
-          <span className={cn("leading-none font-semibold tabular-nums", s.value, loading && cn("w-fit", ghost))}>
-            {/* Loading: the same markup (so the same height), painted over by the shimmer. */}
-            <span className="sr-only">{finalText}</span>
-            <span aria-hidden="true">
-              <NumberFlow value={ready || loading ? value : 0} format={format} locale={locale} prefix={prefix} suffix={suffix} />
-            </span>
-          </span>
-          {d !== null && (
-            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              <span key={pulse} data-trend={trend} data-pulse={pulse > 0 ? "" : undefined} className={cn(loading ? ghost : "pc-kpi-trend-delta", "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums")}>
-                {dir !== 0 && <Arrow dir={dir} />}
-                <span aria-hidden="true">
-                  <NumberFlow value={ready ? Math.abs(d) : 0} format={{ minimumFractionDigits: deltaDecimals, maximumFractionDigits: deltaDecimals }} locale={locale} suffix={deltaSuffix} />
-                </span>
-                <span className="sr-only">{`${deltaText} ${dir > 0 ? l.increase : dir < 0 ? l.decrease : l.noChange}`}</span>
+          {deltaInline ? (
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={cn("leading-none font-semibold tabular-nums", s.value, loading && cn("w-fit", ghost))}>
+              {/* Loading: the same markup (so the same height), painted over by the shimmer. */}
+              <span className="sr-only">{finalText}</span>
+              <span aria-hidden="true">
+                <NumberFlow value={ready || loading ? value : 0} format={format} locale={locale} prefix={prefix} suffix={suffix} />
               </span>
-              {deltaLabel && <span className="text-xs text-muted">{deltaLabel}</span>}
             </span>
+            {d !== null && (
+              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span key={pulse} data-trend={trend} data-pulse={pulse > 0 ? "" : undefined} className={cn(loading ? ghost : "pc-kpi-trend-delta", "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums")}>
+                  {dir !== 0 && <Arrow dir={dir} />}
+                  <span aria-hidden="true">
+                    <NumberFlow value={ready ? Math.abs(d) : 0} format={{ minimumFractionDigits: deltaDecimals, maximumFractionDigits: deltaDecimals }} locale={locale} suffix={deltaSuffix} />
+                  </span>
+                  <span className="sr-only">{`${deltaText} ${dir > 0 ? l.increase : dir < 0 ? l.decrease : l.noChange}`}</span>
+                </span>
+                {deltaLabel && <span className="text-xs text-muted">{deltaLabel}</span>}
+              </span>
+            )}
+            </span>
+          ) : (
+            <>
+              <span className={cn("leading-none font-semibold tabular-nums", s.value, loading && cn("w-fit", ghost))}>
+                {/* Loading: the same markup (so the same height), painted over by the shimmer. */}
+                <span className="sr-only">{finalText}</span>
+                <span aria-hidden="true">
+                  <NumberFlow value={ready || loading ? value : 0} format={format} locale={locale} prefix={prefix} suffix={suffix} />
+                </span>
+              </span>
+              {d !== null && (
+                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span key={pulse} data-trend={trend} data-pulse={pulse > 0 ? "" : undefined} className={cn(loading ? ghost : "pc-kpi-trend-delta", "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums")}>
+                    {dir !== 0 && <Arrow dir={dir} />}
+                    <span aria-hidden="true">
+                      <NumberFlow value={ready ? Math.abs(d) : 0} format={{ minimumFractionDigits: deltaDecimals, maximumFractionDigits: deltaDecimals }} locale={locale} suffix={deltaSuffix} />
+                    </span>
+                    <span className="sr-only">{`${deltaText} ${dir > 0 ? l.increase : dir < 0 ? l.decrease : l.noChange}`}</span>
+                  </span>
+                  {deltaLabel && <span className="text-xs text-muted">{deltaLabel}</span>}
+                </span>
+              )}
+            </>
           )}
         </div>
         {chart}

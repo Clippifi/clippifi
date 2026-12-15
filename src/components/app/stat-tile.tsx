@@ -70,6 +70,8 @@ export type StatTileProps = {
   suffix?: string;
   /** Change vs the earlier period, in percent (12 = +12%). */
   delta?: number;
+  /** The change badge beside the number (thin tiles, e.g. the Analytics top row). */
+  deltaInline?: boolean;
   lowerIsBetter?: boolean;
   /** The change is neither good nor bad (spend): grey badge. */
   neutral?: boolean;
@@ -82,7 +84,7 @@ export type StatTileProps = {
   className?: string;
 };
 
-export function StatTile({ label, info, icon, backdrop, backdropColor, glow, tone, value, format, suffix, delta, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
+export function StatTile({ label, info, icon, backdrop, backdropColor, glow, tone, value, format, suffix, delta, deltaInline, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
   const loading = useLoading();
   const head = (
     <>
@@ -117,6 +119,7 @@ export function StatTile({ label, info, icon, backdrop, backdropColor, glow, ton
           format={format}
           suffix={suffix}
           delta={delta}
+          deltaInline={deltaInline}
           deltaDecimals={Math.abs(delta ?? 0) >= 10 ? 0 : 1}
           invertDelta={lowerIsBetter}
           neutralDelta={neutral}

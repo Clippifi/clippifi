@@ -70,25 +70,25 @@ export default function Loading() {
 
         <div className="flex flex-col gap-8">
           <section className="flex flex-col gap-4">
-            <StatTiles variant="card">
-              <StatTile size="md" backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" value={1_100_000} format={COMPACT} delta={-12} />
-              <StatTile size="md" backdrop={<Banknote />} backdropColor="text-brand-800 dark:text-viz-money" label="Spend" value={1615.9} format={DOLLARS} delta={-8.8} neutral />
+            <StatTiles variant="card" className="lg:grid-cols-[1fr_1fr_1.5fr_1fr]">
+              <StatTile size="md" deltaInline backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" value={1_100_000} format={COMPACT} delta={-12} />
+              <StatTile size="md" deltaInline backdrop={<Banknote />} backdropColor="text-brand-800 dark:text-viz-money" label="Spend" value={1615.9} format={DOLLARS} delta={-8.8} neutral />
               <StatPair className="col-span-2 lg:col-span-1">
-                <StatTile size="md" backdrop={<Percent />} label="eCPM" value={1.47} format={DOLLARS} delta={3.5} />
-                <StatTile size="md" glow label="CPM" value={1.5} format={DOLLARS} />
+                <StatTile size="md" deltaInline backdrop={<Percent />} label="eCPM" value={1.47} format={DOLLARS} delta={3.5} />
+                <StatTile size="md" deltaInline glow label="CPM" value={1.5} format={DOLLARS} />
               </StatPair>
-              <StatTile size="md" className="col-span-2 lg:col-span-1" backdrop={<Heart />} backdropColor="text-viz-pink" label="Engagement" value={6.2} suffix="%" delta={-3.4} />
+              <StatTile size="md" deltaInline className="col-span-2 lg:col-span-1" backdrop={<Heart />} backdropColor="text-viz-pink" label="Engagement" value={6.2} suffix="%" delta={-3.4} />
             </StatTiles>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Group title="Cost">
-                <StatTile label="Per engagement" value={0.02} format={DOLLARS} delta={7.3} />
-                <StatTile label="Free views" value={120_700} format={COMPACT} />
-                <StatTile label="Budget pace" value="Runs out 11 Dec" />
+                <StatTile deltaInline label="Per engagement" value={0.02} format={DOLLARS} delta={7.3} />
+                <StatTile deltaInline label="Free views" value={120_700} format={COMPACT} />
+                <StatTile deltaInline label="Budget pace" value="Runs out 11 Dec" />
               </Group>
               <Group title="Clips">
-                <StatTile label="Clips sent" value={24} delta={41} />
-                <StatTile label="Views per clip" value={64_700} format={COMPACT} delta={45} />
-                <StatTile label="Hit rate" value={100} suffix="%" />
+                <StatTile deltaInline label="Clips sent" value={24} delta={41} />
+                <StatTile deltaInline label="Views per clip" value={64_700} format={COMPACT} delta={45} />
+                <StatTile deltaInline label="Hit rate" value={100} suffix="%" />
               </Group>
             </div>
           </section>

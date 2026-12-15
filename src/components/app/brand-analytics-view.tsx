@@ -129,9 +129,9 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
           <>
             {/* 1 · The numbers: the four that matter most (eCPM beside its CPM), then Cost and Clips. */}
             <section aria-label="Numbers" className="flex flex-col gap-4">
-              <StatTiles variant="card">
+              <StatTiles variant="card" className="lg:grid-cols-[1fr_1fr_1.5fr_1fr]">
                 <StatTile
-                  size="md"
+                  size="md" deltaInline
                   backdrop={<Eye />}
                   backdropColor="text-viz-blue"
                   label="Views"
@@ -141,7 +141,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   delta={deltaOf(change(s.views, prev?.views))}
                 />
                 <StatTile
-                  size="md"
+                  size="md" deltaInline
                   backdrop={<Banknote />}
                   backdropColor="text-brand-800 dark:text-viz-money"
                   label="Spend"
@@ -153,7 +153,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                 />
                 <StatPair className="col-span-2 lg:col-span-1">
                   <StatTile
-                    size="md"
+                    size="md" deltaInline
                     backdrop={<Percent />}
                     label="eCPM"
                     info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
@@ -162,10 +162,10 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                     delta={deltaOf(change(s.ecpmCents, prev?.ecpmCents))}
                     lowerIsBetter
                   />
-                  <StatTile size="md" glow label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
+                  <StatTile size="md" deltaInline glow label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
                 </StatPair>
                 <StatTile
-                  size="md"
+                  size="md" deltaInline
                   className="col-span-2 lg:col-span-1"
                   backdrop={<Heart />}
                   backdropColor="text-viz-pink"
@@ -180,7 +180,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <NumberGroup title="Cost">
-                  <StatTile
+                  <StatTile deltaInline
                     label="Per engagement"
                     info="What one like, comment or share cost: spend divided by the likes, comments and shares gained in this range."
                     value={s.costPerEngagementCents === null ? null : Math.max(1, Math.round(s.costPerEngagementCents)) / 100}
@@ -188,19 +188,19 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                     delta={deltaOf(change(s.costPerEngagementCents, prev?.costPerEngagementCents))}
                     lowerIsBetter
                   />
-                  <StatTile label="Free views" info="Views you got without paying: views a clip had before it reached your minimum, and views after it hit your cap per clip." value={s.freeViews} format={COMPACT} />
-                  <StatTile label="Budget pace" info="When your budget left runs out if spending keeps the last 7 days' pace (waiting money included). It ignores the dates and filters above." value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : null} />
+                  <StatTile deltaInline label="Free views" info="Views you got without paying: views a clip had before it reached your minimum, and views after it hit your cap per clip." value={s.freeViews} format={COMPACT} />
+                  <StatTile deltaInline label="Budget pace" info="When your budget left runs out if spending keeps the last 7 days' pace (waiting money included). It ignores the dates and filters above." value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : null} />
                 </NumberGroup>
                 <NumberGroup title="Clips">
-                  <StatTile label="Clips sent" info="Clips creators sent in this range." value={s.submissions} delta={deltaOf(change(s.submissions, prev?.submissions))} neutral />
-                  <StatTile
+                  <StatTile deltaInline label="Clips sent" info="Clips creators sent in this range." value={s.submissions} delta={deltaOf(change(s.submissions, prev?.submissions))} neutral />
+                  <StatTile deltaInline
                     label="Views per clip"
                     info="Average counted views each approved clip brought in this range."
                     value={s.viewsPerApprovedClip}
                     format={COMPACT}
                     delta={s.approvedClips >= 5 ? deltaOf(change(s.viewsPerApprovedClip, prev?.viewsPerApprovedClip)) : undefined}
                   />
-                  <StatTile
+                  <StatTile deltaInline
                     label="Hit rate"
                     info={`Approved clips that passed ${formatCompact(HIT_VIEWS)} views, about what a typical approved clip gets.`}
                     value={s.hitRate === null ? null : Math.round(s.hitRate * 100)}

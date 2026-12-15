@@ -21,7 +21,8 @@ export const creatorNav: NavItem[] = [
 export const brandNav: NavItem[] = [
   { title: "Home", href: "/b", icon: I.home, group: "Overview" },
   { title: "Campaigns", href: "/b/campaigns", icon: I.campaigns, group: "Overview" },
-  { title: "Analytics", href: "/b/analytics", icon: I.analytics, group: "Overview" },
+  // Results, then the clips and people behind them (user, 2026-12-15: Analytics under Manage).
+  { title: "Analytics", href: "/b/analytics", icon: I.analytics, group: "Manage" },
   // Every clip waiting on the brand, across campaigns. No number in the nav (user: not needed).
   { title: "Submissions", href: "/b/submissions", icon: I.submissions, group: "Manage" },
   // Everyone with clips in the brand's campaigns: numbers, their clips, block / unblock.
