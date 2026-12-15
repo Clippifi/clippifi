@@ -13,13 +13,14 @@ import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { EmptyState } from "@/components/app/empty-state";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
-import { Clapperboard, Eye, Play } from "@/components/icons";
+import { Clapperboard, Copy, Eye, Play } from "@/components/icons";
+import { Progress } from "@/components/animate-ui/components/radix/progress";
 import { Button } from "@/components/ui/button";
 import { CLIP_STATUS, reviewHoursLeft, type ClipStatus } from "@/lib/clip-status";
-import { formatAge, formatCompact, formatDay, formatUSD } from "@/lib/format";
+import { formatAge, formatCompact, formatCount, formatDate, formatDay, formatUSD, viewsToMinimum } from "@/lib/format";
+import { creatorRateFor, viewsToCap } from "@/lib/campaign-math";
 import { getSampleCampaign, type Clip } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
-import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 
 const PLATFORM_ICON = { tiktok: TikTokIcon, instagram: InstagramIcon, youtube: YouTubeIcon } as const;
 
@@ -156,17 +157,23 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
   const campaign = getSampleCampaign(clip.campaignId);
   const waiting = clip.status === "in_review";
   const hoursLeft = reviewHoursLeft(clip.minimumReachedAt, now);
-  const stats: { label: string; value: number | string; format?: Intl.NumberFormatOptions }[] = [
-    { label: "Views", value: clip.views, format: COMPACT },
-    { label: waiting ? "Waiting for approval" : "Earned", value: clip.earnedCents / 100, format: DOLLARS },
-    ...(waiting ? [{ label: "Brand decides within", value: hoursLeft === null ? "Starts at the minimum views" : hoursLeft > 0 ? `${hoursLeft} hours` : "Overdue" }] : []),
+  // The creator's own take-home terms for this clip's platform, locked when the clip was sent.
+  const terms = campaign ? creatorRateFor(campaign, clip.platform) : undefined;
+  const minViews = terms ? viewsToMinimum(terms.minPayoutCents, terms.rateCents) : 0;
+  const capViews = terms ? viewsToCap(terms) : 0;
+  const pastMinimum = clip.views >= minViews;
+  const goal = pastMinimum ? capViews : minViews;
+  const rows: { label: string; value: string; muted?: boolean }[] = [
+    { label: "Views", value: formatCount(clip.views) },
+    { label: waiting ? "Earned so far, waiting for approval" : "Earned", value: formatUSD(clip.earnedCents), muted: clip.earnedCents === 0 },
+    ...(waiting ? [{ label: "Brand decides", value: hoursLeft === null ? "Once it reaches the minimum" : hoursLeft > 0 ? `Within ${hoursLeft} hours` : "Overdue" }] : []),
     { label: "Keep public until", value: formatDay(clip.keepLiveUntil, "UTC") },
   ];
   return (
     <ResponsiveDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title={clip.title}
+      title="Clip details"
       description={explanation}
       footer={
         <>
@@ -187,15 +194,83 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <ClipStatusChip status={clip.status} />
-        {campaign && <span className="truncate text-caption text-muted">{campaign.title}</span>}
+      {/* The clip itself: cover, brand and date, title, its ID, and where it stands. */}
+      <div className="flex gap-3 rounded-inner bg-surface-secondary p-inset">
+        <ClipCover clip={clip} className="aspect-[3/4] w-16 rounded-thumb" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1 py-1 pr-1">
+          <p className="flex items-center gap-1.5 text-caption text-muted">
+            {campaign && <BrandMark hue={campaign.brand.hue} className="size-4" />}
+            <span className="truncate font-medium text-foreground">{campaign?.brand.name}</span>
+            <span className="shrink-0">· {formatDate(clip.postedAt, "UTC")}</span>
+          </p>
+          <p className="line-clamp-2 text-body font-medium">{clip.title}</p>
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            <ClipStatusChip status={clip.status} />
+            <button
+              type="button"
+              onClick={() => navigator.clipboard.writeText(clip.id).then(() => toast.success("Clip ID copied"), () => toast("Couldn't copy"))}
+              className="flex items-center gap-1 rounded-full text-caption text-muted tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus/50"
+              title="Copy clip ID"
+            >
+              {clip.id}
+              <Copy className="size-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
-      <StatTiles variant="inset" columns={2}>
-        {stats.map((stat) => (
-          <StatTile key={stat.label} label={stat.label} value={stat.value} format={stat.format} />
+
+      {/* How this clip is paid: the campaign's terms for its platform, in the creator's own money. */}
+      {terms && (
+        <section aria-label="How you're paid" className="flex flex-col gap-3 rounded-inner border border-separator p-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption text-muted">
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <span className="rounded-full bg-default px-2 py-0.5 font-medium text-foreground">Per view</span>
+              How you&apos;re paid
+            </span>
+            <span className="whitespace-nowrap">Terms locked {formatDate(clip.submittedAt, "UTC")}</span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="flex items-baseline justify-between gap-3 text-small tabular-nums">
+              <span>
+                <span className="text-subhead font-semibold">{formatCount(clip.views)}</span> <span className="text-muted">views</span>
+              </span>
+              <span className="text-muted">
+                {pastMinimum ? `of ${formatCount(capViews)} for the ${formatUSD(terms.maxPerClipCents)} max` : `of ${formatCount(minViews)} for the ${formatUSD(terms.minPayoutCents)} minimum`}
+              </span>
+            </p>
+            <Progress tone="brand" value={goal > 0 ? Math.min(100, (clip.views / goal) * 100) : 0} aria-label={pastMinimum ? "Views toward the max payout" : "Views toward the minimum"} />
+          </div>
+          <dl className="grid grid-cols-3 gap-3">
+            <Term label="Per 1,000 views" value={formatUSD(terms.rateCents)} />
+            <Term label="Min payout" value={formatUSD(terms.minPayoutCents)} />
+            <Term label="Max payout" value={formatUSD(terms.maxPerClipCents)} />
+          </dl>
+          <p className="text-small text-muted">
+            Once approved, this clip earns <span className="font-medium text-foreground">{formatUSD(terms.rateCents)} per 1,000 views</span>. Payouts start at{" "}
+            <span className="font-medium text-foreground">{formatCount(minViews)} views</span> (the {formatUSD(terms.minPayoutCents)} minimum), then every view counts, up to{" "}
+            {formatCount(capViews)} views.
+          </p>
+        </section>
+      )}
+
+      {/* This clip's numbers, as rows (never an empty tile). */}
+      <dl className="flex flex-col divide-y divide-separator rounded-inner bg-surface-secondary px-4">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-center justify-between gap-3 py-3">
+            <dt className="text-small text-muted">{r.label}</dt>
+            <dd className={cn("text-small font-semibold tabular-nums", r.muted && "text-muted")}>{r.value}</dd>
+          </div>
         ))}
-      </StatTiles>
+      </dl>
     </ResponsiveDialog>
+  );
+}
+
+function Term({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col">
+      <dd className="text-body font-semibold tabular-nums">{value}</dd>
+      <dt className="order-first text-caption text-muted">{label}</dt>
+    </div>
   );
 }
