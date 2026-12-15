@@ -113,6 +113,13 @@
 
 ## Design
 
+### "Finish setting up" checklist on creator Home
+
+**What:** A card on creator Home with the steps to a first payout (create account, connect TikTok, join a campaign, submit a first clip): done steps ticked, only the next one with a button, gone once all are done.
+**Why:** Built and removed on 2026-12-15: only the TikTok step read real data; the others used sample data. Bring it back once joins and clips come from the engine (E2/E3), so every step is true.
+**Context:** The removed component is in git history (commit 0fd707c, `src/components/app/setup-checklist.tsx`). The Connect TikTok banner stands in until then.
+**Effort:** S · **Priority:** P2 · **Depends on:** real joins and clips (engine).
+
 ### Creator side refresh (after brand Analytics is finished)
 
 **What:** Bring the creator side up to the new brand look. Plan and build it once the brand Analytics plan is done.

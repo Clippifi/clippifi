@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CampaignCard } from "@/components/app/campaign-card";
 import { CardRail } from "@/components/app/card-rail";
+import { IconTile } from "@/components/app/icon-tile";
+import { TikTokIcon } from "@/components/app/platform-icons";
 import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
-import { SetupChecklist } from "@/components/app/setup-checklist";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -43,14 +44,23 @@ export default async function HomePage() {
         <SampleNotice />
       </div>
 
-      <SetupChecklist
-        steps={[
-          { label: "Create your account", done: true },
-          { label: "Connect your TikTok", done: Boolean(tiktok), action: { href: "/c/connections", label: "Connect TikTok" } },
-          { label: "Join a campaign", done: joined.length > 0, action: { href: "/c/campaigns", label: "Find a campaign" } },
-          { label: "Submit your first clip", done: sampleClips.length > 0, action: { href: "/c/submit", label: "Submit a clip" } },
-        ]}
-      />
+      {!tiktok && (
+        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+          <IconTile className="bg-[#161616] text-white">
+            <TikTokIcon />
+          </IconTile>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-subhead leading-6 font-semibold ">Connect your TikTok to start earning</h2>
+          </div>
+          </div>
+          <Button variant="brand" asChild className="w-full sm:w-auto">
+            <Link href="/c/connections">
+              Connect TikTok
+            </Link>
+          </Button>
+        </section>
+      )}
 
       <MoneyHero
         label="Lifetime earned"

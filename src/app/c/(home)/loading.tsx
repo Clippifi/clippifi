@@ -1,11 +1,12 @@
 import { CampaignCard } from "@/components/app/campaign-card";
 import { CardRail } from "@/components/app/card-rail";
+import { IconTile } from "@/components/app/icon-tile";
+import { TikTokIcon } from "@/components/app/platform-icons";
 import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
-import { LoadingProvider, LoadingText } from "@/components/app/loadable";
+import { LoadingButton, LoadingImage, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
-import { SetupChecklist } from "@/components/app/setup-checklist";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -23,14 +24,25 @@ export default function Loading() {
           <SampleNotice />
         </div>
 
-        <SetupChecklist
-          steps={[
-            { label: "Create your account", done: true },
-            { label: "Connect your TikTok", done: false, action: { href: "/c/connections", label: "Connect TikTok" } },
-            { label: "Join a campaign", done: true },
-            { label: "Submit your first clip", done: true },
-          ]}
-        />
+        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <LoadingImage className="rounded-xl">
+              <IconTile className="bg-[#161616] text-white">
+                <TikTokIcon />
+              </IconTile>
+            </LoadingImage>
+            <div className="min-w-0 flex-1">
+              <LoadingText as="h2" className="text-subhead leading-6 font-semibold">
+                Connect your TikTok to start earning
+              </LoadingText>
+            </div>
+          </div>
+          <LoadingButton className="w-full sm:w-fit">
+            <Button variant="brand" className="w-full sm:w-auto">
+              Connect TikTok
+            </Button>
+          </LoadingButton>
+        </section>
 
         <MoneyHero
           label="Lifetime earned"
