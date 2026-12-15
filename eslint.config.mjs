@@ -12,7 +12,7 @@ const shapePlugin = {
       create(context) {
         const check = (node, text) => {
           if (OFF_RULE_RADIUS.test(text)) {
-            context.report({ node, message: "Use HeroUI's radius scale (rounded-card / inner / thumb, xl, 2xl, 3xl), not one-off values (DESIGN.md → Shape)." });
+            context.report({ node, message: "Use HeroUI's radius scale (rounded-card / inner / thumb / media, xl, 2xl, 3xl), not one-off values (DESIGN.md → Shape)." });
           }
         };
         return {

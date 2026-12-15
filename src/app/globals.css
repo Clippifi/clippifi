@@ -126,6 +126,10 @@
   --radius-card: calc(var(--radius) * 3);
   --radius-inner: calc(var(--radius) * 2);
   --radius-thumb: calc(var(--radius) * 1.5);
+  /* A thumbnail that fills a card inside a thin frame (campaign and clip cards): the inset, and the
+     image's corner radius = card radius minus the inset, so its corners follow the card's. */
+  --spacing-inset: 0.375rem;
+  --radius-media: calc(var(--radius-card) - var(--spacing-inset));
 }
 
 html {

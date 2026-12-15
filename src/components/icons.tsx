@@ -124,6 +124,7 @@ export const Eye = make(G.Eye, "Eye");
 export const File = make(G.FileText, "File");
 export const Filter = make(G.Funnel, "Filter");
 export const Grid = make(G.LayoutCellsLarge, "Grid");
+export const ListView = make(G.LayoutRows, "ListView");
 export const Heart = make(G.Heart, "Heart", G.HeartFill);
 export const Home = make(G.House, "Home", G.HouseFill);
 export const Info = make(G.CircleInfo, "Info", G.CircleInfoFill);

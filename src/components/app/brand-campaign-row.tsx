@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BudgetMeter } from "@/components/app/budget-meter";
+import { Progress } from "@/components/animate-ui/components/radix/progress";
 import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -9,7 +9,8 @@ import { PlatformIcons } from "@/components/app/platform-icons";
 import { Clapperboard, Eye, User } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brandRates } from "@/lib/campaign-math";
+import { brandRates, budgetUsedPercent } from "@/lib/campaign-math";
+import { cn } from "@/lib/utils";
 import { formatCompact, formatRate, formatUSDCompact } from "@/lib/format";
 import type { BrandCampaign, BrandCampaignStatus } from "@/lib/sample-brand";
 
@@ -24,91 +25,107 @@ export const STATUS: Record<BrandCampaignStatus, { label: string; variant: "succ
 const PLATFORM_NAME = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" } as const;
 
 // One of the brand's campaigns: what it is, how its budget is going, and the one next step
-// (fund a draft, review waiting clips, or open it). Used on brand Home and the Campaigns list.
+// (fund a draft, review waiting clips, or open it). The Campaigns list (list or grid view).
 /** A draft kept on this device (the wizard's ?draft= id) until the engine stores drafts (E2). */
 export type LocalDraftLinks = { edit: string; fund: string | null };
 
-export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCampaign; toReview?: number; local?: LocalDraftLinks }) {
+export function BrandCampaignRow({ item, toReview = 0, local, layout = "list" }: { item: BrandCampaign; toReview?: number; local?: LocalDraftLinks; layout?: "list" | "grid" }) {
   const withQuery = useQueryHref();
   const { campaign, status, clips, views } = item;
-  // Every row opens the campaign's page, drafts saved on this device included (they're shown from
+  // Every card opens the campaign's page, drafts saved on this device included (they're shown from
   // this device until the engine stores drafts).
   const href = `/b/campaigns/${campaign.id}`;
   const rates = brandRates(campaign);
-
   const funded = status !== "draft" && status !== "awaiting_payment";
+  const pct = funded ? budgetUsedPercent(campaign) : 0;
+  // List: the thumbnail fills the card's height on the left, inside the inset (once the card is wide
+  // enough; narrow cards and the grid put it on top). Every state has the same height, so cards line up.
+  const row = layout === "list";
 
   return (
-    // Compact, like the reference list: a small inset thumbnail, then what it is and how its
-    // budget is going, then its numbers and the one next step on the right. Narrow cards
-    // (phones) stack: thumbnail full width, details, then numbers and action. Keyed to the
-    // card's own width, so it fits on Home and Campaigns alike.
-    <div className="@container/row">
+    <div className="@container/row h-full">
       {/* The whole card opens the campaign: the title's link stretches over it, and hovering lifts
           it like the campaign cards on Discover. The buttons sit above that link and keep their own jobs. */}
-      <article className="relative flex flex-col gap-3 rounded-card bg-surface p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
-        <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
-          <LoadingImage>
-            <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
-          </LoadingImage>
-        </div>
+      <article
+        className={cn(
+          "relative flex h-full flex-col gap-3 rounded-card bg-surface p-inset transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5",
+          row && "@xl/row:h-55 @xl/row:flex-row @xl/row:gap-4",
+        )}
+      >
+        <LoadingImage className={cn("shrink-0 rounded-media", row && "@xl/row:h-full")}>
+          <CampaignBanner banner={campaign.banner} className={cn("w-full rounded-media", row && "@xl/row:h-full @xl/row:w-auto")} />
+        </LoadingImage>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 @xl/row:px-0">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <LoadingButton>
-              <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
-            </LoadingButton>
-            <LoadingImage className="rounded-full">
-              <PlatformIcons platforms={campaign.platforms} />
-            </LoadingImage>
-            {/* The brand's own rates (what creators are paid, before our fee). */}
-            <LoadingText className="text-caption text-muted tabular-nums">
-              {rates.map(({ platform, rate }) => `${PLATFORM_NAME[platform]} ${formatRate(rate.rateCents, "short")}`).join(" · ")}
-            </LoadingText>
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-2 px-2.5 pb-2.5", row && "@xl/row:px-0 @xl/row:py-3 @xl/row:pr-3")}>
+          {/* Top: what kind of campaign, and its numbers once it has any. */}
+          <div className={cn("flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1", row && "@xl/row:flex-nowrap")}>
+            <div className="flex min-w-0 items-center gap-2">
+              <LoadingButton>
+                <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
+              </LoadingButton>
+              <LoadingImage className="rounded-full">
+                <PlatformIcons platforms={campaign.platforms} />
+              </LoadingImage>
+              {/* The brand's own rates (what creators are paid, before our fee). */}
+              <LoadingText className="truncate text-caption text-muted tabular-nums">
+                {rates.map(({ platform, rate }) => `${PLATFORM_NAME[platform]} ${formatRate(rate.rateCents, "short")}`).join(" · ")}
+              </LoadingText>
+            </div>
+            {funded && (
+              <LoadingImage className="shrink-0 rounded-md">
+                <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
+                  <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
+                  <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
+                  <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
+                </dl>
+              </LoadingImage>
+            )}
           </div>
-          <Link href={href} data-card-link className="truncate text-body font-medium outline-none after:absolute after:inset-0 after:rounded-card">
+
+          <Link href={href} data-card-link className="truncate text-subhead font-semibold outline-none after:absolute after:inset-0 after:rounded-card">
             <LoadingText>{campaign.title}</LoadingText>
           </Link>
-          {funded ? (
-            <LoadingImage className="max-w-sm rounded-md">
-              <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
-            </LoadingImage>
-          ) : (
-            <LoadingText as="p" className="text-small text-muted tabular-nums">
-              {local ? (local.fund ? "Ready to fund" : "Unfinished") : `${formatUSDCompact(campaign.budgetCents)} budget`}
-            </LoadingText>
-          )}
-        </div>
 
-        <div className="flex items-center justify-between gap-4 px-1 @xl/row:shrink-0 @xl/row:justify-end @xl/row:px-0 [&>a]:shrink-0">
-          {funded && (
-            <LoadingImage className="rounded-md">
-              <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
-                <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
-                <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
-                <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
-              </dl>
-            </LoadingImage>
-          )}
-          {local ? (
-            // Like the reference's draft row: Edit back into the wizard, Fund straight to payment.
-            <div className="relative z-10 ml-auto flex gap-2">
-              <Button variant="secondary" asChild className="shrink-0">
-                <Link href={local.edit}>Edit</Link>
-              </Button>
-              {local.fund && (
-                <Button variant="brand" asChild className="shrink-0">
-                  <Link href={withQuery(local.fund)}>Fund campaign</Link>
-                </Button>
+          {/* Bottom, pinned: the budget over a full-width bar (an empty track before funding, so every
+              card lines up), and the one next step on the right. */}
+          <div className={cn("mt-auto flex flex-col gap-3 pt-2", row && "@xl/row:flex-row @xl/row:items-end @xl/row:gap-4")}>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <LoadingText as="p" className="text-small whitespace-nowrap text-muted tabular-nums">
+                {funded ? (
+                  <>
+                    <span className="font-medium text-foreground">{formatUSDCompact(campaign.spentCents)}</span> of {formatUSDCompact(campaign.budgetCents)} spent
+                  </>
+                ) : local && !local.fund ? (
+                  "Unfinished"
+                ) : (
+                  `${formatUSDCompact(campaign.budgetCents)} budget`
+                )}
+              </LoadingText>
+              <LoadingImage className="rounded-full">
+                <Progress tone="brand" value={pct > 0 ? Math.max(pct, 3) : 0} aria-label="Budget paid out" />
+              </LoadingImage>
+            </div>
+            {/* List: a fixed-width slot, so every card's bar has the same length. Grid: under the bar, right. */}
+            <div className={cn("relative z-10 flex shrink-0 justify-end", row && "@xl/row:w-56")}>
+              {local ? (
+                // Like the reference's draft row: Edit back into the wizard, Fund straight to payment.
+                <div className="flex gap-2">
+                  <Button variant="secondary" asChild className="shrink-0">
+                    <Link href={local.edit}>Edit</Link>
+                  </Button>
+                  {local.fund && (
+                    <Button variant="brand" asChild className="shrink-0">
+                      <Link href={withQuery(local.fund)}>Fund campaign</Link>
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <LoadingButton>
+                  <NextStep status={status} toReview={toReview} href={href} campaignId={campaign.id} />
+                </LoadingButton>
               )}
             </div>
-          ) : (
-            <div className="relative z-10 ml-auto">
-              <LoadingButton>
-                <NextStep status={status} toReview={toReview} href={href} campaignId={campaign.id} />
-              </LoadingButton>
-            </div>
-          )}
+          </div>
         </div>
       </article>
     </div>
