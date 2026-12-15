@@ -52,9 +52,8 @@ export function BillingView({ today }: { today: string }) {
         label="Credit"
         cents={creditCents}
         action={
-          // Two equal buttons side by side on phones too (76.png), the money action on the right;
-          // short labels so each fits half the width with room to breathe.
-          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:gap-2">
+          // Two normal-size buttons on the right, the money action last; short labels on phones.
+          <div className="flex gap-2">
             <Button variant="secondary" size="lg" disabled={creditCents < MIN_WITHDRAW_CENTS} onClick={() => setOpen(true)}>
               <Bank />
               Withdraw

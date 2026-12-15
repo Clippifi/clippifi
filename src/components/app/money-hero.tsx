@@ -1,4 +1,3 @@
-import { isValidElement } from "react";
 import { LoadingButton, LoadingText } from "@/components/app/loadable";
 import { DOLLARS, RollingNumber } from "@/components/app/stat-tile";
 import { cn } from "@/lib/utils";
@@ -6,8 +5,6 @@ import { cn } from "@/lib/utils";
 // The hero card of Home, Earnings and Billing: a label, the big money figure (the screen's one 36px
 // number, always USD; local amounts appear only inside Withdraw), its action on the right, and its
 // supporting numbers as a hairline-split band along the bottom (StatTiles, variant "band").
-const fullOnPhone = (node: React.ReactNode) =>
-  isValidElement<{ className?: string }>(node) && /(^|\s)w-full(\s|$)/.test(node.props.className ?? "");
 
 export function MoneyHero({
   label,
@@ -37,8 +34,13 @@ export function MoneyHero({
           </p>
           {estimate && <p className="mt-1 text-caption text-muted tabular-nums">{estimate}</p>}
         </div>
-        {/* Loading: the pill takes the action's own width (full width on phones when the button is). */}
-        {action && <LoadingButton className={fullOnPhone(action) ? "w-full sm:w-fit" : undefined}>{action}</LoadingButton>}
+        {/* The action keeps its own size and sits on the right, also when it wraps under the figure on
+            phones (user, 2026-12-15: no full-width buttons). */}
+        {action && (
+          <div className="ml-auto">
+            <LoadingButton>{action}</LoadingButton>
+          </div>
+        )}
       </div>
       {children}
     </section>

@@ -45,8 +45,8 @@ export default async function HomePage() {
       </div>
 
       {!tiktok && (
-        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+        <section className="flex items-center gap-3 rounded-card bg-surface p-4 sm:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
           <IconTile className="bg-[#161616] text-white">
             <TikTokIcon />
           </IconTile>
@@ -54,7 +54,7 @@ export default async function HomePage() {
             <h2 className="text-subhead leading-6 font-semibold ">Connect your TikTok to start earning</h2>
           </div>
           </div>
-          <Button variant="brand" asChild className="w-full sm:w-auto">
+          <Button variant="brand" asChild>
             <Link href="/c/connections">
               Connect TikTok
             </Link>
@@ -66,7 +66,7 @@ export default async function HomePage() {
         label="Lifetime earned"
         cents={summary.lifetimeCents}
         action={
-          <Button variant="brand" asChild className="w-full sm:w-auto">
+          <Button variant="brand" asChild>
             <Link href="/c/earnings">
               <Wallet />
               Withdraw {formatUSD(summary.availableCents)}

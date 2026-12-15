@@ -24,8 +24,8 @@ export default function Loading() {
           <SampleNotice />
         </div>
 
-        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+        <section className="flex items-center gap-3 rounded-card bg-surface p-4 sm:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <LoadingImage className="rounded-xl">
               <IconTile className="bg-[#161616] text-white">
                 <TikTokIcon />
@@ -37,8 +37,8 @@ export default function Loading() {
               </LoadingText>
             </div>
           </div>
-          <LoadingButton className="w-full sm:w-fit">
-            <Button variant="brand" className="w-full sm:w-auto">
+          <LoadingButton>
+            <Button variant="brand">
               Connect TikTok
             </Button>
           </LoadingButton>
@@ -48,7 +48,7 @@ export default function Loading() {
           label="Lifetime earned"
           cents={s.lifetimeCents}
           action={
-            <Button variant="brand" className="w-full sm:w-auto">
+            <Button variant="brand">
               <Wallet />
               Withdraw $105.00
             </Button>

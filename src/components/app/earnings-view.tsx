@@ -105,7 +105,7 @@ export function EarningsView({
         label="Available to withdraw"
         cents={summary.availableCents}
         action={
-          <Button variant="brand" size="lg" onClick={() => setWithdrawOpen(true)} className="w-full sm:w-auto">
+          <Button variant="brand" size="lg" onClick={() => setWithdrawOpen(true)}>
             <Wallet />
             Withdraw
           </Button>

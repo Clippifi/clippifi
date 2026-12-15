@@ -23,7 +23,7 @@ export default function Loading() {
             label="Credit"
             cents={31_240}
             action={
-              <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:gap-2">
+              <div className="flex gap-2">
                 <Button variant="secondary" size="lg">
                   <Bank />
                   Withdraw
