@@ -8,7 +8,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { formatCompact, formatUSD } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
+import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 
 const AnalyticsChart = dynamic(() => import("@/components/app/analytics-chart"), {
   ssr: false,
@@ -59,21 +60,14 @@ export function ClipDetailPanel({ clipId, onClose }: { clipId: string | null; on
         ) : (
           <AnalyticsChart data={detail.days.map((d) => ({ day: d.day, value: d.views }))} label="Views" className="h-40 sm:h-44" />
         )}
-        <dl className="grid grid-cols-2 gap-2">
-          {[
-            ["Counted views", formatCompact(detail.countedViews)],
-            ["Total on TikTok", formatCompact(detail.totalViews)],
-            ["Spend", formatUSD(detail.spentCents)],
-            ["Engagement", detail.engagementRate === null ? "—" : `${(detail.engagementRate * 100).toFixed(1)}%`],
-            ["Likes", formatCompact(detail.likes)],
-            ["Comments · shares", `${formatCompact(detail.comments)} · ${formatCompact(detail.shares)}`],
-          ].map(([k, v]) => (
-            <div key={k} className="flex flex-col gap-0.5 rounded-inner bg-surface-secondary p-3">
-              <dt className="text-caption text-muted">{k}</dt>
-              <dd className="text-small font-semibold tabular-nums">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <StatTiles variant="inset" columns={2}>
+          <StatTile label="Counted views" value={detail.countedViews} format={COMPACT} />
+          <StatTile label="Total on TikTok" value={detail.totalViews} format={COMPACT} />
+          <StatTile label="Spend" value={detail.spentCents / 100} format={DOLLARS} />
+          <StatTile label="Engagement" value={detail.engagementRate === null ? null : Math.round(detail.engagementRate * 1000) / 10} format={{ maximumFractionDigits: 1 }} suffix="%" />
+          <StatTile label="Likes" value={detail.likes} format={COMPACT} />
+          <StatTile label="Comments · shares" value={`${formatCompact(detail.comments)} · ${formatCompact(detail.shares)}`} />
+        </StatTiles>
         <Button variant="outline" asChild>
           <a href={detail.tiktokUrl} target="_blank" rel="noreferrer">
             Open on TikTok

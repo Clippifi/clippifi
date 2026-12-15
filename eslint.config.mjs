@@ -45,6 +45,17 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // GoodUI charts (copied in from its shadcn registry, src/components/goodui): library-style effects
+  // and refs the React Compiler rules flag. Everything else in them is still linted.
+  {
+    files: ["src/components/goodui/**/*.tsx", "src/lib/goodui-*.{ts,tsx}"],
+    rules: {
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/preserve-manual-memoization": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

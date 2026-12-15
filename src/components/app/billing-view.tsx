@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { MoneyHero } from "@/components/app/money-hero";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
-import { StatTile, StatTiles } from "@/components/app/stat-tile";
+import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { EmptyState } from "@/components/app/empty-state";
 import { Bank, Plus, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +42,7 @@ export function BillingView({ today }: { today: string }) {
     <div className="flex flex-col gap-6">
       <MoneyHero
         label="Credit"
-        amount={formatUSD(creditCents)}
+        cents={creditCents}
         action={
           // Two equal buttons side by side on phones too (76.png), the money action on the right;
           // short labels so each fits half the width with room to breathe.
@@ -69,10 +69,10 @@ export function BillingView({ today }: { today: string }) {
           </div>
         }
       >
-        <StatTiles>
-          <StatTile icon={<Timer />} label="Pending" value={pendingCents > 0 ? formatUSD(pendingCents) : "—"} hint={pendingCents > 0 ? "Refunds under review" : "No refunds waiting"} />
+        <StatTiles columns={2}>
+          <StatTile icon={<Timer />} label="Pending" value={pendingCents > 0 ? pendingCents / 100 : null} format={DOLLARS} />
           {/* Phones have half the card per figure: the account ending is the figure, the bank under it. */}
-          <StatTile icon={<Wallet />} label="Withdraws to" value={bank.slice(bank.indexOf("•"))} hint={bank.slice(0, bank.indexOf("•")).trim()} />
+          <StatTile icon={<Wallet />} label="Withdraws to" value={bank} />
         </StatTiles>
       </MoneyHero>
 

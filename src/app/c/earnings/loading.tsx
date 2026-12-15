@@ -1,39 +1,20 @@
-import { SkeletonBox, SkeletonCard, SkeletonHeader, SkeletonHero, SkeletonLine, SkeletonPage, SkeletonStat, SkeletonTabs } from "@/components/app/skeletons";
+import { EarningsView } from "@/components/app/earnings-view";
+import { LoadingProvider } from "@/components/app/loadable";
+import { PageHeader } from "@/components/app/page-header";
+import { SampleNotice } from "@/components/app/sample-notice";
+import { PLACEHOLDER_EARNINGS } from "@/lib/placeholders";
 
-// Earnings while it loads: the balance card, tabs, then the rounds.
+// Earnings while it loads: the real page in loading mode (DESIGN.md → Loading).
 export default function Loading() {
   return (
-    <SkeletonPage>
-      <SkeletonHeader />
-      <SkeletonCard className="gap-4">
-        <SkeletonHero />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <SkeletonStat key={i} />
-          ))}
+    <LoadingProvider>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <PageHeader title="Earnings" />
+          <SampleNotice />
         </div>
-      </SkeletonCard>
-      <div className="flex flex-col gap-4">
-        <SkeletonTabs count={2} variant="underline" />
-        <SkeletonLine className="h-3.5 w-72 max-w-full" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <SkeletonCard key={i}>
-              <div className="flex items-center gap-3">
-                <SkeletonLine className="size-10 shrink-0 rounded-xl" />
-                <div className="flex flex-1 flex-col gap-2">
-                  <SkeletonLine className="h-3.5 w-4/5" />
-                  <SkeletonLine className="h-3 w-20" />
-                </div>
-              </div>
-              <SkeletonBox className="flex-row justify-between p-3">
-                <SkeletonLine className="h-3 w-28" />
-                <SkeletonLine className="h-3.5 w-14" />
-              </SkeletonBox>
-            </SkeletonCard>
-          ))}
-        </div>
+        <EarningsView {...PLACEHOLDER_EARNINGS} />
       </div>
-    </SkeletonPage>
+    </LoadingProvider>
   );
 }

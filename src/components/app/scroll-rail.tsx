@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LoadingText } from "@/components/app/loadable";
 
 // A titled, sideways-scrolling row of cards for full-width pages (DESIGN.md → Rails).
 // Every screen size scrolls; cards run off the right edge to show there's more.
@@ -42,8 +43,14 @@ export function ScrollRail({
     <section className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-section font-semibold ">{title}</h2>
-          {subtitle && <p className="text-small text-muted">{subtitle}</p>}
+          <LoadingText as="h2" className="text-section font-semibold">
+            {title}
+          </LoadingText>
+          {subtitle && (
+            <LoadingText as="p" className="text-small text-muted">
+              {subtitle}
+            </LoadingText>
+          )}
         </div>
         {scrollable && (
           <div className="hidden shrink-0 gap-1 sm:flex">

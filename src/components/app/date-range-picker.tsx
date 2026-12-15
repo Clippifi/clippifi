@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { RangeCalendar } from "@heroui/react";
 import { type CalendarDate, parseDate } from "@internationalized/date";
-import { Calendar as CalendarIcon, Check, ChevronDown } from "@/components/icons";
+import { Calendar as CalendarIcon, ChevronDown } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -88,7 +88,7 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
       ))}
     </div>
   ) : (
-    <div className="flex w-60 shrink-0 flex-col gap-0.5 border-e border-separator p-2">
+    <div className="flex w-40 shrink-0 flex-col gap-0.5 border-e border-separator p-2">
       {PRESETS.map((p) => {
         const active = value.range === p;
         return (
@@ -96,14 +96,14 @@ export function DateRangePicker({ value, today, firstDay, onChange }: { value: D
             key={p}
             type="button"
             onClick={() => choosePreset(p)}
+            title={presetDates(p)}
+            aria-pressed={active}
             className={cn(
-              "flex min-h-8 items-center gap-2 rounded-2xl px-2 py-1 text-left text-sm transition-colors hover:bg-default",
+              "flex min-h-9 w-full items-center rounded-xl px-3 text-left text-sm whitespace-nowrap transition-colors hover:bg-default",
               active && "bg-default font-medium",
             )}
           >
-            <span className="flex-1 whitespace-nowrap">{PRESET_LABEL[p]}</span>
-            <span className="text-xs font-normal whitespace-nowrap text-muted">{presetDates(p)}</span>
-            <Check className={cn("size-3.5 shrink-0", !active && "invisible")} />
+            {PRESET_LABEL[p]}
           </button>
         );
       })}

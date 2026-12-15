@@ -9,14 +9,17 @@ import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-rang
 import { EmptyState } from "@/components/app/empty-state";
 import { InfoTip } from "@/components/app/info-tip";
 import { SampleNotice } from "@/components/app/sample-notice";
-import { Analytics, Check, ChevronDown, Megaphone, TrendDown, TrendUp } from "@/components/icons";
+import { Analytics, Banknote, Check, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
+import { AreaChart } from "@/components/goodui/area-chart";
+import { DonutChart } from "@/components/goodui/donut-chart";
+import { COMPACT, DOLLARS, StatPair, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { dataParams, type ChartMetric, viewParams, type VideoSort } from "@/lib/analytics-params";
+import { CHART_METRICS, dataParams, type ChartMetric, viewParams, type VideoSort } from "@/lib/analytics-params";
 import type { AnalyticsPageData } from "@/lib/analytics-data";
 import { autoGroup, change, cumulative, groupSeries, type SeriesGroup } from "@/lib/brand-analytics";
 import { HIT_VIEWS } from "@/lib/brand-math";
@@ -32,14 +35,24 @@ const METRIC_LABEL: Record<ChartMetric, string> = { views: "Views", likes: "Like
 const SORT_LABEL: Record<VideoSort, string> = { views: "Most views", engagement: "Best engagement", cheapest: "Cheapest views" };
 const pct = (share: number | null, digits = 1) => (share === null ? "—" : `${(share * 100).toFixed(digits)}%`);
 const usd = (cents: number | null) => (cents === null ? "—" : formatUSD(Math.round(cents)));
-const TOP = 10;
 /** Engagement is only ranked on clips with at least this many total views, so tiny posts don't top the list. */
 const ENGAGEMENT_FLOOR = 1_000;
 
+/** Summary and previous-period keys behind each chart metric. */
+const METRIC_KEY = { views: "views", likes: "likes", comments: "comments", shares: "shares", spend: "spentCents" } as const;
+/** Each metric's colour (globals.css → Analytics colours); money keeps the brand yellow. */
+const METRIC_COLOR: Record<ChartMetric, string> = { views: "var(--viz-blue)", likes: "var(--viz-pink)", comments: "var(--viz-violet)", shares: "var(--viz-orange)", spend: "var(--viz-money)" };
+/** A change share (0.12) as the tile's percent (12), or nothing when there is no earlier period. */
+/** No badge when there is no earlier period or nothing changed (a "0.0%" badge is noise). */
+const deltaOf = (share: number | null) => (share === null || !Number.isFinite(share) || Math.abs(share) < 0.0005 ? undefined : share * 100);
+const LIST = 5;
+
 /**
- * Brand Analytics (docs/designs/brand-analytics.md, layout A): one long page a marketer reads top
- * to bottom. Filters that change the data reload it on the server (the old numbers dim meanwhile);
- * chart and list choices stay on this screen. Look: coss ui recipes on our parts.
+ * Brand Analytics (docs/designs/brand-analytics.md): a marketer's report in three bands. The numbers
+ * first, grouped (the four that matter, then Cost and Clips); then the charts; then the lists. Filters
+ * that change the data reload it on the server (the old numbers dim meanwhile); chart and list
+ * choices stay on this screen. Charts and tiles are GoodUI parts (src/components/goodui): numbers
+ * roll in, sparklines and the big chart draw themselves, and the big chart can be scrubbed.
  */
 export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
   const [pending, startTransition] = useTransition();
@@ -53,7 +66,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
     return (
       <div className="flex flex-col gap-6">
         <Header data={data} />
-        <div className="rounded-card border border-separator">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Analytics />}
             title="Your results will show here"
@@ -70,33 +83,35 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
   }
 
   const nothing = s.views === 0 && s.submissions === 0;
+
   return (
     <div className="flex flex-col gap-6">
       <Header data={data} />
 
       {/* Filters: everything below follows them. One row; on phones it scrolls sideways. */}
-      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
-        <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
-          <TabsList variant="segmented" aria-label="Which clips count">
-            <TabsTrigger value="paid">Paid</TabsTrigger>
-            <TabsTrigger value="pending">Paid + pending</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
-        <DateRangePicker
-          today={data.today}
-          firstDay={data.range.allTime ? data.range.from : undefined}
-          value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
-          onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
-        />
+      <div className="flex flex-col gap-2">
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
+          <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
+            <TabsList variant="segmented" aria-label="Which clips count">
+              <TabsTrigger value="paid">Paid</TabsTrigger>
+              <TabsTrigger value="pending">Paid + pending</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
+          <DateRangePicker
+            today={data.today}
+            firstDay={data.range.allTime ? data.range.from : undefined}
+            value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
+            onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
+          />
+        </div>
+        {data.compare && <p className="text-caption text-muted">Changes compare with {spanLabel(data.compare.from, data.compare.to)}</p>}
       </div>
 
-      {data.compare && <p className="-mt-3 text-caption text-muted">Compared with {spanLabel(data.compare.from, data.compare.to)}</p>}
-
-      <div className={cn("flex flex-col gap-6 transition-opacity", pending && "pointer-events-none opacity-60")} aria-busy={pending}>
+      <div className={cn("flex flex-col gap-8 transition-opacity", pending && "pointer-events-none opacity-60")} aria-busy={pending}>
         {nothing ? (
-          <div className="rounded-card border border-separator">
+          <div className="rounded-card bg-surface">
             <EmptyState
               icon={<Analytics />}
               title={data.range.allTime ? "Creators are joining" : "Nothing in this range"}
@@ -112,117 +127,227 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
           </div>
         ) : (
           <>
-            {/* The five boxes: every one keeps the same lines so nothing jumps. */}
-            <dl className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-6 [&>*]:md:col-span-2 [&>*:nth-child(n+4)]:md:col-span-3">
-              <Stat
-                label="Views"
-                info="Times people watched your clips, counted inside each clip's 30-day earning window. Rejected clips never count."
-                value={formatCompact(s.views)}
-                delta={{ share: change(s.views, prev?.views), text: null }}
-                hint={`${formatCompact(s.paidViews)} paid`}
-              />
-              <Stat
-                label="Spend"
-                info="What you paid creators for these views, plus our 10% fee. Money for clips waiting for your review is shown separately."
-                value={formatUSD(s.spentCents)}
-                delta={{ share: change(s.spentCents, prev?.spentCents), text: null, neutral: true }}
-                hint={
-                  s.waitingCents > 0 ? (
-                    <Link href="/b/submissions" className="underline-offset-4 hover:underline">
-                      +{formatUSD(s.waitingCents)} waiting{data.overdue > 0 ? ` · ${data.overdue} overdue` : ""}
-                    </Link>
-                  ) : (
-                    "Our 10% fee included"
-                  )
-                }
-              />
-              <div className="col-span-2 grid grid-cols-2 gap-px overflow-hidden rounded-inner bg-separator">
-                <Stat
-                  inset
-                  label="eCPM"
-                  info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
-                  value={usd(s.ecpmCents)}
-                  delta={{ share: change(s.ecpmCents, prev?.ecpmCents), text: null, lowerIsBetter: true }}
-                  hint={s.ecpmBeforeFeeCents === null ? "After your first approval" : `${usd(s.ecpmBeforeFeeCents)} before fee${filters.paid === "pending" ? " · if approved" : ""}`}
+            {/* 1 · The numbers: the four that matter most (eCPM beside its CPM), then Cost and Clips. */}
+            <section aria-label="Numbers" className="flex flex-col gap-4">
+              <StatTiles variant="card">
+                <StatTile
+                  size="md"
+                  icon={<Eye />}
+                  tone="bg-viz-blue/12 text-viz-blue"
+                  label="Views"
+                  info="Times people watched your clips, counted inside each clip's 30-day earning window. Rejected clips never count."
+                  value={s.views}
+                  format={COMPACT}
+                  delta={deltaOf(change(s.views, prev?.views))}
                 />
-                <Stat inset label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views)." value={usd(s.cpmCents)} hint="Your rate" />
+                <StatTile
+                  size="md"
+                  icon={<Banknote />}
+                  tone="bg-viz-money/18 text-brand-800"
+                  label="Spend"
+                  info="What you paid creators for these views, plus our 10% fee. Money for clips waiting for your review is shown separately."
+                  value={s.spentCents / 100}
+                  format={DOLLARS}
+                  delta={deltaOf(change(s.spentCents, prev?.spentCents))}
+                  neutral
+                />
+                <StatPair className="col-span-2 lg:col-span-1">
+                  <StatTile
+                    size="md"
+                    icon={<Percent />}
+                    tone="bg-viz-orange/14 text-viz-orange"
+                    label="eCPM"
+                    info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
+                    value={s.ecpmCents === null ? null : s.ecpmCents / 100}
+                    format={DOLLARS}
+                    delta={deltaOf(change(s.ecpmCents, prev?.ecpmCents))}
+                    lowerIsBetter
+                  />
+                  <StatTile size="md" label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
+                </StatPair>
+                <StatTile
+                  size="md"
+                  className="col-span-2 lg:col-span-1"
+                  icon={<Heart />}
+                  tone="bg-viz-pink/12 text-viz-pink"
+                  label="Engagement"
+                  info="Likes, comments and shares, out of every view TikTok counted on the same clips in this range. Most brand accounts on TikTok sit around 3.5–4.5%."
+                  value={s.engagementRate === null ? null : Math.round(s.engagementRate * 1000) / 10}
+                  format={{ maximumFractionDigits: 1 }}
+                  suffix="%"
+                  delta={deltaOf(change(s.engagementRate, prev?.engagementRate))}
+                />
+              </StatTiles>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <NumberGroup title="Cost">
+                  <StatTile
+                    label="Per engagement"
+                    info="What one like, comment or share cost: spend divided by the likes, comments and shares gained in this range."
+                    value={s.costPerEngagementCents === null ? null : Math.max(1, Math.round(s.costPerEngagementCents)) / 100}
+                    format={DOLLARS}
+                    delta={deltaOf(change(s.costPerEngagementCents, prev?.costPerEngagementCents))}
+                    lowerIsBetter
+                  />
+                  <StatTile label="Free views" info="Views you got without paying: views a clip had before it reached your minimum, and views after it hit your cap per clip." value={s.freeViews} format={COMPACT} />
+                  <StatTile label="Budget pace" info="When your budget left runs out if spending keeps the last 7 days' pace (waiting money included). It ignores the dates and filters above." value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : null} />
+                </NumberGroup>
+                <NumberGroup title="Clips">
+                  <StatTile label="Clips sent" info="Clips creators sent in this range." value={s.submissions} delta={deltaOf(change(s.submissions, prev?.submissions))} neutral />
+                  <StatTile
+                    label="Views per clip"
+                    info="Average counted views each approved clip brought in this range."
+                    value={s.viewsPerApprovedClip}
+                    format={COMPACT}
+                    delta={s.approvedClips >= 5 ? deltaOf(change(s.viewsPerApprovedClip, prev?.viewsPerApprovedClip)) : undefined}
+                  />
+                  <StatTile
+                    label="Hit rate"
+                    info={`Approved clips that passed ${formatCompact(HIT_VIEWS)} views, about what a typical approved clip gets.`}
+                    value={s.hitRate === null ? null : Math.round(s.hitRate * 100)}
+                    suffix="%"
+                    delta={s.approvedClips >= 5 ? deltaOf(change(s.hitRate, prev?.hitRate)) : undefined}
+                  />
+                </NumberGroup>
               </div>
-              <Stat
-                label="Submissions"
-                info="Clips creators sent in this range."
-                value={formatCompact(s.submissions)}
-                delta={{ share: change(s.submissions, prev?.submissions), text: null, neutral: true }}
-                hint={`${s.submissionsSplit.approved} approved · ${s.submissionsSplit.waiting} waiting · ${s.submissionsSplit.rejected} rejected`}
-              />
-              <Stat
-                label="Engagement"
-                info="Likes, comments and shares, out of every view TikTok counted on the same clips in this range. Most brand accounts on TikTok sit around 3.5–4.5%."
-                value={pct(s.engagementRate)}
-                delta={{ share: change(s.engagementRate, prev?.engagementRate), text: null }}
-                hint={s.engagementRate === null ? "Shows once clips have views" : s.engagementRate > 0.045 ? "Above TikTok average" : s.engagementRate >= 0.035 ? "About TikTok average" : "Below TikTok average"}
-              />
-            </dl>
+            </section>
 
-            <ChartCard data={data} metric={view.metric} mode={view.mode} group={group} onView={setView} />
-
-            {data.split.length > 0 && (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <SplitCard title="Views" rows={data.split.map((r) => ({ id: r.id, label: r.title, value: r.views }))} format={formatCompact} />
-                <SplitCard title="Posts" rows={data.split.map((r) => ({ id: r.id, label: r.title, value: r.posts }))} format={(n) => String(n)} />
+            {/* 2 · The charts: the big one over time, what happened to the clips, posts per day. */}
+            <section aria-label="Charts" className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <OverTime data={data} metric={view.metric} mode={view.mode} group={group} onView={setView} />
+                <ClipResults data={data} />
               </div>
-            )}
+              <PostsCard data={data} mode={view.mode} group={group} />
+            </section>
 
-            {/* Four numbers a marketer quotes in a meeting. */}
-            <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-              <Stat
-                label="Budget pace"
-                info="When your budget left runs out if spending keeps the last 7 days' pace (waiting money included). It ignores the dates and filters above."
-                value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : "—"}
-                hint="Last 7 days"
-                small
-              />
-              <Stat
-                label="Cost per engagement"
-                info="What one like, comment or share cost: spend divided by the likes, comments and shares gained in this range."
-                value={s.costPerEngagementCents === null ? "—" : formatUSD(Math.max(1, Math.round(s.costPerEngagementCents)))}
-                delta={{ share: change(s.costPerEngagementCents, prev?.costPerEngagementCents), text: null, lowerIsBetter: true }}
-                hint={`${formatCompact(s.engagements)} likes, comments, shares`}
-                small
-              />
-              <Stat
-                label="Views per clip"
-                info="Average counted views each approved clip brought in this range."
-                value={s.viewsPerApprovedClip === null ? "—" : formatCompact(s.viewsPerApprovedClip)}
-                delta={{ share: s.approvedClips >= 5 ? change(s.viewsPerApprovedClip, prev?.viewsPerApprovedClip) : null, text: null }}
-                hint={`${s.approvedClips} approved clips`}
-                small
-              />
-              <Stat
-                label="Hit rate"
-                info={`Approved clips that passed ${formatCompact(HIT_VIEWS)} views, about what a typical approved clip gets.`}
-                value={pct(s.hitRate, 0)}
-                delta={{ share: s.approvedClips >= 5 ? change(s.hitRate, prev?.hitRate) : null, text: null }}
-                hint={`Clips past ${formatCompact(HIT_VIEWS)} views`}
-                small
-              />
-            </dl>
-
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-              <TopCreators data={data} />
+            {/* 3 · The lists: best clips and creators, five each, more on request. */}
+            <section aria-label="What's working" className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <TopVideos data={data} sort={view.vsort} onSort={(vsort) => setView({ vsort: vsort === "views" ? null : vsort })} onOpen={(clip) => setView({ clip }, { history: "push" })} />
-            </div>
+              <TopCreators data={data} />
+            </section>
 
-            <PostsCard data={data} mode={view.mode} group={group} />
-
-            {data.byCampaign && <ByCampaign rows={data.byCampaign} />}
-
-            <ClipResults data={data} />
+            {data.byCampaign && data.byCampaign.length > 1 && (
+              <section aria-label="By campaign" className="flex flex-col gap-3">
+                <h2 className="text-section font-semibold">By campaign</h2>
+                <ByCampaign rows={data.byCampaign} />
+              </section>
+            )}
           </>
         )}
       </div>
 
       <ClipDetailPanel clipId={view.clip} onClose={() => setView({ clip: null })} />
     </div>
+  );
+}
+
+/** A titled group of small number tiles ("Cost", "Clips"). */
+function NumberGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <h2 className="text-small font-medium text-muted">{title}</h2>
+      <StatTiles variant="card" columns={3}>
+        {children}
+      </StatTiles>
+    </div>
+  );
+}
+
+type ChartProps = { data: AnalyticsPageData; metric: ChartMetric; mode: "daily" | "cumulative"; group: SeriesGroup; onView: ReturnType<typeof useQueryStates<typeof viewParams>>[1] };
+
+/** The big chart (GoodUI AreaChart): the page's one 36px number, which rolls as you scrub; the earlier period dashed behind. */
+function OverTime({ data, metric, mode, group, onView }: ChartProps) {
+  const k = METRIC_KEY[metric];
+  const money = metric === "spend";
+  const { points, compare } = useMemo(() => {
+    const pick = (series: typeof data.series) => (mode === "cumulative" ? cumulative(series) : groupSeries(series, group));
+    const main = pick(data.series);
+    // The earlier period is drawn day for day; weeks and months don't line up, so only on days.
+    const before = data.compareSeries && (mode === "cumulative" || group === "day") ? pick(data.compareSeries) : null;
+    const v = (n: number) => (money ? n / 100 : n);
+    return {
+      points: main.map((p) => ({ label: dayMonth(p.day), value: v(p[k]) })),
+      compare: before && before.length >= main.length ? main.map((_, i) => v(before[i]?.[k] ?? 0)) : undefined,
+    };
+  }, [data, k, mode, group, money]);
+  return (
+    <section aria-label="Over time" className="flex min-w-0 flex-col gap-2 rounded-card bg-surface p-4 xl:col-span-2">
+      <AreaChart
+        key={`${metric}-${mode}-${group}`}
+        title={mode === "cumulative" ? `${METRIC_LABEL[metric]}, running total` : METRIC_LABEL[metric]}
+        data={points}
+        compare={compare}
+        headline={mode === "cumulative" ? "last" : "total"}
+        showChange={false}
+        headlineExtra={<DeltaLine share={change(data.summary[k], data.previous?.[k])} text={null} neutral={money} />}
+        color={METRIC_COLOR[metric]}
+        format={money ? DOLLARS : COMPACT}
+        formatValue={(n) => (money ? formatUSD(Math.round(n * 100)) : formatCompact(n))}
+        height={260}
+        grain={false}
+        controls={
+          <>
+            <Tabs value={metric} onValueChange={(m) => onView({ metric: m === "views" ? null : (m as ChartMetric) })} className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <TabsList variant="segmented" aria-label="What the chart shows">
+                {CHART_METRICS.map((m) => (
+                  <TabsTrigger key={m} value={m}>
+                    {METRIC_LABEL[m]}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <Tabs value={mode} onValueChange={(m) => onView({ mode: m === "daily" ? null : (m as "cumulative") })}>
+              <TabsList variant="segmented" aria-label="Daily or running total">
+                <TabsTrigger value="daily">Daily</TabsTrigger>
+                <TabsTrigger value="cumulative">Total</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {/* Always in place (no shift when switching to Total); muted there, as a running total has no grouping. */}
+            {data.range.days > 14 && (
+              <Select value={group} onValueChange={(g) => onView({ group: g as SeriesGroup })} disabled={mode === "cumulative"}>
+                <SelectTrigger size="sm" aria-label="Group by" className="w-auto" title={mode === "cumulative" ? "Grouping applies to Daily" : undefined}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">By day</SelectItem>
+                  <SelectItem value="week">By week</SelectItem>
+                  <SelectItem value="month">By month</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </>
+        }
+      />
+      {/* Keeps its line even when there's no earlier period to draw (weeks, months), so the card never resizes. */}
+      <p className={cn("flex items-center gap-2 text-caption text-muted", !compare && "invisible")} aria-hidden={!compare}>
+        <span aria-hidden className="w-4 border-t border-dashed border-muted" />
+        Earlier period
+      </p>
+      {data.compareNote && <p className="text-caption text-muted">{data.compareNote}</p>}
+    </section>
+  );
+}
+
+/** What happened to the clips creators sent (GoodUI DonutChart), with how fast you decide. */
+function ClipResults({ data }: { data: AnalyticsPageData }) {
+  const sp = data.summary.submissionsSplit;
+  return (
+    <section aria-label="Clip results" className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4">
+      <h2 className="text-subhead font-semibold">Clip results</h2>
+      <DonutChart
+        title="Clips sent"
+        data={[
+          { label: "Approved", value: sp.approved, color: "var(--success)" },
+          { label: "Waiting", value: sp.waiting, color: "var(--warning)" },
+          { label: "Rejected", value: sp.rejected, color: "var(--danger)" },
+        ]}
+        size={180}
+        thickness={22}
+        legend="bottom"
+        className="flex-1 justify-center"
+      />
+    </section>
   );
 }
 
@@ -248,28 +373,13 @@ const shortDate = (day: string) => dayMonth(day);
 
 type Delta = { share: number | null; text: string | null; neutral?: boolean; lowerIsBetter?: boolean };
 
-/** One box: label (with ⓘ), value, change line, one hint line. Both lower lines always keep their space. */
-function Stat({ label, info, value, delta, hint, inset, small }: { label: string; info: string; value: string; delta?: Delta; hint?: React.ReactNode; inset?: boolean; small?: boolean }) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-1 bg-default p-4", !inset && "rounded-inner")}>
-      <dt className="flex min-w-0 items-center gap-1 text-small text-muted">
-        <span className="truncate">{label}</span>
-        <InfoTip label={label}>{info}</InfoTip>
-      </dt>
-      <dd className={cn("font-semibold whitespace-nowrap tabular-nums", small ? "text-subhead" : "text-stat")}>{value}</dd>
-      <dd className="min-h-5 text-caption">{delta && <DeltaLine {...delta} />}</dd>
-      <dd className="min-h-5 truncate text-caption text-muted">{hint}</dd>
-    </div>
-  );
-}
-
-function DeltaLine({ share, text, neutral, lowerIsBetter }: Delta) {
+function DeltaLine({ share, text, neutral, lowerIsBetter, onDark }: Delta & { onDark?: boolean }) {
   if (share === null || !Number.isFinite(share) || Math.abs(share) < 0.0005) return null;
   const up = share >= 0;
   const good = neutral ? null : lowerIsBetter ? !up : up;
   const Icon = up ? TrendUp : TrendDown;
   return (
-    <span className={cn("inline-flex items-center gap-1 font-medium", good === true && "text-success-soft-foreground", good === false && "text-danger", good === null && "text-foreground")}>
+    <span className={cn("inline-flex items-center gap-1 font-medium", onDark ? "text-background/80" : good === true ? "text-success-soft-foreground" : good === false ? "text-danger" : "text-foreground")}>
       <Icon className="size-3.5" />
       {Math.abs(share * 100).toFixed(Math.abs(share) < 0.1 ? 1 : 0)}%
       {text && <span className="font-normal text-muted">{text}</span>}
@@ -322,7 +432,7 @@ type PlatformKey = "tiktok" | "instagram" | "youtube";
 function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; value: PlatformKey[] | null; onChange: (v: PlatformKey[] | null) => void }) {
   const on: PlatformKey[] = value ?? data.platformsUsed;
   return (
-    <div className="flex shrink-0 gap-1 rounded-full bg-fill p-1" role="group" aria-label="Platforms">
+    <div className="flex shrink-0 gap-1 rounded-3xl bg-fill p-1" role="group" aria-label="Platforms">
       {data.platformsUsed.map((p) => {
         const active = on.includes(p);
         return (
@@ -335,7 +445,7 @@ function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; val
               const next = active ? on.filter((x) => x !== p) : [...on, p];
               onChange(next.length === data.platformsUsed.length ? null : next);
             }}
-            className={cn("rounded-full px-3 py-1 text-small font-medium capitalize transition-colors", active ? "bg-background shadow-xs" : "text-muted")}
+            className={cn("rounded-full px-3 py-1 text-small font-medium capitalize transition-colors", active ? "bg-segment shadow-surface" : "text-muted")}
           >
             {p === "tiktok" ? "TikTok" : p === "youtube" ? "YouTube" : "Instagram"}
           </button>
@@ -345,96 +455,24 @@ function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; val
   );
 }
 
-function ChartCard({ data, metric, mode, group, onView }: { data: AnalyticsPageData; metric: ChartMetric; mode: "daily" | "cumulative"; group: SeriesGroup; onView: ReturnType<typeof useQueryStates<typeof viewParams>>[1] }) {
-  const key = (m: ChartMetric) => (m === "spend" ? "spentCents" : m) as "views" | "likes" | "comments" | "shares" | "spentCents";
-  const points = useMemo(() => {
-    const pick = (series: typeof data.series) => (mode === "cumulative" ? cumulative(series) : groupSeries(series, group));
-    const main = pick(data.series);
-    // The comparison line is drawn day for day; weeks and months don't line up, so only on days.
-    const before = data.compareSeries && (mode === "cumulative" || group === "day") ? pick(data.compareSeries) : null;
-    return main.map((p, i) => ({ day: p.day, value: p[key(metric)], before: before?.[i]?.[key(metric)] }));
-  }, [data, metric, mode, group]);
-  const total = metric === "spend" ? formatUSD(data.summary.spentCents) : formatCompact(data.summary[metric === "views" ? "views" : metric]);
-  return (
-    <section aria-label="Over time" className="flex flex-col gap-4 rounded-card border border-separator p-4 sm:p-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="flex items-baseline gap-2">
-          <span className="text-stat font-semibold tabular-nums">{total}</span>
-          <span className="text-small text-muted">{METRIC_LABEL[metric].toLowerCase()}</span>
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Tabs value={metric} onValueChange={(m) => onView({ metric: m === "views" ? null : (m as ChartMetric) })}>
-            <TabsList variant="segmented" aria-label="What the chart shows">
-              {(Object.keys(METRIC_LABEL) as ChartMetric[]).map((m) => (
-                <TabsTrigger key={m} value={m}>
-                  {METRIC_LABEL[m]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Tabs value={mode} onValueChange={(m) => onView({ mode: m === "daily" ? null : (m as "cumulative") })}>
-            <TabsList variant="segmented" aria-label="Daily or running total">
-              <TabsTrigger value="daily">Daily</TabsTrigger>
-              <TabsTrigger value="cumulative">Cumulative</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {mode === "daily" && data.range.days > 14 && (
-            <Select value={group} onValueChange={(g) => onView({ group: g as SeriesGroup })}>
-              <SelectTrigger size="sm" aria-label="Group by" className="w-auto">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="day">By day</SelectItem>
-                <SelectItem value="week">By week</SelectItem>
-                <SelectItem value="month">By month</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-      </div>
-      <AnalyticsChart data={points} label={METRIC_LABEL[metric]} money={metric === "spend"} compare={points.some((p) => p.before !== undefined)} />
-      {data.compareNote && <p className="text-caption text-muted">{data.compareNote}</p>}
-    </section>
-  );
-}
-
-function SplitCard({ title, rows, format }: { title: string; rows: { id: string; label: string; value: number }[]; format: (n: number) => string }) {
-  const max = Math.max(1, ...rows.map((r) => r.value));
-  return (
-    <section aria-label={`${title} by campaign`} className="flex flex-col gap-3 rounded-card border border-separator p-4 sm:p-4">
-      <h2 className="text-small font-medium">{title} by campaign</h2>
-      <ul className="flex flex-col gap-2.5">
-        {rows.map((r) => (
-          <li key={r.id} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-3 text-small">
-              <span className="truncate">{r.label}</span>
-              <span className="shrink-0 font-medium tabular-nums">{format(r.value)}</span>
-            </div>
-            <span className="h-1.5 overflow-hidden rounded-full bg-default">
-              <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${(r.value / max) * 100}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function Cover({ hue }: { hue: number }) {
   return <span aria-hidden className="h-11 w-8 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(160deg, hsl(${hue} 55% 30%), hsl(${hue + 30} 65% 55%))` }} />;
 }
 
+const AVATAR_TONES = ["bg-viz-blue", "bg-viz-pink", "bg-viz-violet", "bg-viz-orange", "bg-success"];
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+/** Top creators as a ranked bar list: who brought the views, and at what cost and engagement. */
 function TopCreators({ data }: { data: AnalyticsPageData }) {
   const [all, setAll] = useState(false);
-  const rows = all ? data.creators : data.creators.slice(0, TOP);
+  const rows = all ? data.creators : data.creators.slice(0, LIST);
+  const top = Math.max(1, ...data.creators.map((c) => c.views));
   const single = data.campaigns.find((c) => c.id === data.filters.campaign);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   return (
-    <section aria-label="Top creators" className="flex flex-col rounded-card border border-separator">
-      <header className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-5">
-        <h2 className="text-small font-medium">
-          Top creators <span className="font-normal text-muted">{data.creators.length}</span>
-        </h2>
+    <section aria-label="Top creators" className="flex flex-col gap-3 rounded-card bg-surface p-4">
+      <header className="flex items-start justify-between gap-3">
+        <h2 className="text-subhead font-semibold">Top creators</h2>
         {single && (
           <Button
             variant="ghost"
@@ -450,39 +488,30 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
           </Button>
         )}
       </header>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-small">
-          <thead className="text-caption text-muted">
-            <tr className="border-y border-separator">
-              <th className="px-4 py-2 text-left font-medium sm:px-5">Creator</th>
-              <th className="px-2 py-2 text-right font-medium">Clips</th>
-              <th className="px-2 py-2 text-right font-medium">Views</th>
-              <th className="px-2 py-2 text-right font-medium">eCPM</th>
-              <th className="px-4 py-2 text-right font-medium sm:px-5">Engagement</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-separator">
-            {rows.map((c) => (
-              <tr key={c.handle}>
-                <td className="px-4 py-2.5 sm:px-5">
-                  <span className="flex flex-col">
-                    <span className="font-medium">{c.name}</span>
-                    <span className="text-caption text-muted">@{c.handle}</span>
-                  </span>
-                </td>
-                <td className="px-2 py-2.5 text-right tabular-nums">{c.clips}</td>
-                <td className="px-2 py-2.5 text-right font-medium tabular-nums">{formatCompact(c.views)}</td>
-                <td className="px-2 py-2.5 text-right tabular-nums">{usd(c.ecpmCents)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums sm:px-5">{pct(c.engagementRate)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {data.creators.length > TOP && (
-        <button type="button" onClick={() => setAll(!all)} className="border-t border-separator px-4 py-3 text-left text-small font-medium text-muted hover:text-foreground sm:px-5">
-          {all ? "Show top 10" : `Show all ${data.creators.length}`}
-        </button>
+      <ol className="flex flex-col gap-1">
+        {rows.map((c, i) => (
+          <li key={c.handle} className="flex items-center gap-3 rounded-inner px-1 py-2">
+            <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white", AVATAR_TONES[i % AVATAR_TONES.length])}>
+              {initials(c.name)}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-small font-medium">
+                  {c.name} <span className="font-normal text-muted">@{c.handle}</span>
+                </span>
+                <span className="shrink-0 text-small font-semibold tabular-nums">{formatCompact(c.views)}</span>
+              </span>
+              <span className="h-1.5 overflow-hidden rounded-full bg-default">
+                <span className={cn("block h-full rounded-full", AVATAR_TONES[i % AVATAR_TONES.length])} style={{ width: `${Math.max(2, (c.views / top) * 100)}%` }} />
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {data.creators.length > LIST && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={() => setAll(!all)}>
+          {all ? `Show top ${LIST}` : `Show all ${data.creators.length}`}
+        </Button>
       )}
     </section>
   );
@@ -501,11 +530,11 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
     }
     return v;
   }, [data.videos, sort]);
-  const rows = all ? sorted : sorted.slice(0, TOP);
+  const rows = all ? sorted : sorted.slice(0, LIST);
   return (
-    <section aria-label="Top videos" className="flex flex-col rounded-card border border-separator">
-      <header className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-5">
-        <h2 className="text-small font-medium">Top videos</h2>
+    <section aria-label="Top videos" className="flex flex-col gap-3 rounded-card bg-surface p-4">
+      <header className="flex items-start justify-between gap-3">
+        <h2 className="text-subhead font-semibold">Top videos</h2>
         <Select value={sort} onValueChange={(v) => onSort(v as VideoSort)}>
           <SelectTrigger size="sm" aria-label="Sort videos" className="w-auto">
             <SelectValue />
@@ -519,10 +548,10 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
           </SelectContent>
         </Select>
       </header>
-      <ul className="divide-y divide-separator border-t border-separator">
+      <ul className="flex flex-col gap-1">
         {rows.map((c) => (
           <li key={c.id}>
-            <button type="button" onClick={() => onOpen(c.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-default/60 sm:px-5">
+            <button type="button" onClick={() => onOpen(c.id)} className="flex w-full items-center gap-3 rounded-inner px-1 py-2 text-left transition-colors hover:bg-surface-secondary">
               <Cover hue={c.coverHue} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-small font-medium">{c.title}</span>
@@ -542,37 +571,33 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
           </li>
         ))}
       </ul>
-      {data.videos.length > TOP && (
-        <button type="button" onClick={() => setAll(!all)} className="border-t border-separator px-4 py-3 text-left text-small font-medium text-muted hover:text-foreground sm:px-5">
-          {all ? "Show top 10" : `Show all ${data.videos.length}`}
-        </button>
+      {data.videos.length > LIST && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={() => setAll(!all)}>
+          {all ? `Show top ${LIST}` : `Show all ${data.videos.length}`}
+        </Button>
       )}
     </section>
   );
 }
 
+/** Posts per day (or week, month, running total), in the same grouping as the big chart. */
 function PostsCard({ data, mode, group }: { data: AnalyticsPageData; mode: "daily" | "cumulative"; group: SeriesGroup }) {
   const points = useMemo(() => (mode === "cumulative" ? cumulative(data.series) : groupSeries(data.series, group)).map((p) => ({ day: p.day, value: p.posts })), [data.series, mode, group]);
-  const total = data.series.reduce((t, p) => t + p.posts, 0);
   return (
-    <section aria-label="Posts" className="flex flex-col gap-4 rounded-card border border-separator p-4 sm:p-4">
-      <p className="flex items-baseline gap-2">
-        <span className="text-stat font-semibold tabular-nums">{total}</span>
-        <span className="text-small text-muted">posts {mode === "cumulative" ? "in total" : group === "day" ? "per day" : `per ${group}`}</span>
-      </p>
-      <AnalyticsChart data={points} label="Posts" kind={mode === "cumulative" ? "area" : "bar"} className="h-40 sm:h-48" />
+    <section aria-label="Posts" className="flex flex-col gap-3 rounded-card bg-surface p-4">
+      <h2 className="text-subhead font-semibold">{mode === "cumulative" ? "Posts, running total" : `Posts per ${group}`}</h2>
+      <AnalyticsChart data={points} label="Posts" kind={mode === "cumulative" ? "area" : "bar"} className="h-36 sm:h-40" />
     </section>
   );
 }
 
 function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"]> }) {
   return (
-    <section aria-label="By campaign" className="flex flex-col rounded-card border border-separator">
-      <h2 className="flex min-h-14 items-center px-4 text-small font-medium sm:px-5">By campaign</h2>
+    <section aria-label="By campaign" className="flex flex-col rounded-card bg-surface">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-small">
           <thead className="text-caption text-muted">
-            <tr className="border-y border-separator">
+            <tr className="border-b border-separator">
               <th className="px-4 py-2 text-left font-medium sm:px-5">Campaign</th>
               <th className="px-2 py-2 text-right font-medium">Views</th>
               <th className="px-2 py-2 text-right font-medium">Spend</th>
@@ -613,34 +638,6 @@ function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"
           </tbody>
         </table>
       </div>
-    </section>
-  );
-}
-
-function ClipResults({ data }: { data: AnalyticsPageData }) {
-  const s = data.summary.submissionsSplit;
-  return (
-    <section aria-label="Clip results" className="flex flex-col gap-3 rounded-card border border-separator p-4 sm:p-4">
-      <h2 className="text-small font-medium">Clip results</h2>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-small sm:grid-cols-5">
-        {[
-          ["Sent", s.total],
-          ["Approved", s.approved],
-          ["Waiting", s.waiting],
-          ["Rejected", s.rejected],
-        ].map(([k, v]) => (
-          <div key={k} className="flex flex-col">
-            <dt className="text-caption text-muted">{k}</dt>
-            <dd className="font-semibold tabular-nums">{v}</dd>
-          </div>
-        ))}
-        <div className="flex flex-col">
-          <dt className="text-caption text-muted">Approval rate · time to decide</dt>
-          <dd className="font-semibold tabular-nums">
-            {pct(data.results.approvalRate, 0)} · {data.results.avgDecideHours === null ? "—" : `${data.results.avgDecideHours}h`}
-          </dd>
-        </div>
-      </dl>
     </section>
   );
 }

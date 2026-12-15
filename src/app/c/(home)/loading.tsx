@@ -1,36 +1,85 @@
-import { SkeletonCampaignRow, SkeletonCard, SkeletonHeader, SkeletonHero, SkeletonLine, SkeletonPage, SkeletonSectionTitle, SkeletonStat } from "@/components/app/skeletons";
+import { CampaignCard } from "@/components/app/campaign-card";
+import { CardRail } from "@/components/app/card-rail";
+import { IconTile } from "@/components/app/icon-tile";
+import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
+import { LoadingButton, LoadingImage, LoadingProvider, LoadingText } from "@/components/app/loadable";
+import { MoneyHero } from "@/components/app/money-hero";
+import { TikTokIcon } from "@/components/app/platform-icons";
+import { SampleNotice } from "@/components/app/sample-notice";
+import { SectionTitle } from "@/components/app/section-title";
+import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
+import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { PLACEHOLDER_CREATOR_SUMMARY as s, PLACEHOLDER_FOR_YOU, PLACEHOLDER_JOINED } from "@/lib/placeholders";
 
-// Creator Home while it loads: connect banner, earnings card, joined campaigns, campaigns for you.
+// Creator Home while it loads: the page's own parts in loading mode (DESIGN.md → Loading).
 export default function Loading() {
   return (
-    <SkeletonPage>
-      <SkeletonHeader />
-      <SkeletonCard className="flex-row items-center gap-3">
-        <SkeletonLine className="size-9 shrink-0 rounded-xl" />
-        <SkeletonLine className="h-4 w-56 flex-1 sm:flex-none" />
-        <SkeletonLine className="ml-auto h-8 w-32 rounded-full max-sm:hidden" />
-      </SkeletonCard>
-      <SkeletonCard className="gap-4">
-        <SkeletonHero />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <SkeletonStat key={i} />
-          ))}
+    <LoadingProvider>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2 pt-2">
+          <LoadingText as="h1" className="text-page font-semibold">
+            Good morning, Ada
+          </LoadingText>
+          <SampleNotice />
         </div>
-      </SkeletonCard>
-      <section className="flex flex-col gap-3">
-        <SkeletonSectionTitle link />
-        <SkeletonCampaignRow actions={false} />
-        <SkeletonCampaignRow actions={false} />
-      </section>
-      <section className="flex flex-col gap-3">
-        <SkeletonSectionTitle link />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, i) => (
-            <SkeletonLine key={i} className={`aspect-[4/3] h-auto w-full rounded-card ${i > 0 ? "max-sm:hidden" : ""} ${i > 1 ? "lg:block sm:hidden" : ""}`} />
-          ))}
-        </div>
-      </section>
-    </SkeletonPage>
+
+        <section className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <LoadingImage className="rounded-xl">
+              <IconTile className="bg-[#161616] text-white">
+                <TikTokIcon />
+              </IconTile>
+            </LoadingImage>
+            <div className="min-w-0 flex-1">
+              <LoadingText as="h2" className="text-subhead leading-6 font-semibold">
+                Connect your TikTok to start earning
+              </LoadingText>
+            </div>
+          </div>
+          <LoadingButton className="w-full sm:w-fit">
+            <Button variant="brand" className="w-full sm:w-auto">
+              Connect TikTok
+            </Button>
+          </LoadingButton>
+        </section>
+
+        <MoneyHero
+          label="Lifetime earned"
+          cents={s.lifetimeCents}
+          action={
+            <Button variant="brand" className="w-full sm:w-auto">
+              <Wallet />
+              Withdraw $105.00
+            </Button>
+          }
+        >
+          <StatTiles>
+            <StatTile icon={<Wallet />} label="Available" value={s.availableCents / 100} format={DOLLARS} />
+            <StatTile icon={<Eye />} label="Views" value={s.views} format={COMPACT} />
+            <StatTile icon={<Megaphone />} label="Campaigns" value={s.campaignsJoined} />
+            <StatTile icon={<Clapperboard />} label="Clips" value={s.clips} />
+          </StatTiles>
+        </MoneyHero>
+
+        <section className="flex flex-col gap-3">
+          <SectionTitle title="Your campaigns" href="/c/campaigns" linkLabel="See all" />
+          <div className="flex flex-col gap-3">
+            {PLACEHOLDER_JOINED.map((c) => (
+              <JoinedCampaignRow key={c.id} campaign={c} clips={4} views={151_200} earnedCents={22_295} />
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <SectionTitle title="Campaigns for you" href="/c/campaigns" linkLabel="Discover" />
+          <CardRail>
+            {PLACEHOLDER_FOR_YOU.map((c) => (
+              <CampaignCard key={c.id} campaign={c} />
+            ))}
+          </CardRail>
+        </section>
+      </div>
+    </LoadingProvider>
   );
 }

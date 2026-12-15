@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BudgetMeter } from "@/components/app/budget-meter";
+import { LoadingImage, LoadingText } from "@/components/app/loadable";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { PlatformIcons } from "@/components/app/platform-icons";
 import { Clapperboard, Eye } from "@/components/icons";
@@ -15,28 +16,35 @@ export function JoinedCampaignRow({ campaign, clips, views, earnedCents }: { cam
     <div className="@container/row">
       <article className="relative flex flex-col gap-3 rounded-card bg-surface p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
         <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
-          <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
+          <LoadingImage>
+            <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
+          </LoadingImage>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 @xl/row:px-0">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <PlatformIcons platforms={campaign.platforms} />
-            <span className="text-caption text-muted tabular-nums">
+            <LoadingImage className="rounded-full">
+              <PlatformIcons platforms={campaign.platforms} />
+            </LoadingImage>
+            <LoadingText className="text-caption text-muted tabular-nums">
               {campaign.brand.name} · {ratesDiffer(campaign) ? "up to " : ""}
               {formatRate(bestRateCents(campaign), "short")}
-            </span>
+            </LoadingText>
           </div>
           <Link
             href={`/c/campaigns/${campaign.id}`}
             data-card-link
             className="truncate text-body font-medium outline-none after:absolute after:inset-0 after:rounded-card"
           >
-            {campaign.title}
+            <LoadingText>{campaign.title}</LoadingText>
           </Link>
-          <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
+          <LoadingImage className="max-w-sm rounded-md">
+            <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
+          </LoadingImage>
         </div>
 
         <div className="flex items-center justify-between gap-4 px-1 @xl/row:shrink-0 @xl/row:justify-end @xl/row:px-0">
+          <LoadingImage className="rounded-md">
           <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
             <div className="flex items-center gap-1 [&_svg]:size-3.5">
               <Clapperboard />
@@ -49,9 +57,10 @@ export function JoinedCampaignRow({ campaign, clips, views, earnedCents }: { cam
               <dd>{formatCompact(views)}</dd>
             </div>
           </dl>
+          </LoadingImage>
           <p className="ml-auto text-right">
-            <span className="block text-fine text-muted">Earned</span>
-            <span className="text-body font-semibold text-success-soft-foreground tabular-nums">{formatUSD(earnedCents)}</span>
+            <LoadingText className="block text-fine text-muted">Earned</LoadingText>
+            <LoadingText className="text-body font-semibold text-success-soft-foreground tabular-nums">{formatUSD(earnedCents)}</LoadingText>
           </p>
         </div>
       </article>

@@ -1,10 +1,25 @@
-import { SkeletonCard, SkeletonHeader, SkeletonLine, SkeletonPage, SkeletonTabs } from "@/components/app/skeletons";
+import { LoadingButton, LoadingProvider } from "@/components/app/loadable";
+import { PageHeader } from "@/components/app/page-header";
+import { SkeletonCard, SkeletonLine, SkeletonPage, SkeletonTabs } from "@/components/app/skeletons";
+import { Download } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 
 // Waitlist while it loads: tabs, search and role filter, then the people.
 export default function Loading() {
   return (
+    <LoadingProvider>
     <SkeletonPage className="gap-4">
-      <SkeletonHeader chip={false} />
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-end justify-between gap-3">
+          <PageHeader title="Waitlist" info="People who joined on clippifi.com." />
+          <LoadingButton>
+            <Button variant="ghost" size="sm" className="h-9 shrink-0">
+              <Download />
+              Export
+            </Button>
+          </LoadingButton>
+        </div>
+      </div>
       <SkeletonTabs count={4} variant="underline" />
       <div className="flex items-center justify-between gap-3">
         <SkeletonLine className="h-9 w-72 rounded-full max-sm:flex-1" />
@@ -24,5 +39,6 @@ export default function Loading() {
         ))}
       </SkeletonCard>
     </SkeletonPage>
+    </LoadingProvider>
   );
 }

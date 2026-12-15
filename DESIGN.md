@@ -64,7 +64,9 @@ earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw
 campaign. Brand moments: the logo, the success tick, empty-state circles, the landing page
 and sign-up. Money bars and sliders (a campaign's budget paid out, the Fund amount, the
 earnings estimate) use the brand fill. Charts, step bars, rings, radios, chips and badges
-are neutral or use their status colour. **Everything routine is neutral:** Save changes,
+are neutral or use their status colour, **except Analytics charts**, which use the analytics palette
+(`viz-blue` views, `viz-pink` likes and engagement, `viz-violet` comments, `viz-orange` shares and eCPM,
+`viz-money` = brand yellow for spend) so the dashboard feels alive (user, 2026-12-11). **Everything routine is neutral:** Save changes,
 Continue/Back in forms, Cancel, Disconnect, filters, View details, Export use charcoal or
 grey. Never yellow text on a light surface, never more than one yellow button per view.
 
@@ -166,6 +168,40 @@ when selected. **Navigation (sidebar, tab bar) is always filled** and uses Phosp
 set, because Gravity has fills for only a few icons; Analytics is the pie-slice chart.
 Platform logos (TikTok, Instagram, YouTube) and `VerifiedBadge` stay Phosphor. Icons inherit
 `currentColor`.
+## 6b. Charts and number tiles
+
+**GoodUI** (goodui.dev, free MIT parts copied in with the shadcn CLI to `src/components/goodui`, ours to
+edit): `KpiTrend` / `KpiTrendGroup` (numbers roll in, the change badge pops, sparklines draw themselves),
+`AreaChart` (draws in, scrub to read any day with a rolling headline; we added a dashed earlier period and
+header slots), `DonutChart`. Their shadcn colour names are mapped to HeroUI's. Simple bars stay on our
+Recharts `AnalyticsChart`. A dashboard reads **numbers first** (grouped tiles), **then charts, then lists**
+(five rows, "Show all"). The big chart's total is the page's one 36px number; tiles use 24px.
+
+**One job per element** (user, 2026-12-15). A number tile is a label and its number. Nothing is
+written under it, no "x% of views" and no "17 approved". The definition sits behind the label's
+**dotted underline** (`InfoLabel`: hover on desktop, tap for a drawer on phones). A card's title has
+no subtitle. Extra facts get their own place: a tile, a card, or the page that owns them. A small
+trend line under a number only where the page has no big chart (brand Home).
+
+**Brand Home** (ours, not a copy of the reference) is six titled cards in three rows:
+- **Row 1:** Performance (one 36px views number with its change, a chart you can scrub, then spend, eCPM and free views) beside Needs attention (a quiet list of counts, each linking to where it's cleared).
+- **Row 2:** Top clips (the clips themselves as vertical covers, each opening its details in Analytics) beside Budget (left to spend, how long it lasts, Add budget).
+- **Row 3:** Top clippers beside Insights (plain sentences: this week's pace, which campaign got free views).
+
+## 6c. Loading
+
+A page's `loading.tsx` renders **the real components** inside `<LoadingProvider>` (`components/app/loadable.tsx`), fed placeholder data of realistic length (`lib/placeholders.ts`).
+- **Primitives:** loading-aware parts paint themselves as the one Skeleton shimmer, at exactly their loaded size:
+  - `LoadingText`: the real words under the shimmer
+  - `LoadingAvatar`: a circle
+  - `LoadingImage`: a rectangle in the item's own radius
+  - `LoadingButton`: a pill over the real button
+  - number tiles: the same markup, painted over
+- **Nothing shifts:** a loading screen is the page itself, so nothing moves when data arrives. Check it by measuring card positions loading vs loaded on a slowed network.
+- **Already loading-aware:** headers, number tiles, hero cards, campaign rows and cards, rails, clip and round cards, and brand Home.
+- **Rule for new components:** a component that shows data uses the primitives, so it can draw its own skeleton. Never build a separate `*Skeleton` copy of a layout. `components/app/skeletons.tsx` only covers parts that aren't loading-aware yet.
+- **Server components:** import the named primitives (`LoadingText`, …). A client module's object can't be dotted into from a server component; its fields arrive `undefined`.
+
 ## 7. Components (use these, don't rebuild them)
 
 **From shadcn / registries** (`src/components/ui`, `src/components/animate-ui`):

@@ -1,27 +1,20 @@
-import { SkeletonCard, SkeletonHeader, SkeletonLine, SkeletonPage, SkeletonTabs } from "@/components/app/skeletons";
+import { ClipsView } from "@/components/app/clips-view";
+import { LoadingProvider } from "@/components/app/loadable";
+import { PageHeader } from "@/components/app/page-header";
+import { SampleNotice } from "@/components/app/sample-notice";
+import { PLACEHOLDER_CLIPS, PLACEHOLDER_NOW } from "@/lib/placeholders";
 
-// My clips while it loads: status tabs, then clip cards.
+// My clips while it loads: the real page in loading mode (DESIGN.md → Loading), six clips.
 export default function Loading() {
   return (
-    <SkeletonPage className="gap-5">
-      <SkeletonHeader />
-      <SkeletonTabs count={5} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,380px),1fr))]">
-        {Array.from({ length: 6 }, (_, i) => (
-          <SkeletonCard key={i} className="flex-row gap-3 p-2.5">
-            <SkeletonLine className="h-24 w-20 shrink-0 rounded-2xl" />
-            <div className="flex flex-1 flex-col gap-2 py-1">
-              <SkeletonLine className="h-3 w-24" />
-              <SkeletonLine className="h-3.5 w-4/5" />
-              <SkeletonLine className="h-5 w-20 rounded-full" />
-              <div className="mt-auto flex justify-between">
-                <SkeletonLine className="h-3 w-12" />
-                <SkeletonLine className="h-3.5 w-12" />
-              </div>
-            </div>
-          </SkeletonCard>
-        ))}
+    <LoadingProvider>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <PageHeader title="My clips" />
+          <SampleNotice />
+        </div>
+        <ClipsView clips={PLACEHOLDER_CLIPS} now={PLACEHOLDER_NOW} />
       </div>
-    </SkeletonPage>
+    </LoadingProvider>
   );
 }

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrandMark } from "@/components/app/campaign-card";
+import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { EmptyState } from "@/components/app/empty-state";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
@@ -17,6 +18,7 @@ import { CLIP_STATUS, reviewHoursLeft, type ClipStatus } from "@/lib/clip-status
 import { formatAge, formatCompact, formatDay, formatUSD } from "@/lib/format";
 import { getSampleCampaign, type Clip } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
+import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 
 const PLATFORM_ICON = { tiktok: TikTokIcon, instagram: InstagramIcon, youtube: YouTubeIcon } as const;
 
@@ -52,8 +54,8 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
           <TabsList variant="segmented" aria-label="Filter clips">
             {FILTERS.map((f) => (
               <TabsTrigger key={f.value} value={f.value}>
-                {f.label}
-                <span data-count>{clips.filter((c) => inFilter(c, f.value)).length}</span>
+                <LoadingText>{f.label}</LoadingText>
+                <LoadingText data-count>{clips.filter((c) => inFilter(c, f.value)).length}</LoadingText>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -103,28 +105,32 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
       onClick={onOpen}
       className="flex h-full w-full gap-3 rounded-card bg-surface p-3 text-left outline-none transition-transform duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus/50 active:scale-[0.99]"
     >
-      <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
+      <LoadingImage className="self-start rounded-inner">
+        <ClipCover clip={clip} className="aspect-[3/4] w-[88px] self-start" />
+      </LoadingImage>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
-        <span className="flex items-center gap-1.5 text-caption text-muted">
+        <LoadingText className="flex items-center gap-1.5 text-caption text-muted">
           {campaign && <BrandMark hue={campaign.brand.hue} className="size-[1.125rem]" />}
           <span className="truncate font-medium text-foreground">{campaign?.brand.name}</span>
           <span className="shrink-0 whitespace-nowrap">· {formatAge(clip.postedAt, now)}</span>
-        </span>
-        <span className="line-clamp-2 text-body leading-[1.3125rem] font-medium ">{clip.title}</span>
+        </LoadingText>
+        <LoadingText className="line-clamp-2 text-body leading-[1.3125rem] font-medium">{clip.title}</LoadingText>
         {clip.status === "in_review" && (
-          <span className="text-caption text-muted">
+          <LoadingText className="text-caption text-muted">
             {reviewLine(reviewHoursLeft(clip.minimumReachedAt, now))}
-          </span>
+          </LoadingText>
         )}
         {/* Always two lines, whatever the status label's length: the status, then views and amount. */}
         <span className="mt-auto flex flex-col items-start gap-1.5 pt-1">
-          <ClipStatusChip status={clip.status} />
+          <LoadingButton>
+            <ClipStatusChip status={clip.status} />
+          </LoadingButton>
           <span className="flex w-full items-center justify-between gap-2 tabular-nums">
-            <span className="flex items-center gap-1 text-caption text-muted">
+            <LoadingText className="flex items-center gap-1 text-caption text-muted">
               <Eye className="size-3.5" />
               {formatCompact(clip.views)}
-            </span>
-            <span
+            </LoadingText>
+            <LoadingText
               title={clip.status === "in_review" ? "Earned so far, waiting for the brand's approval" : undefined}
               className={cn(
                 "text-body font-medium",
@@ -132,7 +138,7 @@ function ClipCard({ clip, now, onOpen }: { clip: Clip; now: Date; onOpen: () => 
               )}
             >
               {formatUSD(clip.earnedCents)}
-            </span>
+            </LoadingText>
           </span>
         </span>
       </span>
@@ -151,9 +157,9 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
   const campaign = getSampleCampaign(clip.campaignId);
   const waiting = clip.status === "in_review";
   const hoursLeft = reviewHoursLeft(clip.minimumReachedAt, now);
-  const stats = [
-    { label: "Views", value: formatCompact(clip.views) },
-    { label: waiting ? "Waiting for approval" : "Earned", value: formatUSD(clip.earnedCents) },
+  const stats: { label: string; value: number | string; format?: Intl.NumberFormatOptions }[] = [
+    { label: "Views", value: clip.views, format: COMPACT },
+    { label: waiting ? "Waiting for approval" : "Earned", value: clip.earnedCents / 100, format: DOLLARS },
     ...(waiting ? [{ label: "Brand decides within", value: hoursLeft === null ? "Starts at the minimum views" : hoursLeft > 0 ? `${hoursLeft} hours` : "Overdue" }] : []),
     { label: "Keep public until", value: formatDay(clip.keepLiveUntil, "UTC") },
   ];
@@ -186,14 +192,11 @@ function ClipSheet({ clip, now, onClose }: { clip: Clip; now: Date; onClose: () 
         <ClipStatusChip status={clip.status} />
         {campaign && <span className="truncate text-caption text-muted">{campaign.title}</span>}
       </div>
-      <dl className="grid grid-cols-3 gap-2">
+      <StatTiles variant="inset" columns={2}>
         {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-surface-secondary px-3 py-3">
-            <dd className="truncate text-body leading-[1.375rem] font-semibold tabular-nums">{stat.value}</dd>
-            <dt className="text-fine leading-4 text-muted">{stat.label}</dt>
-          </div>
+          <StatTile key={stat.label} label={stat.label} value={stat.value} format={stat.format} />
         ))}
-      </dl>
+      </StatTiles>
     </ResponsiveDialog>
   );
 }

@@ -54,6 +54,13 @@
   /* Page a step whiter than HeroUI's 0.97 (user, 2026-12-11): white cards keep their surface shadow,
      and the grey inner boxes and fills stand out more against it. */
   --background: oklch(0.985 0 0);
+  /* Analytics colours (user, 2026-12-11: make the dashboard lively). One per metric, used only in
+     charts and their tiles; money keeps the brand yellow. */
+  --viz-blue: oklch(0.62 0.17 255);
+  --viz-pink: oklch(0.65 0.2 355);
+  --viz-violet: oklch(0.6 0.19 295);
+  --viz-orange: oklch(0.7 0.16 55);
+  --viz-money: var(--color-brand-500);
   /* Ours */
   --brand: var(--color-brand-400);
   --brand-hover: var(--color-brand-500);
@@ -95,6 +102,11 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-viz-blue: var(--viz-blue);
+  --color-viz-pink: var(--viz-pink);
+  --color-viz-violet: var(--viz-violet);
+  --color-viz-orange: var(--viz-orange);
+  --color-viz-money: var(--viz-money);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

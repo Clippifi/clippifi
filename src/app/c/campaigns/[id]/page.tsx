@@ -5,6 +5,7 @@ import { campaignProof } from "@/lib/sample-brand";
 import { getSampleCampaign, SAMPLE_NOW } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
 import { getTikTokAccount } from "@/server/tiktok";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export async function generateMetadata({ params }: PageProps<"/c/campaigns/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -13,6 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/c/campaigns/[id]"
 }
 
 export default async function CampaignPage({ params }: PageProps<"/c/campaigns/[id]">) {
+  await simulateLoading();
   const { id } = await params;
   const campaign = getSampleCampaign(id);
   if (!campaign) notFound();

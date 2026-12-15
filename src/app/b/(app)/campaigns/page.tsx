@@ -7,10 +7,12 @@ import { SampleNotice } from "@/components/app/sample-notice";
 import { Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { sampleBrand, sampleBrandCampaigns, samplePendingReviews } from "@/lib/sample-brand";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Campaigns — Clippifi" };
 
-export default function BrandCampaignsPage() {
+export default async function BrandCampaignsPage() {
+  await simulateLoading();
   return (
     <>
       <div className="flex flex-col gap-1.5">

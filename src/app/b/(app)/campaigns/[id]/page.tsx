@@ -6,6 +6,7 @@ import { SampleNotice } from "@/components/app/sample-notice";
 import { Button } from "@/components/ui/button";
 import { brandCampaignPage } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]"
 
 // D4.4: one campaign from the brand's side. SAMPLE data until the engine (E2).
 export default async function CampaignPage({ params }: PageProps<"/b/campaigns/[id]">) {
+  await simulateLoading();
   const { id } = await params;
   const data = brandCampaignPage(id);
   // A draft saved from the wizard on this device (SAMPLE until E2): shown from this browser.

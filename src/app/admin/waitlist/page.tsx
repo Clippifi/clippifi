@@ -5,6 +5,7 @@ import { countWaitlist, listWaitlist } from "@/server/admin-waitlist";
 import { BRAND_MODE, PRIVATE_BETA } from "@/server/access";
 import { db } from "@/server/db";
 import { WAITLIST_ROLES, WAITLIST_TABS } from "@/lib/admin-waitlist";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Waitlist" };
 
@@ -13,6 +14,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 // Admin › Waitlist (admin plan §5). Filters live in the address (nuqs on the client), so
 // Back, reload and shared links keep them; the list and counts come from the server.
 export default async function WaitlistPage({ searchParams }: PageProps<"/admin/waitlist">) {
+  await simulateLoading();
   const { user } = await requireAdmin();
   const sp = await searchParams;
   const tab = WAITLIST_TABS.find((t) => t === one(sp.tab)) ?? "waiting";

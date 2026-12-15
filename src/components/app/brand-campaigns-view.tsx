@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { draftErrors, isEmptyDraft, parseDrafts, previewCampaign, readDraftsRaw } from "@/lib/campaign-draft";
 import type { BrandCampaign, BrandCampaignStatus, PendingReview } from "@/lib/sample-brand";
 import type { Campaign } from "@/lib/sample-data";
+import { LoadingButton } from "@/components/app/loadable";
 
 const noSubscribe = () => () => {};
 
@@ -69,16 +70,18 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
           scroll sideways instead of running off the edge. */}
       <PinnedToolbar>
       <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-          <TabsList variant="segmented" aria-label="Filter campaigns">
-            {FILTERS.map((f) => (
-              <TabsTrigger key={f.value} value={f.value}>
-                {f.label}
-                <span data-count>{campaigns.filter((c) => matches(c, f.value)).length}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <LoadingButton>
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+            <TabsList variant="segmented" aria-label="Filter campaigns">
+              {FILTERS.map((f) => (
+                <TabsTrigger key={f.value} value={f.value}>
+                  {f.label}
+                  <span data-count>{campaigns.filter((c) => matches(c, f.value)).length}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </LoadingButton>
       </div>
       </PinnedToolbar>
 

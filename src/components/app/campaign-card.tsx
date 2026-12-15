@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { CampaignBanner } from "@/components/app/campaign-banner";
+import { LoadingImage, LoadingText } from "@/components/app/loadable";
 import { PlatformIcons } from "@/components/app/platform-icons";
 import { CheckCircle, Lightning, VerifiedBadge, Timer, User } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { bestRateCents, easiestFirstPayoutViews, isAlmostFull, ratesDiffer } from "@/lib/campaign-math";
 import { formatAge, formatCompact, formatUSD } from "@/lib/format";
 import type { Campaign } from "@/lib/sample-data";
@@ -81,6 +81,7 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
       )}
     >
       {/* The artwork sits inside the card with its own corners (like the side cards and the Fund popup). */}
+      <LoadingImage>
       <CampaignBanner banner={campaign.banner} className="rounded-thumb">
         <Badge className="absolute top-3 left-3 bg-black/55 text-white backdrop-blur-sm">
           {campaign.joined ? (
@@ -104,24 +105,31 @@ export function CampaignCard({ campaign, now, className, noBudget }: { campaign:
           )
         )}
       </CampaignBanner>
+      </LoadingImage>
       <div className="flex flex-col gap-2.5 px-3 pt-3 pb-3">
         <div className="flex items-center gap-1.5 text-caption text-muted">
-          <BrandLine campaign={campaign} now={now} />
-          <PlatformIcons platforms={campaign.platforms} className="ml-auto shrink-0" />
+          <LoadingText className="flex min-w-0 items-center gap-1.5">
+            <BrandLine campaign={campaign} now={now} />
+          </LoadingText>
+          <LoadingImage className="ml-auto shrink-0 rounded-full">
+            <PlatformIcons platforms={campaign.platforms} className="ml-auto shrink-0" />
+          </LoadingImage>
         </div>
-        <h3 title={campaign.title} className="truncate text-body leading-[1.375rem] font-medium ">
+        <LoadingText as="h3" title={campaign.title} className="truncate text-body leading-[1.375rem] font-medium">
           {campaign.title}
-        </h3>
+        </LoadingText>
         {noBudget ? (
           <div className="flex justify-end">
             <CreatorsAndRate campaign={campaign} creatorsClassName="hidden" />
           </div>
         ) : (
-          <BudgetMeter
-            spentCents={campaign.spentCents}
-            budgetCents={campaign.budgetCents}
-            aside={<CreatorsAndRate campaign={campaign} creatorsClassName="hidden @[280px]:inline-flex" />}
-          />
+          <LoadingImage className="rounded-md">
+            <BudgetMeter
+              spentCents={campaign.spentCents}
+              budgetCents={campaign.budgetCents}
+              aside={<CreatorsAndRate campaign={campaign} creatorsClassName="hidden @[280px]:inline-flex" />}
+            />
+          </LoadingImage>
         )}
       </div>
     </Link>
@@ -177,19 +185,5 @@ export function CampaignRow({ campaign, now, className }: { campaign: Campaign; 
       </div>
       <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} aside={<CreatorsAndRate campaign={campaign} />} />
     </Link>
-  );
-}
-
-export function CampaignCardSkeleton() {
-  return (
-    <div className="flex flex-col overflow-hidden rounded-card bg-surface p-1">
-      <Skeleton className="aspect-video rounded-thumb" />
-      <div className="flex flex-col gap-2.5 px-3 pt-3 pb-3">
-        <Skeleton className="h-6 w-3/5" />
-        <Skeleton className="h-[22px] w-4/5" />
-        <Skeleton className="h-7 w-full rounded-full" />
-        <Skeleton className="h-2.5 w-full rounded-full" />
-      </div>
-    </div>
   );
 }

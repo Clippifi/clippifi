@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BudgetMeter } from "@/components/app/budget-meter";
+import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { CampaignBanner } from "@/components/app/campaign-banner";
 import { PlatformIcons } from "@/components/app/platform-icons";
@@ -47,37 +48,47 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
           it like the campaign cards on Discover. The buttons sit above that link and keep their own jobs. */}
       <article className="relative flex flex-col gap-3 rounded-card bg-surface p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
         <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
-          <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
+          <LoadingImage>
+            <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
+          </LoadingImage>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 @xl/row:px-0">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
-            <PlatformIcons platforms={campaign.platforms} />
+            <LoadingButton>
+              <Badge variant={STATUS[status].variant}>{STATUS[status].label}</Badge>
+            </LoadingButton>
+            <LoadingImage className="rounded-full">
+              <PlatformIcons platforms={campaign.platforms} />
+            </LoadingImage>
             {/* The brand's own rates (what creators are paid, before our fee). */}
-            <span className="text-caption text-muted tabular-nums">
+            <LoadingText className="text-caption text-muted tabular-nums">
               {rates.map(({ platform, rate }) => `${PLATFORM_NAME[platform]} ${formatRate(rate.rateCents, "short")}`).join(" · ")}
-            </span>
+            </LoadingText>
           </div>
           <Link href={href} data-card-link className="truncate text-body font-medium outline-none after:absolute after:inset-0 after:rounded-card">
-            {campaign.title}
+            <LoadingText>{campaign.title}</LoadingText>
           </Link>
           {funded ? (
-            <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
+            <LoadingImage className="max-w-sm rounded-md">
+              <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
+            </LoadingImage>
           ) : (
-            <p className="text-small text-muted tabular-nums">
+            <LoadingText as="p" className="text-small text-muted tabular-nums">
               {local ? (local.fund ? "Ready to fund" : "Unfinished") : `${formatUSDCompact(campaign.budgetCents)} budget`}
-            </p>
+            </LoadingText>
           )}
         </div>
 
         <div className="flex items-center justify-between gap-4 px-1 @xl/row:shrink-0 @xl/row:justify-end @xl/row:px-0 [&>a]:shrink-0">
           {funded && (
-            <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
-              <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
-              <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
-              <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
-            </dl>
+            <LoadingImage className="rounded-md">
+              <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
+                <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
+                <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
+                <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
+              </dl>
+            </LoadingImage>
           )}
           {local ? (
             // Like the reference's draft row: Edit back into the wizard, Fund straight to payment.
@@ -93,7 +104,9 @@ export function BrandCampaignRow({ item, toReview = 0, local }: { item: BrandCam
             </div>
           ) : (
             <div className="relative z-10 ml-auto">
-              <NextStep status={status} toReview={toReview} href={href} campaignId={campaign.id} />
+              <LoadingButton>
+                <NextStep status={status} toReview={toReview} href={href} campaignId={campaign.id} />
+              </LoadingButton>
             </div>
           )}
         </div>

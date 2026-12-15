@@ -37,6 +37,9 @@ const pick = (s: ReturnType<typeof analyticsSummary>) => ({
   hitRate: s.hitRate,
   viewsPerApprovedClip: s.viewsPerApprovedClip,
   approvedClips: s.approvedClips,
+  likes: s.likes,
+  comments: s.comments,
+  shares: s.shares,
 });
 export type ComparableNumbers = ReturnType<typeof pick>;
 

@@ -16,10 +16,12 @@ import {
   sampleRounds,
   sampleWithdrawals,
 } from "@/lib/sample-data";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Earnings — Clippifi" };
 
 export default async function EarningsPage({ searchParams }: PageProps<"/c/earnings">) {
+  await simulateLoading();
   // ?tab=withdrawals opens straight onto withdrawals (for links from emails and notifications).
   const { tab, first } = await searchParams;
   // SAMPLE: ?first=1 shows a creator who has never withdrawn (no identity check, no bank yet).

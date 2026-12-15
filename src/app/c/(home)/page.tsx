@@ -7,10 +7,11 @@ import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
 import { MoneyHero } from "@/components/app/money-hero";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { SampleNotice } from "@/components/app/sample-notice";
-import { StatTile, StatTiles } from "@/components/app/stat-tile";
-import { ChevronRight, Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
+import { SectionTitle } from "@/components/app/section-title";
+import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
+import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { formatCompact, formatUSD, greetingFor, hourIn } from "@/lib/format";
+import { formatUSD, greetingFor, hourIn } from "@/lib/format";
 import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
 import {
@@ -21,16 +22,17 @@ import {
 } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
 import { getTikTokAccount } from "@/server/tiktok";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Home — Clippifi" };
 
 export default async function HomePage() {
+  await simulateLoading();
   const { user } = await requireSession();
   const tiktok = await getTikTokAccount(user.id);
   const firstName = user.name?.split(" ")[0];
   const joined = sampleCampaigns.filter((c) => c.joined).slice(0, 3);
   const forYou = sampleCampaigns.filter((c) => !c.joined && c.state === "active");
-  const inReview = sampleClips.filter((c) => c.status === "in_review").length;
 
   return (
     <>
@@ -62,7 +64,7 @@ export default async function HomePage() {
 
       <MoneyHero
         label="Lifetime earned"
-        amount={formatUSD(summary.lifetimeCents)}
+        cents={summary.lifetimeCents}
         action={
           <Button variant="brand" asChild className="w-full sm:w-auto">
             <Link href="/c/earnings">
@@ -73,14 +75,13 @@ export default async function HomePage() {
         }
       >
         <StatTiles>
-          <StatTile icon={<Wallet />} label="Available" value={formatUSD(summary.availableCents)} hint="To withdraw" />
-          <StatTile icon={<Eye />} label="Views" value={formatCompact(summary.views)} hint={`Across ${summary.clips} clips`} />
-          <StatTile icon={<Megaphone />} label="Campaigns" value={String(summary.campaignsJoined)} hint="Joined" />
+          <StatTile icon={<Wallet />} label="Available" value={summary.availableCents / 100} format={DOLLARS} />
+          <StatTile icon={<Eye />} label="Views" value={summary.views} format={COMPACT} />
+          <StatTile icon={<Megaphone />} label="Campaigns" value={summary.campaignsJoined} />
           <StatTile
             icon={<Clapperboard />}
             label="Clips"
-            value={String(summary.clips)}
-            hint={inReview > 0 ? `${inReview} in review` : "All decided"}
+            value={summary.clips}
           />
         </StatTiles>
       </MoneyHero>
@@ -112,17 +113,5 @@ export default async function HomePage() {
         </CardRail>
       </section>
     </>
-  );
-}
-
-function SectionTitle({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
-  return (
-    <div className="flex items-center justify-between">
-      <h2 className="text-section font-semibold ">{title}</h2>
-      <Link href={href} className="tap-target flex items-center gap-0.5 text-small font-medium text-muted transition-colors hover:text-foreground">
-        {linkLabel}
-        <ChevronRight className="size-4" />
-      </Link>
-    </div>
   );
 }

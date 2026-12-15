@@ -406,8 +406,31 @@ function homeNumbers(from: string | null, to: string) {
     listPer1kCents: s.listPer1kCents,
     saved: savedShare(s.spentCents, s.listCents),
     freeViews: s.freeViews,
-    topClips: s.clips.slice(0, 3).map((c) => ({ id: c.id, campaignId: c.campaignId, creatorName: c.creatorName, title: c.title, coverHue: c.coverHue, views: c.views, costPer1kCents: c.ecpmCents })),
+    topClips: s.clips.slice(0, 4).map((c) => ({ id: c.id, campaignId: c.campaignId, creatorName: c.creatorName, title: c.title, coverHue: c.coverHue, views: c.views, costPer1kCents: c.ecpmCents })),
+    overperformer: overperformer(from, to),
+    topClippers: topClippers(s.clips),
   };
+}
+
+/** The campaign that got the most views past what it paid for (free views) in the range, if any. */
+function overperformer(from: string | null, to: string) {
+  const per = sampleAnalyticsCampaigns.map((c) => {
+    const x = analyticsSummary(sampleAnalyticsClips, sampleAnalyticsCampaigns, { campaignId: c.id, mode: "paid", platforms: null, from, to });
+    return { id: c.id, title: c.title, views: x.views, freeViews: x.freeViews, spentCents: x.spentCents };
+  });
+  return per.filter((c) => c.freeViews > 0).sort((a, b) => b.freeViews - a.freeViews)[0] ?? null;
+}
+
+/** Creators ranked by the views their approved clips brought in the range. */
+function topClippers(clips: { creatorName: string; views: number }[]) {
+  const by = new Map<string, { name: string; views: number; clips: number }>();
+  for (const c of clips) {
+    const row = by.get(c.creatorName) ?? { name: c.creatorName, views: 0, clips: 0 };
+    row.views += c.views;
+    row.clips += 1;
+    by.set(c.creatorName, row);
+  }
+  return [...by.values()].filter((r) => r.views > 0).sort((a, b) => b.views - a.views).slice(0, 5);
 }
 
 /** The same numbers for the period just before the range (no "before" for all time). */

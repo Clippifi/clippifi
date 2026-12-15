@@ -5,9 +5,10 @@ import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platfor
 import { UserAvatar } from "@/components/app/user-avatar";
 import { Eye, Lock, Medal } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { earningsTier, formatCompact, formatUSD, formatUSDCompact } from "@/lib/format";
+import { earningsTier, formatCompact, formatUSD } from "@/lib/format";
 import type { Campaign, CampaignProof as Proof } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
+import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 
 const TrendChart = dynamic(() => import("@/components/app/trend-chart"), {
   ssr: false,
@@ -121,21 +122,13 @@ export function CampaignViews({ proof }: { proof: Proof }) {
 
 // "Will I actually get paid?" answered with the brand's track record.
 export function BrandTrust({ campaign, brand }: { campaign: Campaign; brand: Proof["brand"] }) {
-  const stats = [
-    { value: `${brand.approvalPercent}%`, label: "Clips approved" },
-    { value: `${brand.reviewHours}h`, label: "Average review" },
-    { value: formatUSDCompact(brand.paidCents), label: "Paid to creators" },
-  ];
   return (
     <CampaignSection title={`${campaign.brand.name}'s track record`}>
-      <dl className="grid grid-cols-3 gap-2">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex min-w-0 flex-col gap-0.5 rounded-inner bg-surface-secondary px-3 py-3.5">
-            <dd className="text-subhead sm:text-subhead leading-6 font-semibold tabular-nums">{stat.value}</dd>
-            <dt className="text-fine leading-4 text-muted">{stat.label}</dt>
-          </div>
-        ))}
-      </dl>
+      <StatTiles variant="inset" columns={3} className="grid-cols-3">
+        <StatTile label="Clips approved" value={brand.approvalPercent} suffix="%" />
+        <StatTile label="Average review" value={brand.reviewHours} suffix="h" />
+        <StatTile label="Paid to creators" value={brand.paidCents / 100} format={{ ...DOLLARS, notation: "compact", maximumFractionDigits: 1 }} />
+      </StatTiles>
     </CampaignSection>
   );
 }

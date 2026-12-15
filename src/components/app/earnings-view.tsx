@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconTile } from "@/components/app/icon-tile";
 import { StickyTabs } from "@/components/app/header-action";
+import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
-import { StatTile, StatTiles } from "@/components/app/stat-tile";
+import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { usePayoutSetup, WithdrawSheet, type PayoutSetup } from "@/components/app/withdraw-sheet";
 import { Bank, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -60,8 +61,6 @@ export function EarningsView({
   const [setup] = usePayoutSetup(identityVerified, account, first);
   // The tab lives in the web address (?tab=withdrawals), so Back and reload keep it.
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["unlocking", "withdrawals"] as const).withDefault(initialTab));
-  // Money held until a clip is fixed: said on the Pending figure, with the way to fix it (no banner).
-  const stuckCents = rounds.filter((r) => r.state === "waiting").reduce((sum, r) => sum + r.amountCents, 0);
   const withdrawnCents = withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + w.amountCents, 0);
 
   // Clips with money still to come first, soonest unlock first.
@@ -77,7 +76,7 @@ export function EarningsView({
     <div className="flex flex-col gap-6">
       <MoneyHero
         label="Available to withdraw"
-        amount={formatUSD(summary.availableCents)}
+        cents={summary.availableCents}
         action={
           <Button variant="brand" size="lg" onClick={() => setWithdrawOpen(true)} className="w-full sm:w-auto">
             <Wallet />
@@ -89,20 +88,12 @@ export function EarningsView({
           <StatTile
             icon={<Timer />}
             label="Pending"
-            value={formatUSD(summary.pendingCents)}
-            hint={
-              stuckCents > 0 ? (
-                <Link href="/c/clips?show=action" className="font-medium text-warning-soft-foreground underline-offset-4 hover:underline">
-                  {formatUSD(stuckCents)} needs a fix
-                </Link>
-              ) : (
-                `Next ${day(summary.nextUnlock.on)}`
-              )
-            }
+            value={summary.pendingCents / 100}
+            format={DOLLARS}
           />
-          <StatTile icon={<Bank />} label="On its way" value={formatUSD(summary.inTransitCents)} hint="To your bank" />
-          <StatTile icon={<CheckCircle />} label="Withdrawn" value={formatUSD(withdrawnCents)} hint="So far" />
-          <StatTile icon={<Wallet />} label="Earned" value={formatUSD(summary.lifetimeCents)} hint="In total" />
+          <StatTile icon={<Bank />} label="On its way" value={summary.inTransitCents / 100} format={DOLLARS} />
+          <StatTile icon={<CheckCircle />} label="Withdrawn" value={withdrawnCents / 100} format={DOLLARS} />
+          <StatTile icon={<Wallet />} label="Earned" value={summary.lifetimeCents / 100} format={DOLLARS} />
         </StatTiles>
       </MoneyHero>
 
@@ -113,12 +104,12 @@ export function EarningsView({
         <Tabs value={tab} onValueChange={(v) => setTab(v as EarningsTab)}>
           <TabsList aria-label="Earnings">
             <TabsTrigger value="unlocking">
-              Unlocking
-              <span data-count>{byClip.filter((c) => c.rounds.some((r) => r.state !== "settled")).length}</span>
+              <LoadingText>Unlocking</LoadingText>
+              <LoadingText data-count>{byClip.filter((c) => c.rounds.some((r) => r.state !== "settled")).length}</LoadingText>
             </TabsTrigger>
             <TabsTrigger value="withdrawals">
-              Withdrawals
-              <span data-count>{withdrawals.length}</span>
+              <LoadingText>Withdrawals</LoadingText>
+              <LoadingText data-count>{withdrawals.length}</LoadingText>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -126,7 +117,9 @@ export function EarningsView({
 
         {tab === "unlocking" ? (
           <section aria-label="When your money unlocks" className="flex flex-col gap-3">
-            <p className="text-small text-muted">Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.</p>
+            <LoadingText as="p" className="text-small text-muted">
+              Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
+            </LoadingText>
             <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {byClip.map(({ clip, rounds: clipRounds }) => (
                 <li key={clip.id} className="min-w-0">
@@ -201,15 +194,21 @@ function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[];
   return (
     <div className="flex h-full flex-col gap-3 rounded-card bg-surface p-4">
       <div className="flex items-center gap-3">
-        <span
-          className="flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-thumb text-white"
-          style={{ backgroundImage: `linear-gradient(160deg, hsl(${clip.coverHue} 55% 45%), hsl(${clip.coverHue + 40} 60% 20%))` }}
-        >
-          <Play className="size-4" />
-        </span>
+        <LoadingImage className="shrink-0 rounded-thumb">
+          <span
+            className="flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-thumb text-white"
+            style={{ backgroundImage: `linear-gradient(160deg, hsl(${clip.coverHue} 55% 45%), hsl(${clip.coverHue + 40} 60% 20%))` }}
+          >
+            <Play className="size-4" />
+          </span>
+        </LoadingImage>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-medium">{clip.title}</p>
-          <p className="truncate text-caption text-muted">{campaign?.brand.name}</p>
+          <LoadingText as="p" className="truncate text-body font-medium">
+            {clip.title}
+          </LoadingText>
+          <LoadingText as="p" className="truncate text-caption text-muted">
+            {campaign?.brand.name}
+          </LoadingText>
         </div>
       </div>
       <ol className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
@@ -218,20 +217,22 @@ function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[];
             key={round.id}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
           >
-            <span className="min-w-0 text-caption text-muted tabular-nums">
+            <LoadingText className="min-w-0 text-caption text-muted tabular-nums">
               <span className="font-medium text-foreground">Round {round.index}</span> · {short(round.startsAt)} – {short(round.endsAt)}
-            </span>
-            <span
+            </LoadingText>
+            <LoadingText
               className={cn(
                 "col-start-2 row-start-1 text-right text-body font-semibold tabular-nums sm:col-start-3 sm:w-20",
                 round.state === "reversed" && "text-muted line-through",
               )}
             >
               {formatUSD(round.amountCents)}
-            </span>
+            </LoadingText>
             {/* Phones: the state sits on its own line under the dates. */}
             <span className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-              <RoundState round={round} now={now} />
+              <LoadingButton>
+                <RoundState round={round} now={now} />
+              </LoadingButton>
             </span>
           </li>
         ))}

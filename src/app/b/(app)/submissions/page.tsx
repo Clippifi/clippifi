@@ -5,11 +5,13 @@ import { SampleNotice } from "@/components/app/sample-notice";
 import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
 import { reviewClips, sampleBrandCampaigns } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
+import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Submissions — Clippifi" };
 
 // Brand Submissions: the 72-hour decisions on every clip creators submitted (D4.5).
-export default function BrandReviewPage() {
+export default async function BrandReviewPage() {
+  await simulateLoading();
   return (
     <>
       <div className="flex flex-col gap-1.5">
