@@ -129,8 +129,8 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
               value={s.earnedCents / 100}
               format={DOLLARS}
             />
-            <StatTile size="md" backdrop={<Clapperboard />} backdropColor="text-viz-orange" label="Clips sent" info="Clips you sent in these dates." value={s.sent} />
-            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-viz-pink" label="Approved" info="Of the clips you sent in these dates, how many brands approved." value={s.approved} />
+            <StatTile size="md" backdrop={<Clapperboard />} label="Clips sent" info="Clips you sent in these dates." value={s.sent} />
+            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-success" label="Approved" info="Of the clips you sent in these dates, how many brands approved." value={s.approved} />
           </StatTiles>
 
           <OverTime data={data} metric={q.metric} mode={q.mode} group={group} onMetric={(m) => set({ metric: m === "views" ? null : m })} onMode={(m) => set({ mode: m === "daily" ? null : m })} onGroup={(g) => set({ group: g })} />

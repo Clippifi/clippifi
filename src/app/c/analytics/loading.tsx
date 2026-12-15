@@ -31,8 +31,8 @@ export default function Loading() {
           <StatTiles variant="card">
             <StatTile size="md" backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" value={195_700} format={COMPACT} />
             <StatTile size="md" backdrop={<Banknote />} backdropColor="text-brand-800 dark:text-viz-money" label="Earned" value={336.93} format={DOLLARS} />
-            <StatTile size="md" backdrop={<Clapperboard />} backdropColor="text-viz-orange" label="Clips sent" value={7} />
-            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-viz-pink" label="Approved" value={6} />
+            <StatTile size="md" backdrop={<Clapperboard />} label="Clips sent" value={7} />
+            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-success" label="Approved" value={6} />
           </StatTiles>
           <SkeletonCard className="h-[22rem]">
             <SkeletonLine className="h-4 w-20" />
