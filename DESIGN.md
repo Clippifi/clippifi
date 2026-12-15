@@ -190,10 +190,11 @@ written under it, no "x% of views" and no "17 approved". The definition sits beh
 no subtitle. Extra facts get their own place: a tile, a card, or the page that owns them. A small
 trend line under a number only where the page has no big chart (brand Home).
 
-**Brand Home** (ours, not a copy of the reference) is six titled cards in three rows:
-- **Row 1:** Performance (one 36px views number with its change, a chart you can scrub, then spend, eCPM and free views) beside Needs attention (a quiet list of counts, each linking to where it's cleared).
-- **Row 2:** Top clips (the clips themselves as vertical covers, each opening its details in Analytics) beside Budget (left to spend, how long it lasts, Add budget).
-- **Row 3:** Top clippers beside Insights (plain sentences: this week's pace, which campaign got free views).
+**Brand Home** is compact and fits on about one screen, with no big chart (user, 2026-12-16: the
+six-card version was too long and wasted space). Campaign health first: four numbers (Views, Spent,
+Per 1,000 views, Free views) with small trend lines, beside Budget right now (used ring, paid / owed /
+waiting / left, how long it lasts, Add budget). Then three lists side by side: Needs you, Top clips,
+Campaigns. The full picture lives in Analytics ("See analytics" keeps the range).
 
 ## 6c. Loading
 
@@ -205,7 +206,7 @@ A page's `loading.tsx` renders **the real components** inside `<LoadingProvider>
   - `LoadingButton`: a pill over the real button
   - number tiles: the same markup, painted over
 - **Nothing shifts:** a loading screen is the page itself, so nothing moves when data arrives. Check it by measuring card positions loading vs loaded on a slowed network.
-- **Already loading-aware:** headers, number tiles, hero cards, campaign rows and cards, rails, clip and round cards, and brand Home.
+- **Already loading-aware:** headers, number tiles, hero cards, campaign rows and cards, rails, clip and round cards. Brand Home uses skeleton shapes for now.
 - **Rule for new components:** a component that shows data uses the primitives, so it can draw its own skeleton. Never build a separate `*Skeleton` copy of a layout. `components/app/skeletons.tsx` only covers parts that aren't loading-aware yet.
 - **Server components:** import the named primitives (`LoadingText`, …). A client module's object can't be dotted into from a server component; its fields arrive `undefined`.
 
