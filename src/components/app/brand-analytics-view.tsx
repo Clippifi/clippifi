@@ -132,8 +132,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
               <StatTiles variant="card">
                 <StatTile
                   size="md"
-                  icon={<Eye />}
-                  tone="bg-viz-blue/12 text-viz-blue"
+                  backdrop={<Eye />}
+                  backdropColor="text-viz-blue"
                   label="Views"
                   info="Times people watched your clips, counted inside each clip's 30-day earning window. Rejected clips never count."
                   value={s.views}
@@ -142,8 +142,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                 />
                 <StatTile
                   size="md"
-                  icon={<Banknote />}
-                  tone="bg-viz-money/18 text-brand-800"
+                  backdrop={<Banknote />}
+                  backdropColor="text-brand-800 dark:text-viz-money"
                   label="Spend"
                   info="What you paid creators for these views, plus our 10% fee. Money for clips waiting for your review is shown separately."
                   value={s.spentCents / 100}
@@ -154,8 +154,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                 <StatPair className="col-span-2 lg:col-span-1">
                   <StatTile
                     size="md"
-                    icon={<Percent />}
-                    tone="bg-viz-orange/14 text-viz-orange"
+                    backdrop={<Percent />}
+                    backdropColor="text-viz-orange"
                     label="eCPM"
                     info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
                     value={s.ecpmCents === null ? null : s.ecpmCents / 100}
@@ -168,8 +168,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                 <StatTile
                   size="md"
                   className="col-span-2 lg:col-span-1"
-                  icon={<Heart />}
-                  tone="bg-viz-pink/12 text-viz-pink"
+                  backdrop={<Heart />}
+                  backdropColor="text-viz-pink"
                   label="Engagement"
                   info="Likes, comments and shares, out of every view TikTok counted on the same clips in this range. Most brand accounts on TikTok sit around 3.5–4.5%."
                   value={s.engagementRate === null ? null : Math.round(s.engagementRate * 1000) / 10}

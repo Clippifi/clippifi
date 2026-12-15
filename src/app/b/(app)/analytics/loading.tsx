@@ -72,13 +72,13 @@ export default function Loading() {
         <div className="flex flex-col gap-8">
           <section className="flex flex-col gap-4">
             <StatTiles variant="card">
-              <StatTile size="md" icon={<Eye />} tone="bg-viz-blue/12 text-viz-blue" label="Views" value={1_100_000} format={COMPACT} delta={-12} />
-              <StatTile size="md" icon={<Banknote />} tone="bg-viz-money/18 text-brand-800" label="Spend" value={1615.9} format={DOLLARS} delta={-8.8} neutral />
+              <StatTile size="md" backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" value={1_100_000} format={COMPACT} delta={-12} />
+              <StatTile size="md" backdrop={<Banknote />} backdropColor="text-brand-800 dark:text-viz-money" label="Spend" value={1615.9} format={DOLLARS} delta={-8.8} neutral />
               <StatPair className="col-span-2 lg:col-span-1">
-                <StatTile size="md" icon={<Percent />} tone="bg-viz-orange/14 text-viz-orange" label="eCPM" value={1.47} format={DOLLARS} delta={3.5} />
+                <StatTile size="md" backdrop={<Percent />} backdropColor="text-viz-orange" label="eCPM" value={1.47} format={DOLLARS} delta={3.5} />
                 <StatTile size="md" label="CPM" value={1.5} format={DOLLARS} />
               </StatPair>
-              <StatTile size="md" className="col-span-2 lg:col-span-1" icon={<Heart />} tone="bg-viz-pink/12 text-viz-pink" label="Engagement" value={6.2} suffix="%" delta={-3.4} />
+              <StatTile size="md" className="col-span-2 lg:col-span-1" backdrop={<Heart />} backdropColor="text-viz-pink" label="Engagement" value={6.2} suffix="%" delta={-3.4} />
             </StatTiles>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Group title="Cost">

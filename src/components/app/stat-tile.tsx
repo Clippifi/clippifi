@@ -56,6 +56,10 @@ export type StatTileProps = {
   /** Plain-words definition, behind the label's dotted underline. */
   info?: string;
   icon?: React.ReactNode;
+  /** A large faded icon behind the right side of the tile (decoration only; stays while loading). */
+  backdrop?: React.ReactNode;
+  /** Text colour class for the backdrop icon, from the theme tokens (e.g. "text-viz-blue"). */
+  backdropColor?: string;
   /** Icon chip colours, e.g. "bg-viz-blue/12 text-viz-blue"; neutral by default. */
   tone?: string;
   /** A number rolls in; words (a date, an account ending) or null ("—") show as they are. */
@@ -76,7 +80,7 @@ export type StatTileProps = {
   className?: string;
 };
 
-export function StatTile({ label, info, icon, tone, value, format, suffix, delta, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
+export function StatTile({ label, info, icon, backdrop, backdropColor, tone, value, format, suffix, delta, lowerIsBetter, neutral, trend, color, size = "sm", className }: StatTileProps) {
   const loading = useLoading();
   const head = (
     <>
@@ -85,7 +89,18 @@ export function StatTile({ label, info, icon, tone, value, format, suffix, delta
     </>
   );
   return (
-    <div className={cn("flex min-w-0 flex-col bg-surface", className)}>
+    <div className={cn("relative flex min-w-0 flex-col overflow-hidden bg-surface", className)}>
+      {backdrop && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute top-1/2 -right-[8%] aspect-square h-[85%] max-w-[30%] -translate-y-1/2 opacity-20 [mask-image:linear-gradient(to_left,black_30%,transparent_95%)] [&_svg]:size-full",
+            backdropColor ?? "text-muted",
+          )}
+        >
+          {backdrop}
+        </span>
+      )}
       {typeof value === "number" ? (
         <KpiTrend
           label={head}
@@ -101,10 +116,10 @@ export function StatTile({ label, info, icon, tone, value, format, suffix, delta
           color={color}
           layout="stack"
           size={size}
-          className="rounded-none"
+          className="relative rounded-none bg-transparent!"
         />
       ) : (
-        <div className={cn("flex min-w-0 flex-col p-4", size === "sm" ? "gap-1" : "gap-1.5")}>
+        <div className={cn("relative flex min-w-0 flex-col p-4", size === "sm" ? "gap-1" : "gap-1.5")}>
           <LoadingText className="flex min-w-0 items-center gap-1.5 text-sm text-muted">{head}</LoadingText>
           <LoadingText className={cn("truncate leading-none font-semibold tabular-nums", size === "sm" ? "text-section" : "text-page")}>{value ?? "—"}</LoadingText>
         </div>
