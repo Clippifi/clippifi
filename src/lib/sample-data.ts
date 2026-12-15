@@ -361,6 +361,21 @@ export const sampleClips: Clip[] = [
     earnedCents: 9400,
     keepLiveUntil: ago(1),
   },
+  {
+    // An older clip, paid out in full: the two paid withdrawals ($50 + $40) came from it, so Lifetime
+    // earned on Home and Earnings equals what the clips earned (My clips, Analytics).
+    id: "clip-8",
+    campaignId: "studio-nine-s4",
+    platform: "tiktok",
+    title: "Your first ten customers are your marketing",
+    coverHue: 228,
+    postedAt: ago(48),
+    submittedAt: ago(48),
+    status: "finished",
+    views: 74180,
+    earnedCents: 9000, // hit the campaign's $90 cap per clip
+    keepLiveUntil: ago(18),
+  },
 ];
 
 /** Videos from the creator's connected account, newest first, for the submit picker. */
