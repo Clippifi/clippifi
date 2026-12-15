@@ -40,16 +40,7 @@ export function likePattern(q: string): string {
   return `%${q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
-/** One CSV cell. Cells a spreadsheet would run as a formula (= + - @ tab CR) get a leading '. */
-export function csvCell(value: string | null | undefined): string {
-  let v = value ?? "";
-  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
-  return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-}
-
-export function csvRow(cells: (string | null | undefined)[]): string {
-  return cells.map(csvCell).join(",");
-}
+export { csvCell, csvRow } from "@/lib/csv";
 
 /** Keyset cursor: the last row's created time and id. */
 export function encodeCursor(row: { createdAt: Date; id: string }): string {

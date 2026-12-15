@@ -143,7 +143,7 @@ export function analyticsSummary(clips: AnalyticsClip[], campaigns: AnalyticsCam
   let list = 0;
   let rateWeighted = 0;
   const submissions = { total: 0, approved: 0, waiting: 0, rejected: 0 };
-  const shown: { clip: AnalyticsClip; views: number; earnedCents: number; engagements: number; totalViews: number; allTimeViews: number }[] = [];
+  const shown: { clip: AnalyticsClip; views: number; earnedCents: number; likes: number; comments: number; shares: number; engagements: number; totalViews: number; allTimeViews: number }[] = [];
 
   for (const c of inScope) {
     const posted = c.submittedDay;
@@ -191,7 +191,7 @@ export function analyticsSummary(clips: AnalyticsClip[], campaigns: AnalyticsCam
     rateWeighted += cViews * rate;
     const postedOn = series.get(posted);
     if (postedOn) postedOn.posts += 1;
-    shown.push({ clip: c, views: cViews, earnedCents: cEarned, engagements: cLikes + cComments + cShares, totalViews: cTotal, allTimeViews });
+    shown.push({ clip: c, views: cViews, earnedCents: cEarned, likes: cLikes, comments: cComments, shares: cShares, engagements: cLikes + cComments + cShares, totalViews: cTotal, allTimeViews });
   }
   const engagements = likes + comments + shares;
   // Fee-included day amounts from running totals, so the days add up to the total to the cent.
@@ -244,10 +244,15 @@ export function analyticsSummary(clips: AnalyticsClip[], campaigns: AnalyticsCam
         coverHue: s.clip.coverHue,
         outcome: s.clip.outcome,
         removed: s.clip.removed,
+        postedDay: s.clip.submittedDay,
         views: s.views,
         totalViews: s.totalViews,
+        likes: s.likes,
+        comments: s.comments,
+        shares: s.shares,
         engagements: s.engagements,
         spentCents: brandCostCents(s.earnedCents),
+        spentBeforeFeeCents: s.earnedCents,
         ecpmCents: effectiveCpmCents(brandCostCents(s.earnedCents), s.views),
         engagementRate: engagementRate(s.engagements, s.totalViews),
       })),

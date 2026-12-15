@@ -1,3 +1,4 @@
+import { AnalyticsActions } from "@/components/app/analytics-actions";
 import { InfoTip } from "@/components/app/info-tip";
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { SampleNotice } from "@/components/app/sample-notice";
@@ -28,15 +29,18 @@ export default function Loading() {
   return (
     <LoadingProvider>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1.5 pt-2">
-          <LoadingText as="h1" className="flex items-center gap-2 text-page font-semibold">
-            Analytics
-            <InfoTip label="How we count">How we count.</InfoTip>
-          </LoadingText>
-          <div className="flex flex-wrap items-center gap-2">
-            <LoadingText className="text-small text-muted">Updated just now</LoadingText>
-            <SampleNotice />
+        <div className="flex items-start justify-between gap-3 pt-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <LoadingText as="h1" className="flex items-center gap-2 text-page font-semibold">
+              Analytics
+              <InfoTip label="How we count">How we count.</InfoTip>
+            </LoadingText>
+            <div className="flex flex-wrap items-center gap-2">
+              <LoadingText className="text-small text-muted">Updated just now</LoadingText>
+              <SampleNotice />
+            </div>
           </div>
+          <AnalyticsActions />
         </div>
 
         <div className="flex flex-col gap-2">

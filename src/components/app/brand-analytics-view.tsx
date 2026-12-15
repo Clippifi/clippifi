@@ -4,6 +4,7 @@ import { useQueryStates } from "nuqs";
 import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { AnalyticsActions } from "@/components/app/analytics-actions";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
 import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
@@ -369,17 +370,20 @@ function ClipResults({ data }: { data: AnalyticsPageData }) {
 function Header({ data }: { data: AnalyticsPageData }) {
   const hours = data.lastReadAt ? Math.max(0, Math.round((Date.parse(data.now) - Date.parse(data.lastReadAt)) / 3_600_000)) : null;
   return (
-    <div className="flex flex-col gap-1.5 pt-2">
-      <h1 className="flex items-center gap-2 text-page font-semibold ">
-        Analytics
-        <InfoTip label="How we count">
-          Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip&apos;s 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips.
-        </InfoTip>
-      </h1>
-      <div className="flex flex-wrap items-center gap-2">
-        {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
-        <SampleNotice />
+    <div className="flex items-start justify-between gap-3 pt-2">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h1 className="flex items-center gap-2 text-page font-semibold ">
+          Analytics
+          <InfoTip label="How we count">
+            Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip&apos;s 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips.
+          </InfoTip>
+        </h1>
+        <div className="flex flex-wrap items-center gap-2">
+          {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
+          <SampleNotice />
+        </div>
       </div>
+      <AnalyticsActions data={data} />
     </div>
   );
 }
