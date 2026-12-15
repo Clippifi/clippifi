@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CampaignCard } from "@/components/app/campaign-card";
-import { CardRail } from "@/components/app/card-rail";
 import { IconTile } from "@/components/app/icon-tile";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
@@ -15,7 +13,6 @@ import { formatUSD, greetingFor, hourIn } from "@/lib/format";
 import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
 import {
-  SAMPLE_NOW,
   sampleCampaigns,
   sampleClips,
   sampleCreatorSummary as summary,
@@ -32,7 +29,6 @@ export default async function HomePage() {
   const tiktok = await getTikTokAccount(user.id);
   const firstName = user.name?.split(" ")[0];
   const joined = sampleCampaigns.filter((c) => c.joined).slice(0, 3);
-  const forYou = sampleCampaigns.filter((c) => !c.joined && c.state === "active");
 
   return (
     <>
@@ -101,14 +97,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <SectionTitle title="Campaigns for you" href="/c/campaigns" linkLabel="Discover" />
-        <CardRail>
-          {forYou.map((c) => (
-            <CampaignCard key={c.id} campaign={c} now={SAMPLE_NOW} />
-          ))}
-        </CardRail>
-      </section>
     </>
   );
 }

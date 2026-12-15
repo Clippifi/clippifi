@@ -1,5 +1,3 @@
-import { CampaignCard } from "@/components/app/campaign-card";
-import { CardRail } from "@/components/app/card-rail";
 import { IconTile } from "@/components/app/icon-tile";
 import { TikTokIcon } from "@/components/app/platform-icons";
 import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
@@ -10,7 +8,7 @@ import { SectionTitle } from "@/components/app/section-title";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { PLACEHOLDER_CREATOR_SUMMARY as s, PLACEHOLDER_FOR_YOU, PLACEHOLDER_JOINED } from "@/lib/placeholders";
+import { PLACEHOLDER_CREATOR_SUMMARY as s, PLACEHOLDER_JOINED } from "@/lib/placeholders";
 
 // Creator Home while it loads: the page's own parts in loading mode (DESIGN.md → Loading).
 export default function Loading() {
@@ -72,14 +70,6 @@ export default function Loading() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3">
-          <SectionTitle title="Campaigns for you" href="/c/campaigns" linkLabel="Discover" />
-          <CardRail>
-            {PLACEHOLDER_FOR_YOU.map((c) => (
-              <CampaignCard key={c.id} campaign={c} />
-            ))}
-          </CardRail>
-        </section>
       </div>
     </LoadingProvider>
   );
