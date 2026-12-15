@@ -29,12 +29,14 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
         {steps.map((s, i) => (
           <li key={s.label} className="flex min-h-12 items-center gap-3 py-1.5">
             {s.done ? (
-              <CheckCircle weight="fill" className="size-6 shrink-0 text-success" />
+              // The icon says "done" to screen readers (no hidden words, so copying gives just the step).
+              <span role="img" aria-label="Done" className="flex shrink-0">
+                <CheckCircle weight="fill" className="size-6 text-success" />
+              </span>
             ) : (
-              <span aria-hidden className={cn("size-6 shrink-0 rounded-full border-2", i === next ? "border-foreground" : "border-separator")} />
+              <span role="img" aria-label="To do" className={cn("size-6 shrink-0 rounded-full border-2", i === next ? "border-foreground" : "border-separator")} />
             )}
             <LoadingText className={cn("min-w-0 flex-1 text-body", s.done ? "text-muted" : "font-medium")}>
-              <span className="sr-only">{s.done ? "Done: " : "To do: "}</span>
               {s.label}
             </LoadingText>
             {i === next && s.action && (
