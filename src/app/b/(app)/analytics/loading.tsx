@@ -1,5 +1,6 @@
 import { AnalyticsActions } from "@/components/app/analytics-actions";
-import { InfoTip } from "@/components/app/info-tip";
+import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
+import { HeaderAction } from "@/components/app/header-action";
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SkeletonCard, SkeletonLine, SkeletonRow } from "@/components/app/skeletons";
@@ -8,6 +9,7 @@ import { Banknote, Calendar, ChevronDown, Eye, Heart, Megaphone, Percent } from 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 /** A titled group of small tiles, as the page draws "Cost" and "Clips". */
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -28,50 +30,43 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 export default function Loading() {
   return (
     <LoadingProvider>
-      <div className="flex flex-col gap-6">
-        <div className="flex items-start justify-between gap-3 pt-2">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <LoadingText as="h1" className="flex items-center gap-2 text-page font-semibold">
-              Analytics
-              <InfoTip label="How we count">How we count.</InfoTip>
-            </LoadingText>
-            <div className="flex flex-wrap items-center gap-2">
-              <LoadingText className="text-small text-muted">Updated just now</LoadingText>
-              <SampleNotice />
+      <div className={cn("flex flex-col", FILTER_GAP)}>
+        <PageHeader
+          title="Analytics"
+          info="How we count."
+          aside={
+            <div className="flex items-center gap-2 overflow-hidden pb-1 sm:flex-wrap @4xl/page-header:justify-end @4xl/page-header:pb-0">
+              <LoadingButton>
+                <Button variant="outline" className="shrink-0">
+                  <Megaphone />
+                  All campaigns
+                  <ChevronDown className="size-3.5" />
+                </Button>
+              </LoadingButton>
+              <LoadingButton>
+                <Tabs value="paid">
+                  <TabsList variant="segmented" aria-label="Which clips count">
+                    <TabsTrigger value="paid">Paid</TabsTrigger>
+                    <TabsTrigger value="pending">Paid + pending</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </LoadingButton>
+              <LoadingButton>
+                <Button variant="outline" className="shrink-0">
+                  <Calendar />
+                  Last 30 days
+                  <ChevronDown className="size-3.5" />
+                </Button>
+              </LoadingButton>
             </div>
-          </div>
+          }
+        >
+          <LoadingText className="text-small text-muted">Updated just now</LoadingText>
+          <SampleNotice />
+        </PageHeader>
+        <HeaderAction>
           <AnalyticsActions />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 overflow-hidden pb-1 sm:flex-wrap">
-            <LoadingButton>
-              <Button variant="outline" className="shrink-0">
-                <Megaphone />
-                All campaigns
-                <ChevronDown className="size-3.5" />
-              </Button>
-            </LoadingButton>
-            <LoadingButton>
-              <Tabs value="paid">
-                <TabsList variant="segmented" aria-label="Which clips count">
-                  <TabsTrigger value="paid">Paid</TabsTrigger>
-                  <TabsTrigger value="pending">Paid + pending</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </LoadingButton>
-            <LoadingButton>
-              <Button variant="outline" className="shrink-0">
-                <Calendar />
-                Last 30 days
-                <ChevronDown className="size-3.5" />
-              </Button>
-            </LoadingButton>
-          </div>
-          <LoadingText as="p" className="text-caption text-muted">
-            Changes compare with 19 Sep – 18 Oct 2026
-          </LoadingText>
-        </div>
+        </HeaderAction>
 
         <div className="flex flex-col gap-8">
           <section className="flex flex-col gap-4">

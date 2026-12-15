@@ -5,10 +5,11 @@ import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnalyticsActions } from "@/components/app/analytics-actions";
+import { HeaderAction } from "@/components/app/header-action";
+import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
 import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
-import { InfoTip } from "@/components/app/info-tip";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
 import { AreaChart } from "@/components/goodui/area-chart";
@@ -83,34 +84,33 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
     );
   }
 
+  // Filters: everything below follows them. One row; on phones it scrolls sideways.
+  const filterBar = (
+    <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 @4xl/page-header:justify-end @4xl/page-header:pb-0 [&::-webkit-scrollbar]:hidden">
+      <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
+      <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
+        <TabsList variant="segmented" aria-label="Which clips count">
+          <TabsTrigger value="paid">Paid</TabsTrigger>
+          <TabsTrigger value="pending">Paid + pending</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
+      <DateRangePicker
+        today={data.today}
+        firstDay={data.range.allTime ? data.range.from : undefined}
+        value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
+        onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
+      />
+    </div>
+  );
+
   const nothing = s.views === 0 && s.submissions === 0;
   // Only clips still waiting for review: on "Paid" every number would be zero, so say why instead.
   const waiting = nothing ? 0 : waitingOnly(s, filters.paid);
 
   return (
-    <div className="flex flex-col gap-6">
-      <Header data={data} />
-
-      {/* Filters: everything below follows them. One row; on phones it scrolls sideways. */}
-      <div className="flex flex-col gap-2">
-        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
-          <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
-            <TabsList variant="segmented" aria-label="Which clips count">
-              <TabsTrigger value="paid">Paid</TabsTrigger>
-              <TabsTrigger value="pending">Paid + pending</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {data.platformsUsed.length > 1 && <PlatformChips data={data} value={filters.platforms} onChange={(platforms) => setFilters({ platforms })} />}
-          <DateRangePicker
-            today={data.today}
-            firstDay={data.range.allTime ? data.range.from : undefined}
-            value={{ range: filters.range, from: filters.from, to: filters.to, compare: filters.compare }}
-            onChange={(v) => setFilters({ range: v.range === "30d" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null, compare: v.compare === "previous" ? null : v.compare })}
-          />
-        </div>
-        {data.compare && <p className="text-caption text-muted">Changes compare with {spanLabel(data.compare.from, data.compare.to)}</p>}
-      </div>
+    <div className={cn("flex flex-col", FILTER_GAP)}>
+      <Header data={data} filters={filterBar} />
 
       <div className={cn("flex flex-col gap-8 transition-opacity", pending && "pointer-events-none opacity-60")} aria-busy={pending}>
         {nothing ? (
@@ -367,24 +367,23 @@ function ClipResults({ data }: { data: AnalyticsPageData }) {
   );
 }
 
-function Header({ data }: { data: AnalyticsPageData }) {
+function Header({ data, filters }: { data: AnalyticsPageData; filters?: React.ReactNode }) {
   const hours = data.lastReadAt ? Math.max(0, Math.round((Date.parse(data.now) - Date.parse(data.lastReadAt)) / 3_600_000)) : null;
   return (
-    <div className="flex items-start justify-between gap-3 pt-2">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="flex items-center gap-2 text-page font-semibold ">
-          Analytics
-          <InfoTip label="How we count">
-            Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip&apos;s 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips.
-          </InfoTip>
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
-          <SampleNotice />
-        </div>
-      </div>
-      <AnalyticsActions data={data} />
-    </div>
+    <>
+      <PageHeader
+        title="Analytics"
+        info="Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip's 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips."
+        aside={filters}
+      >
+        {/* TikTok is read a few times a day, so the time of the last read stays in view. */}
+        {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
+        <SampleNotice />
+      </PageHeader>
+      <HeaderAction>
+        <AnalyticsActions data={data} />
+      </HeaderAction>
+    </>
   );
 }
 

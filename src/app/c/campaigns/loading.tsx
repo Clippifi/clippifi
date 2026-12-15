@@ -22,7 +22,7 @@ export default function Loading() {
           <SampleNotice />
         </div>
         <div data-page-width="full" className="flex flex-col gap-8">
-          <PinnedToolbar>
+          <PinnedToolbar className="-mb-6!">
             <div className="flex items-center gap-2 md:gap-3">
               <div className="relative min-w-0 flex-1 md:max-w-80">
                 <SkeletonLine className="h-11 w-full rounded-full" />

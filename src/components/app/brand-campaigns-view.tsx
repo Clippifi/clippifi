@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { FILTER_GAP } from "@/components/app/page-header";
 import { PinnedToolbar } from "@/components/app/header-action";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
@@ -65,7 +67,7 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
   const shown = campaigns.filter((c) => matches(c, filter));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn("flex flex-col", FILTER_GAP)}>
       {/* Pinned under the top bar so they're in reach down a long list. Phones: the filters
           scroll sideways instead of running off the edge. */}
       <PinnedToolbar>

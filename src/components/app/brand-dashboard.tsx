@@ -1,5 +1,6 @@
 "use client";
 
+import { FILTER_GAP } from "@/components/app/page-header";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
 import { HeaderAction } from "@/components/app/header-action";
@@ -67,8 +68,8 @@ export function BrandDashboard({
   const p = ranges[range];
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-end justify-between gap-3 pt-2 pb-2">
+    <div className={cn("flex flex-col", FILTER_GAP)}>
+      <header className="flex flex-wrap items-end justify-between gap-3 pt-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           <LoadingText as="h1" className="text-page font-semibold">{greeting}</LoadingText>
           <SampleNotice />

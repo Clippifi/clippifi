@@ -1,5 +1,6 @@
 "use client";
 
+import { FILTER_GAP } from "@/components/app/page-header";
 import { PinnedToolbar } from "@/components/app/header-action";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export function ClipsView({ clips, now }: { clips: Clip[]; now: Date }) {
   const open = clips.find((c) => c.id === openId);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn("flex flex-col", FILTER_GAP)}>
 
       {/* Pinned under the top bar so they're in reach down a long list. Phones: the filters
           scroll sideways and fade at the right edge, so it is clear there are more. */}

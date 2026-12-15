@@ -1,5 +1,6 @@
 "use client";
 
+import { FILTER_GAP } from "@/components/app/page-header";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -135,7 +136,7 @@ export function WaitlistView({
   const total = counts[filters.tab];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn("flex flex-col", FILTER_GAP)}>
       {privateBeta && (
         <HeaderAction>
           <InviteNextDialog

@@ -1,5 +1,6 @@
 "use client";
 
+import { FILTER_GAP } from "@/components/app/page-header";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -329,7 +330,7 @@ export function ReviewView({
   );
 
   return (
-    <div className="@container/review flex flex-col gap-5">
+    <div className={cn("@container/review flex flex-col", FILTER_GAP)}>
       {/* Clips today; drafts (videos approved before posting) come after the money loop. */}
       {/* Inside a campaign page the page's own tabs are already on top: no second underline row. */}
       {/* The controls stay pinned while you scroll a long list (design review, 2026-12-04): the

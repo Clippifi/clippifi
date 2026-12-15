@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
 
 const HEADER_ACTION_ID = "app-header-action";
 // The slot is already on the page when a page hydrates, but React only reads it again on a
@@ -40,15 +41,18 @@ export function StickyTabs({ children }: { children: React.ReactNode }) {
 /**
  * A list page's controls (status switch, search, filters, more), pinned under the top bar (or
  * under a page's pinned tabs, `under="tabs"`) so they're in reach anywhere down a long list.
+ * Its padding is only there to cover content scrolling under it; -my-2 cancels it in the layout,
+ * so the bar sits FILTER_GAP above its data like every other filter bar (page-header.tsx).
  */
-export function PinnedToolbar({ under = "bar", children }: { under?: "bar" | "tabs"; children: React.ReactNode }) {
+export function PinnedToolbar({ under = "bar", className, children }: { under?: "bar" | "tabs"; className?: string; children: React.ReactNode }) {
   return (
     <div
       data-pinned-toolbar
-      className={
-        "sticky z-10 -mx-4 flex flex-col gap-2 bg-background px-4 py-2 md:-mx-8 md:px-8 " +
-        (under === "tabs" ? "top-[6.6rem] md:top-[6.25rem]" : "top-16 md:top-14")
-      }
+      className={cn(
+        "sticky z-10 -mx-4 -my-2 flex flex-col gap-2 bg-background px-4 py-2 md:-mx-8 md:px-8",
+        under === "tabs" ? "top-[6.6rem] md:top-[6.25rem]" : "top-16 md:top-14",
+        className,
+      )}
     >
       {children}
     </div>

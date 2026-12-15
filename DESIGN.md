@@ -155,6 +155,12 @@ Hierarchy comes from weight and colour: titles in `foreground`, everything suppo
 - **Spacing** on a 4px grid, HeroUI values: cards pad 16px with 12px between their parts;
   sibling cards 16px apart; fields stack label → input → help with 4px; form groups 24px.
   Buttons 40px tall on phones, 36px from `md` (sm 32px). Segmented tabs 32px.
+- **Filters sit right above their data:** tabs, search, campaign and date pickers go directly
+  over the cards or list they control, 16px apart (`FILTER_GAP` in `page-header.tsx`), left or
+  right as suits the page, never floating apart. When filters live in the header, pass them as
+  `PageHeader`'s `aside`: on the right, level with the bottom of the title block, dropping below
+  it on narrow screens. `PinnedToolbar` keeps its padding only for covering scrolled content, so it
+  adds no extra space. Page actions (New campaign, Export) go in the top bar via `HeaderAction`.
 - Hover: rows and ghost buttons take the `default` fill; tabs fade to 70%.
 - **Motion is subtle only:** springy popovers and dialogs, smooth layout shifts (sliding
   tab pill, tab-bar indicator), buttons press slightly. No decorative animation. Respect
