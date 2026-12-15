@@ -12,6 +12,7 @@ import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
 import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { SampleNotice } from "@/components/app/sample-notice";
+import { UserAvatar } from "@/components/app/user-avatar";
 import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
 import { AreaChart } from "@/components/goodui/area-chart";
 import { DonutChart } from "@/components/goodui/donut-chart";
@@ -154,7 +155,6 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   <StatTile
                     size="md"
                     backdrop={<Percent />}
-                    backdropColor="text-viz-orange"
                     label="eCPM"
                     info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
                     value={s.ecpmCents === null ? null : s.ecpmCents / 100}
@@ -505,8 +505,6 @@ export function Cover({ hue }: { hue: number }) {
   return <span aria-hidden className="h-11 w-8 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(160deg, hsl(${hue} 55% 30%), hsl(${hue + 30} 65% 55%))` }} />;
 }
 
-const AVATAR_TONES = ["bg-viz-blue", "bg-viz-pink", "bg-viz-violet", "bg-viz-orange", "bg-success"];
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 /** Top creators as a ranked bar list: who brought the views, and at what cost and engagement. */
 function TopCreators({ data }: { data: AnalyticsPageData }) {
@@ -534,11 +532,9 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
         )}
       </header>
       <ol className="flex flex-col gap-1">
-        {rows.map((c, i) => (
+        {rows.map((c) => (
           <li key={c.handle} className="flex items-center gap-3 rounded-inner px-1 py-2">
-            <span aria-hidden className={cn("flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white", AVATAR_TONES[i % AVATAR_TONES.length])}>
-              {initials(c.name)}
-            </span>
+            <UserAvatar user={{ name: c.handle }} className="size-9" />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="flex items-baseline justify-between gap-3">
                 <span className="truncate text-small font-medium">
@@ -547,7 +543,7 @@ function TopCreators({ data }: { data: AnalyticsPageData }) {
                 <span className="shrink-0 text-small font-semibold tabular-nums">{formatCompact(c.views)}</span>
               </span>
               <span className="h-1.5 overflow-hidden rounded-full bg-default">
-                <span className={cn("block h-full rounded-full", AVATAR_TONES[i % AVATAR_TONES.length])} style={{ width: `${Math.max(2, (c.views / top) * 100)}%` }} />
+                <span className="block h-full rounded-full bg-viz-blue" style={{ width: `${Math.max(2, (c.views / top) * 100)}%` }} />
               </span>
             </span>
           </li>
