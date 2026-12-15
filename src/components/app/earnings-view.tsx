@@ -1,25 +1,32 @@
 "use client";
 
-import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { parseAsArrayOf, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IconTile } from "@/components/app/icon-tile";
-import { StickyTabs } from "@/components/app/header-action";
+import { DateRangePicker } from "@/components/app/date-range-picker";
+import { FILTER_GAP } from "@/components/app/page-header";
 import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { usePayoutSetup, WithdrawSheet, type PayoutSetup } from "@/components/app/withdraw-sheet";
-import { Bank, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Wallet } from "@/components/icons";
+import { Bank, Calendar, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDay, formatNGN, formatUSD } from "@/lib/format";
 import type { Clip, EarningRound, PayoutAccount, Withdrawal } from "@/lib/sample-data";
 import { getSampleCampaign } from "@/lib/sample-data";
+import { creatorAnalytics } from "@/lib/creator-analytics";
+import { dayKey, type RangePreset } from "@/lib/date-range";
+import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
 import { cn } from "@/lib/utils";
 
 export type EarningsTab = "unlocking" | "withdrawals";
+const STEPS = ["unlocking", "on-the-way", "paid"] as const;
+type Step = (typeof STEPS)[number];
+/** Money is yellow (DESIGN.md: colours carry meaning). */
+const MONEY = "text-brand-800 dark:text-viz-money";
 
 const day = (d: Date) => formatDay(d, "UTC");
 // "8 Nov": short dates for round ranges.
@@ -59,9 +66,18 @@ export function EarningsView({
 }) {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [setup] = usePayoutSetup(identityVerified, account, first);
-  // The tab lives in the web address (?tab=withdrawals), so Back and reload keep it.
-  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["unlocking", "withdrawals"] as const).withDefault(initialTab));
-  const withdrawnCents = withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + w.amountCents, 0);
+  // What's open and which dates live in the web address, so Back and reload keep them.
+  // ?tab=withdrawals (links from emails) opens straight onto Paid.
+  const [{ open, ...dates }, setView] = useQueryStates(
+    { open: parseAsArrayOf(parseAsStringLiteral(STEPS)).withDefault(initialTab === "withdrawals" ? ["paid"] : ["unlocking"]), ...rangeParams("all") },
+    { history: "replace" },
+  );
+  const setDates = (d: { range: RangePreset | null; from: string | null; to: string | null }) => setView(d);
+  const toggle = (step: Step) => setView({ open: open.includes(step) ? open.filter((x) => x !== step) : [...open, step] });
+  const today = dayKey(now);
+  const span = rangeDays(dates, today);
+  // Earned in a period: approved clips, the same day-by-day numbers as Analytics.
+  const earnedIn = (range: RangePreset) => creatorAnalytics(clips, { range, from: null, to: null, platforms: null }, today).summary.earnedCents;
 
   // Clips with money still to come first, soonest unlock first.
   const byClip = clips
@@ -71,6 +87,17 @@ export function EarningsView({
       const next = (x: typeof a) => Math.min(...x.rounds.filter((r) => r.state !== "settled").map((r) => r.availableOn.getTime()), Infinity);
       return next(a) - next(b);
     });
+
+  const unlocking = byClip
+    .map((c) => ({ ...c, rounds: c.rounds.filter((r) => r.state !== "settled" && inRange(dayKey(r.startsAt), span)) }))
+    .filter((c) => c.rounds.length > 0);
+  const unlockingCents = unlocking.reduce((t, c) => t + c.rounds.reduce((u, r) => u + r.amountCents, 0), 0);
+  const inDates = withdrawals.filter((w) => inRange(dayKey(w.requestedAt), span));
+  const onTheWay = inDates.filter((w) => w.status === "requested" || w.status === "sent");
+  // A failed withdrawal is back in the balance: not on its way anywhere, so it sits above the steps.
+  const failed = inDates.filter((w) => w.status === "failed");
+  const paid = inDates.filter((w) => w.status === "paid");
+  const sum = (list: Withdrawal[]) => list.reduce((t, w) => t + w.amountCents, 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,62 +111,58 @@ export function EarningsView({
           </Button>
         }
       >
+        {/* What you earned lately (approved clips): all money, so all money yellow. */}
         <StatTiles>
-          <StatTile
-            icon={<Timer />}
-            label="Pending"
-            value={summary.pendingCents / 100}
-            format={DOLLARS}
-          />
-          <StatTile icon={<Bank />} label="On its way" value={summary.inTransitCents / 100} format={DOLLARS} />
-          <StatTile icon={<CheckCircle />} label="Withdrawn" value={withdrawnCents / 100} format={DOLLARS} />
-          <StatTile icon={<Wallet />} label="Earned" value={summary.lifetimeCents / 100} format={DOLLARS} />
+          <StatTile backdrop={<Timer />} backdropColor={MONEY} label="Today" value={earnedIn("today") / 100} format={DOLLARS} />
+          <StatTile backdrop={<Calendar />} backdropColor={MONEY} label="This week" value={earnedIn("7d") / 100} format={DOLLARS} />
+          <StatTile backdrop={<Calendar />} backdropColor={MONEY} label="This month" value={earnedIn("this-month") / 100} format={DOLLARS} />
+          <StatTile backdrop={<Wallet />} backdropColor={MONEY} label="Lifetime" value={summary.lifetimeCents / 100} format={DOLLARS} />
         </StatTiles>
       </MoneyHero>
 
 
-      {/* Two tabs instead of one long strip: what's coming, and money already sent out. */}
-      <div className="flex flex-col gap-4">
-        <StickyTabs>
-        <Tabs value={tab} onValueChange={(v) => setTab(v as EarningsTab)}>
-          <TabsList aria-label="Earnings">
-            <TabsTrigger value="unlocking">
-              <LoadingText>Unlocking</LoadingText>
-              <LoadingText data-count>{byClip.filter((c) => c.rounds.some((r) => r.state !== "settled")).length}</LoadingText>
-            </TabsTrigger>
-            <TabsTrigger value="withdrawals">
-              <LoadingText>Withdrawals</LoadingText>
-              <LoadingText data-count>{withdrawals.length}</LoadingText>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </StickyTabs>
-
-        {tab === "unlocking" ? (
-          <section aria-label="When your money unlocks" className="flex flex-col gap-3">
-            <LoadingText as="p" className="text-small text-muted">
-              Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
-            </LoadingText>
-            <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {byClip.map(({ clip, rounds: clipRounds }) => (
-                <li key={clip.id} className="min-w-0">
-                  <ClipRounds clip={clip} rounds={clipRounds} now={now} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
-            {/* Phones: the account comes first, so where the money goes is never buried. */}
-            <div className="lg:order-2">
-              <PayoutAccountCard account={account} bank={setup.bank} now={now} />
-            </div>
-            <div className="lg:order-1">
-              <Withdrawals withdrawals={withdrawals} />
-            </div>
-          </div>
-        )}
-      </div>
+      {/* Where your money is, in order: still unlocking, on its way to your bank, paid. The dates
+          above the steps filter what they list (rounds by start, withdrawals by request). */}
+      <section aria-label="Your money" className={cn("flex flex-col", FILTER_GAP)}>
+        <div className="flex justify-end">
+          <DateRangePicker compare={false} today={today} value={{ ...dates, compare: "off" }} onChange={(v) => setDates({ range: v.range === "all" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null })} />
+        </div>
+        {failed.length > 0 && <WithdrawalList withdrawals={failed} />}
+        <ol className="flex flex-col">
+          <TimelineStep
+            label="Unlocking"
+            count={unlocking.length}
+            totalLabel="Still counting"
+            totalCents={unlockingCents}
+            open={open.includes("unlocking")}
+            onToggle={() => toggle("unlocking")}
+          >
+            {unlocking.length === 0 ? (
+              <Quiet>Nothing unlocking in these dates.</Quiet>
+            ) : (
+              <>
+                <LoadingText as="p" className="text-small text-muted">
+                  Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
+                </LoadingText>
+                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                  {unlocking.map(({ clip, rounds: clipRounds }) => (
+                    <li key={clip.id} className="min-w-0">
+                      <ClipRounds clip={clip} rounds={clipRounds} now={now} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </TimelineStep>
+          <TimelineStep label="On the way" count={onTheWay.length} totalLabel="Total" totalCents={sum(onTheWay)} open={open.includes("on-the-way")} onToggle={() => toggle("on-the-way")}>
+            {onTheWay.length === 0 ? <Quiet>Nothing on its way.</Quiet> : <WithdrawalList withdrawals={onTheWay} />}
+          </TimelineStep>
+          <TimelineStep label="Paid" count={paid.length} totalLabel="Total" totalCents={sum(paid)} open={open.includes("paid")} onToggle={() => toggle("paid")} last>
+            {paid.length === 0 ? <Quiet>No payouts in these dates.</Quiet> : <WithdrawalList withdrawals={paid} />}
+          </TimelineStep>
+        </ol>
+        <PayoutAccountCard account={account} bank={setup.bank} now={now} />
+      </section>
 
       <WithdrawSheet
         open={withdrawOpen}
@@ -248,14 +271,59 @@ const WITHDRAWAL_STATUS = {
   failed: { label: "Failed", variant: "destructive" },
 } as const;
 
-function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
+/**
+ * One step of the money timeline: a dot on the line, its name and count, the total on the right, and
+ * what's in it when open (the whole header is the toggle).
+ */
+function TimelineStep({
+  label,
+  count,
+  totalLabel,
+  totalCents,
+  open,
+  onToggle,
+  last,
+  children,
+}: {
+  label: string;
+  count: number;
+  totalLabel: string;
+  totalCents: number;
+  open: boolean;
+  onToggle: () => void;
+  last?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4">
-      <h2 className="text-subhead leading-6 font-semibold ">Withdrawals</h2>
-      {withdrawals.length === 0 ? (
-        <p className="text-small text-muted">Your withdrawals will show up here.</p>
-      ) : (
-        <ul className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
+    <li className="relative flex gap-3">
+      {/* The line joining the steps, through their dots. */}
+      <span aria-hidden className="flex w-3 shrink-0 flex-col items-center pt-4">
+        <span className="size-2.5 shrink-0 rounded-full bg-foreground" />
+        {!last && <span className="w-px flex-1 bg-separator" />}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 pb-5">
+        <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2 rounded-inner text-left outline-none focus-visible:ring-2 focus-visible:ring-focus/50">
+          <LoadingText className="text-body font-semibold">{label}</LoadingText>
+          <LoadingText className="text-body text-muted tabular-nums">({count})</LoadingText>
+          <ChevronRight className={cn("size-4 text-muted transition-transform", open && "rotate-90")} />
+          <LoadingText className="ml-auto text-small text-muted tabular-nums">
+            {totalLabel}: <span className="font-semibold text-foreground">{formatUSD(totalCents)}</span>
+          </LoadingText>
+        </button>
+        {open && children}
+      </div>
+    </li>
+  );
+}
+
+function Quiet({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-card bg-surface px-4 py-6 text-center text-small text-muted">{children}</p>;
+}
+
+/** Withdrawals as rows: amount, naira and date, their state, and Try again on a failed one. */
+function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
+  return (
+        <ul className="divide-y divide-separator rounded-card bg-surface">
           {withdrawals.map((w) => {
             const status = WITHDRAWAL_STATUS[w.status];
             return (
@@ -287,8 +355,6 @@ function Withdrawals({ withdrawals }: { withdrawals: Withdrawal[] }) {
             );
           })}
         </ul>
-      )}
-    </section>
   );
 }
 
