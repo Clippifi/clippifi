@@ -1,69 +1,50 @@
 import Link from "next/link";
-import { BudgetMeter } from "@/components/app/budget-meter";
-import { LoadingImage, LoadingText } from "@/components/app/loadable";
+import { Progress } from "@/components/animate-ui/components/radix/progress";
 import { CampaignBanner } from "@/components/app/campaign-banner";
+import { LoadingImage, LoadingText } from "@/components/app/loadable";
 import { PlatformIcons } from "@/components/app/platform-icons";
-import { Clapperboard, Eye } from "@/components/icons";
-import { bestRateCents, ratesDiffer } from "@/lib/campaign-math";
-import { formatCompact, formatRate, formatUSD } from "@/lib/format";
+import { bestRateCents, budgetUsedPercent, ratesDiffer } from "@/lib/campaign-math";
+import { formatRate, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { Campaign } from "@/lib/sample-data";
+import { cn } from "@/lib/utils";
 
-// A campaign the creator joined, built like the brand's campaign card (BrandCampaignRow) so both
-// sides read the same: banner, what it pays, how its budget is going, then the creator's own
-// numbers and what they earned from it. The whole card opens the campaign.
-export function JoinedCampaignRow({ campaign, clips, views, earnedCents }: { campaign: Campaign; clips: number; views: number; earnedCents: number }) {
+// A campaign the creator joined, for creator Home's grid: a wide banner inside the shared card inset,
+// what it pays, its title, how much of its budget is used, and what this creator earned from it
+// (plain text: the only colour on a card is a status). The whole card opens the campaign.
+export function JoinedCampaignCard({ campaign, earnedCents }: { campaign: Campaign; earnedCents: number }) {
+  const pct = budgetUsedPercent(campaign);
   return (
-    <div className="@container/row">
-      <article className="relative flex flex-col gap-3 rounded-card bg-surface p-3 transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5 @xl/row:flex-row @xl/row:items-center @xl/row:gap-4">
-        <div className="shrink-0 @xl/row:w-40 @4xl/row:w-44">
-          <LoadingImage>
-            <CampaignBanner banner={campaign.banner} className="rounded-thumb" />
+    <article className="relative flex h-full flex-col gap-3 rounded-card bg-surface p-inset transition-transform duration-200 ease-out has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-focus/50 hover:-translate-y-0.5">
+      <LoadingImage className="rounded-media">
+        <CampaignBanner banner={campaign.banner} className="w-full rounded-media" />
+      </LoadingImage>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 px-2.5 pb-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <LoadingImage className="rounded-full">
+            <PlatformIcons platforms={campaign.platforms} />
           </LoadingImage>
+          <LoadingText className="truncate text-caption text-muted tabular-nums">
+            {campaign.brand.name} · {ratesDiffer(campaign) ? "up to " : ""}
+            {formatRate(bestRateCents(campaign), "short")}
+          </LoadingText>
         </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 @xl/row:px-0">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <LoadingImage className="rounded-full">
-              <PlatformIcons platforms={campaign.platforms} />
-            </LoadingImage>
-            <LoadingText className="text-caption text-muted tabular-nums">
-              {campaign.brand.name} · {ratesDiffer(campaign) ? "up to " : ""}
-              {formatRate(bestRateCents(campaign), "short")}
+        <Link href={`/c/campaigns/${campaign.id}`} data-card-link className="truncate text-subhead font-semibold outline-none after:absolute after:inset-0 after:rounded-card">
+          <LoadingText>{campaign.title}</LoadingText>
+        </Link>
+        <div className="mt-auto flex flex-col gap-2 pt-1">
+          <div className="flex items-baseline justify-between gap-3 text-small tabular-nums">
+            <LoadingText className="text-muted">
+              <span className="font-medium text-foreground">{formatUSDCompact(campaign.spentCents)}</span> of {formatUSDCompact(campaign.budgetCents)} used
+            </LoadingText>
+            <LoadingText className="text-muted">
+              Earned <span className={cn("font-semibold", earnedCents > 0 ? "text-foreground" : "text-muted")}>{formatUSD(earnedCents)}</span>
             </LoadingText>
           </div>
-          <Link
-            href={`/c/campaigns/${campaign.id}`}
-            data-card-link
-            className="truncate text-body font-medium outline-none after:absolute after:inset-0 after:rounded-card"
-          >
-            <LoadingText>{campaign.title}</LoadingText>
-          </Link>
-          <LoadingImage className="max-w-sm rounded-md">
-            <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} className="max-w-sm" />
+          <LoadingImage className="rounded-full">
+            <Progress tone="brand" value={pct > 0 ? Math.max(pct, 3) : 0} aria-label="Campaign budget used" />
           </LoadingImage>
         </div>
-
-        <div className="flex items-center justify-between gap-4 px-1 @xl/row:shrink-0 @xl/row:justify-end @xl/row:px-0">
-          <LoadingImage className="rounded-md">
-          <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
-            <div className="flex items-center gap-1 [&_svg]:size-3.5">
-              <Clapperboard />
-              <dt className="sr-only">clips</dt>
-              <dd>{formatCompact(clips)}</dd>
-            </div>
-            <div className="flex items-center gap-1 [&_svg]:size-3.5">
-              <Eye />
-              <dt className="sr-only">views</dt>
-              <dd>{formatCompact(views)}</dd>
-            </div>
-          </dl>
-          </LoadingImage>
-          <p className="ml-auto text-right">
-            <LoadingText className="block text-fine text-muted">Earned</LoadingText>
-            <LoadingText className="text-body font-semibold text-success-soft-foreground tabular-nums">{formatUSD(earnedCents)}</LoadingText>
-          </p>
-        </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { PinnedToolbar } from "@/components/app/header-action";
-import { parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
+import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo, useState } from "react";
 import { CampaignCard, CampaignRow } from "@/components/app/campaign-card";
 import { EmptyState } from "@/components/app/empty-state";
@@ -33,6 +33,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
       type: parseAsStringLiteral(["all", "clipping", "ugc", "sound", "logo"] as const).withDefault(DEFAULT_FILTERS.type as "all"),
       platform: parseAsStringLiteral(["any", "tiktok", "instagram", "youtube"] as const).withDefault(DEFAULT_FILTERS.platform as "any"),
       sort: parseAsStringLiteral(["recommended", "rate", "money", "newest"] as const).withDefault(DEFAULT_FILTERS.sort),
+      joined: parseAsBoolean.withDefault(false),
     },
     { history: "replace" },
   );
@@ -47,6 +48,7 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
     const rateOf = (c: Campaign) => (platform === "any" ? bestRateCents(c) : (creatorRateFor(c, platform)?.rateCents ?? 0));
     const matching = open.filter(
       (c) =>
+        (!filters.joined || c.joined) &&
         (type === "all" || c.types.includes(type)) &&
         (platform === "any" || c.platforms.includes(platform)) &&
         (!q || `${c.title} ${c.brand.name} ${c.brief}`.toLowerCase().includes(q)),

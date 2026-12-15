@@ -10,9 +10,10 @@ import type { CampaignType, Platform } from "@/lib/sample-data";
 export type TypeFilter = "all" | CampaignType;
 export type PlatformFilter = "any" | Platform;
 export type SortOrder = "recommended" | "rate" | "money" | "newest";
-export type DiscoverFilters = { type: TypeFilter; platform: PlatformFilter; sort: SortOrder };
+/** `joined`: only campaigns you joined (creator Home's "See all"). */
+export type DiscoverFilters = { type: TypeFilter; platform: PlatformFilter; sort: SortOrder; joined: boolean };
 
-export const DEFAULT_FILTERS: DiscoverFilters = { type: "all", platform: "any", sort: "recommended" };
+export const DEFAULT_FILTERS: DiscoverFilters = { type: "all", platform: "any", sort: "recommended", joined: false };
 
 export const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -42,6 +43,7 @@ export function activeFilterChips(filters: DiscoverFilters) {
   if (filters.type !== "all") chips.push({ key: "type", label: label(TYPE_OPTIONS, filters.type) });
   if (filters.platform !== "any") chips.push({ key: "platform", label: label(PLATFORM_OPTIONS, filters.platform) });
   if (filters.sort !== "recommended") chips.push({ key: "sort", label: label(SORT_OPTIONS, filters.sort) });
+  if (filters.joined) chips.push({ key: "joined", label: "Joined" });
   return chips;
 }
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconTile } from "@/components/app/icon-tile";
-import { TikTokIcon } from "@/components/app/platform-icons";
-import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
+import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
+import { EmptyState } from "@/components/app/empty-state";
+import { SetupChecklist } from "@/components/app/setup-checklist";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
@@ -28,7 +28,8 @@ export default async function HomePage() {
   const { user } = await requireSession();
   const tiktok = await getTikTokAccount(user.id);
   const firstName = user.name?.split(" ")[0];
-  const joined = sampleCampaigns.filter((c) => c.joined).slice(0, 3);
+  const joinedAll = sampleCampaigns.filter((c) => c.joined);
+  const joined = joinedAll.slice(0, 4);
 
   return (
     <>
@@ -40,23 +41,16 @@ export default async function HomePage() {
         <SampleNotice />
       </div>
 
-      {!tiktok && (
-        <section className="flex items-center gap-3 rounded-card bg-surface p-4 sm:gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-          <IconTile className="bg-[#161616] text-white">
-            <TikTokIcon />
-          </IconTile>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-subhead leading-6 font-semibold ">Connect your TikTok to start earning</h2>
-          </div>
-          </div>
-          <Button variant="brand" asChild>
-            <Link href="/c/connections">
-              Connect TikTok
-            </Link>
-          </Button>
-        </section>
-      )}
+      {/* The steps to a first payout, from the same data as the rest of Home: the TikTok link is
+          real; joins and clips are sample data until the engine stores them (E2/E3). */}
+      <SetupChecklist
+        steps={[
+          { label: "Create your account", helper: "You're signed in.", done: true },
+          { label: "Connect your social accounts", helper: "Link the TikTok you post from.", done: Boolean(tiktok), action: { href: "/c/connections", label: "Connect TikTok" } },
+          { label: "Join a campaign", helper: "Pick one on Discover.", done: joinedAll.length > 0, action: { href: "/c/campaigns", label: "Find a campaign" } },
+          { label: "Submit your first clip", helper: "Post on TikTok, then submit it within 30 minutes.", done: sampleClips.length > 0, action: { href: "/c/submit", label: "Submit a clip" } },
+        ]}
+      />
 
       <MoneyHero
         label="Lifetime earned"
@@ -80,21 +74,27 @@ export default async function HomePage() {
       </MoneyHero>
 
       <section className="flex flex-col gap-3">
-        <SectionTitle title="Your campaigns" href="/c/campaigns" linkLabel="See all" />
-        <div className="flex flex-col gap-3">
-          {joined.map((c) => {
-            const clips = sampleClips.filter((clip) => clip.campaignId === c.id);
-            return (
-              <JoinedCampaignRow
-                key={c.id}
-                campaign={c}
-                clips={clips.length}
-                views={clips.reduce((s, clip) => s + clip.views, 0)}
-                earnedCents={clips.reduce((s, clip) => s + clip.earnedCents, 0)}
-              />
-            );
-          })}
-        </div>
+        <SectionTitle title="Your campaigns" href="/c/campaigns?joined=true" linkLabel="See all" />
+        {joined.length === 0 ? (
+          <div className="rounded-card bg-surface">
+            <EmptyState
+              icon={<Megaphone />}
+              title="No campaigns yet"
+              description="Campaigns you join show here, with what you've earned from each."
+              action={
+                <Button asChild>
+                  <Link href="/c/campaigns">Find a campaign</Link>
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {joined.map((c) => (
+              <JoinedCampaignCard key={c.id} campaign={c} earnedCents={sampleClips.filter((clip) => clip.campaignId === c.id).reduce((s, clip) => s + clip.earnedCents, 0)} />
+            ))}
+          </div>
+        )}
       </section>
 
     </>

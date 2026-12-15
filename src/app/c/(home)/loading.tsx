@@ -1,7 +1,6 @@
-import { IconTile } from "@/components/app/icon-tile";
-import { TikTokIcon } from "@/components/app/platform-icons";
-import { JoinedCampaignRow } from "@/components/app/joined-campaign-row";
-import { LoadingButton, LoadingImage, LoadingProvider, LoadingText } from "@/components/app/loadable";
+import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
+import { SetupChecklist } from "@/components/app/setup-checklist";
+import { LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
@@ -22,25 +21,14 @@ export default function Loading() {
           <SampleNotice />
         </div>
 
-        <section className="flex items-center gap-3 rounded-card bg-surface p-4 sm:gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-            <LoadingImage className="rounded-xl">
-              <IconTile className="bg-[#161616] text-white">
-                <TikTokIcon />
-              </IconTile>
-            </LoadingImage>
-            <div className="min-w-0 flex-1">
-              <LoadingText as="h2" className="text-subhead leading-6 font-semibold">
-                Connect your TikTok to start earning
-              </LoadingText>
-            </div>
-          </div>
-          <LoadingButton>
-            <Button variant="brand">
-              Connect TikTok
-            </Button>
-          </LoadingButton>
-        </section>
+        <SetupChecklist
+          steps={[
+            { label: "Create your account", helper: "You're signed in.", done: true },
+            { label: "Connect your social accounts", helper: "Link the TikTok you post from.", done: false, action: { href: "/c/connections", label: "Connect TikTok" } },
+            { label: "Join a campaign", helper: "Pick one on Discover.", done: true },
+            { label: "Submit your first clip", helper: "Post on TikTok, then submit it within 30 minutes.", done: true },
+          ]}
+        />
 
         <MoneyHero
           label="Lifetime earned"
@@ -62,10 +50,10 @@ export default function Loading() {
         </MoneyHero>
 
         <section className="flex flex-col gap-3">
-          <SectionTitle title="Your campaigns" href="/c/campaigns" linkLabel="See all" />
-          <div className="flex flex-col gap-3">
+          <SectionTitle title="Your campaigns" href="/c/campaigns?joined=true" linkLabel="See all" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {PLACEHOLDER_JOINED.map((c) => (
-              <JoinedCampaignRow key={c.id} campaign={c} clips={4} views={151_200} earnedCents={22_295} />
+              <JoinedCampaignCard key={c.id} campaign={c} earnedCents={22_295} />
             ))}
           </div>
         </section>
