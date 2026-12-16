@@ -52,7 +52,7 @@ export default async function BrandHomePage() {
         Questions about a payment or a clip?{" "}
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
-          className="font-medium text-foreground underline-offset-4 hover:underline"
+          className="font-medium text-foreground hover:text-muted transition-colors"
         >
           Contact Clippifi
         </a>

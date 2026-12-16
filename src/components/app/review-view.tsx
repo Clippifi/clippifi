@@ -468,7 +468,7 @@ export function ReviewView({
         {status === "pending" && overdueOutside > 0 && (
           <p className="text-small text-muted">
             {overdueOutside} overdue {overdueOutside === 1 ? "clip is" : "clips are"} outside these dates.{" "}
-            <button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={() => setDates({ range: null, from: null, to: null })}>
+            <button type="button" className="font-medium text-foreground hover:text-muted transition-colors" onClick={() => setDates({ range: null, from: null, to: null })}>
               Show all time
             </button>
           </p>

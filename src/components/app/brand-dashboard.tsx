@@ -100,7 +100,7 @@ export function BrandDashboard({
         icon={<Analytics />}
         title="Performance"
         aside={
-          <Link href={`/b/analytics${rangeQuery ? `?${rangeQuery}` : ""}`} className="flex items-center gap-0.5 text-caption font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
+          <Link href={`/b/analytics${rangeQuery ? `?${rangeQuery}` : ""}`} className="flex items-center gap-0.5 text-caption font-medium text-muted hover:text-foreground transition-colors">
             <LoadingText>See analytics</LoadingText>
             <ChevronRight className="size-3.5" />
           </Link>
@@ -368,7 +368,7 @@ function Insights({ p, week, weekBefore }: { p: Perf; week: number; weekBefore: 
       icon: <Lightning />,
       text: (
         <>
-          <Link href={`/b/campaigns/${over.id}`} className="font-medium underline-offset-4 hover:underline">
+          <Link href={`/b/campaigns/${over.id}`} className="font-medium hover:text-muted transition-colors">
             {over.title}
           </Link>{" "}
           got {formatCompact(over.freeViews)} views it didn&apos;t pay for.

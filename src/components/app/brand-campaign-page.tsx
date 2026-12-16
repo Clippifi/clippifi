@@ -542,7 +542,7 @@ function RefundDialog({ open, data, onClose, onConfirm }: { open: boolean; data:
       {/* Where the money goes (PRODUCT.md 2026-12-08): Billing credit, after review. */}
       <p className="-mt-2 text-small text-muted">
         Comes to your credit in{" "}
-        <Link href="/b/billing" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href="/b/billing" className="font-medium text-foreground hover:text-muted transition-colors">
           Billing
         </Link>{" "}
         after review, within 5 business days.

@@ -32,7 +32,7 @@ function buttonVariants({ variant = "default", size = "default", className }: { 
   return cn(
     heroButton({ variant: HERO_VARIANT[v], size: HERO_SIZE[s], isIconOnly: s.startsWith("icon") }),
     v === "brand" && BRAND,
-    v === "link" && "h-auto px-0 [--button-bg-hover:transparent] underline-offset-4 hover:underline",
+    v === "link" && "h-auto px-0 [--button-bg-hover:transparent] transition-opacity hover:opacity-70",
     s === "xs" && "h-7 gap-1 px-2.5 text-xs md:h-7",
     s === "icon-xs" && "size-7 md:size-7",
     "disabled:pointer-events-none",

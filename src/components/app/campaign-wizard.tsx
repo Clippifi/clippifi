@@ -323,7 +323,7 @@ function Wizard({
               <span className="min-w-0">
                 Unfinished campaign: <span className="font-medium">{other.saved.draft.name.trim() || "Untitled"}</span>
               </span>
-              <Link href={`/b/campaigns/new?draft=${encodeURIComponent(other.id)}`} className="tap-target font-medium underline-offset-4 hover:underline">
+              <Link href={`/b/campaigns/new?draft=${encodeURIComponent(other.id)}`} className="tap-target font-medium hover:text-muted transition-colors">
                 Continue it
               </Link>
             </div>

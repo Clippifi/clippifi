@@ -356,7 +356,7 @@ function Summary({ to, quote }: { to: string; quote: QuoteState }) {
             {quote.state === "ready" && quote.quote ? (
               formatNGN(quote.quote.naira)
             ) : quote.state === "error" ? (
-              <button type="button" onClick={quote.retry} className="text-small font-medium text-danger underline-offset-4 hover:underline">
+              <button type="button" onClick={quote.retry} className="text-small font-medium text-danger hover:text-danger/75 transition-colors">
                 Couldn&apos;t get the rate. Try again.
               </button>
             ) : (
@@ -513,7 +513,7 @@ function BankPanel({
           {name && !own && (
             <p className="text-small text-danger">
               Use a bank account in your name.{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted underline-offset-4 hover:underline">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted hover:text-foreground transition-colors">
                 Contact Clippifi
               </a>
             </p>

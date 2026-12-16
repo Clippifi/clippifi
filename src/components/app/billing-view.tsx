@@ -141,7 +141,7 @@ export function BillingView({ today }: { today: string }) {
 
       <p className="text-caption text-muted">
         Questions about a payment?{" "}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground hover:text-muted transition-colors">
           Contact Clippifi
         </a>
       </p>

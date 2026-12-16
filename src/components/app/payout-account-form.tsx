@@ -158,7 +158,7 @@ export function PayoutAccountForm({
         {resolved && !own && (
           <p className="text-small text-danger" role="status">
             Use a bank account in your name.{" "}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted underline-offset-4 hover:underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-muted hover:text-foreground transition-colors">
               Contact Clippifi
             </a>
           </p>

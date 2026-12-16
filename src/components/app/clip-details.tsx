@@ -94,7 +94,7 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
       closeButton
       wide
       footer={
-        <Link href={`/c/campaigns/${clip.campaignId}`} className="flex items-center gap-1 text-small font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
+        <Link href={`/c/campaigns/${clip.campaignId}`} className="flex items-center gap-1 text-small font-medium text-muted hover:text-foreground transition-colors">
           View campaign
           <ArrowRight className="size-4" />
         </Link>

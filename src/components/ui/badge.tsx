@@ -28,7 +28,7 @@ function badgeVariants({ variant = "secondary" }: { variant?: Variant | null } =
     v === "brand" && "[--chip-bg:var(--brand)] [--chip-fg:var(--brand-foreground)]",
     v === "info" && "[--chip-bg:var(--info-soft)] [--chip-fg:var(--info-soft-foreground)]",
     v === "outline" && "shadow-field bg-surface",
-    v === "link" && "underline-offset-4 hover:underline",
+    v === "link" && "transition-opacity hover:opacity-70",
   )
 }
 

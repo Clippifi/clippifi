@@ -654,7 +654,7 @@ function ByCampaign({ rows }: { rows: NonNullable<AnalyticsPageData["byCampaign"
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2.5 sm:px-5">
-                  <Link href={`/b/campaigns/${r.id}`} className="font-medium underline-offset-4 hover:underline">
+                  <Link href={`/b/campaigns/${r.id}`} className="font-medium hover:text-muted transition-colors">
                     {r.title}
                   </Link>
                   {r.status === "ended" && <span className="ms-2 text-caption text-muted">Ended</span>}

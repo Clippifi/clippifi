@@ -225,7 +225,7 @@ function RoundRow({ clip, round, now, onOpen }: { clip: Clip; round: EarningRoun
 
 /** When a round unlocks, or what unblocks it. */
 function RoundNext({ round, onOpen }: { round: EarningRound; onOpen: () => void }) {
-  const link = "inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-4 hover:underline [&_svg]:size-3.5";
+  const link = "inline-flex items-center gap-0.5 font-medium text-foreground hover:text-muted [&_svg]:size-3.5 transition-colors";
   if (round.state === "waiting" && round.blockedReason === "Reconnect TikTok") {
     return (
       <Link href="/c/connections" className={link}>
