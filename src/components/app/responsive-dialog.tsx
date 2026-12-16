@@ -16,6 +16,7 @@ export function ResponsiveDialog({
   children,
   footer,
   closeButton = false,
+  wide = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -25,6 +26,8 @@ export function ResponsiveDialog({
   footer?: React.ReactNode;
   /** A close (×) button in the header, for read-only popups with no Cancel in the footer. */
   closeButton?: boolean;
+  /** A little wider (32rem) for read-only detail popups with three-column rows. */
+  wide?: boolean;
 }) {
   const isMobile = useIsMobile();
 
@@ -52,7 +55,7 @@ export function ResponsiveDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={closeButton} className="sm:max-w-md">
+      <DialogContent showCloseButton={closeButton} className={wide ? "sm:max-w-lg" : "sm:max-w-md"}>
         <DialogHeader>
           <DialogTitle className="text-base font-medium">{title}</DialogTitle>
           {description && <DialogDescription className="text-body leading-[1.375rem]">{description}</DialogDescription>}

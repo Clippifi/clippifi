@@ -175,6 +175,7 @@ export const Warning = make(G.TriangleExclamation, "Warning", G.TriangleExclamat
 export const ArrowLeft = make(G.ArrowLeft, "ArrowLeft");
 export const ArrowRight = make(G.ArrowRight, "ArrowRight");
 export const Check = make(G.Check, "Check");
+export const Globe = make(G.Globe, "Globe");
 export const ChevronDown = make(G.ChevronDown, "ChevronDown");
 export const ChevronLeft = make(G.ChevronLeft, "ChevronLeft");
 export const ChevronRight = make(G.ChevronRight, "ChevronRight");

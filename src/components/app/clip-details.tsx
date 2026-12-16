@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { toast } from "sonner";
 import { Progress } from "@/components/animate-ui/components/radix/progress";
-import { BrandMark } from "@/components/app/campaign-card";
 import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { TikTokIcon, InstagramIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
-import { CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Warning } from "@/components/icons";
+import { ArrowRight, Check, CheckCircle, ErrorCircle, Globe, Timer, Warning } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { creatorRateFor, viewsToCap } from "@/lib/campaign-math";
@@ -64,7 +63,8 @@ export function RoundStatePill({ round, now, withDate = true }: { round: Earning
 }
 
 const span = (r: EarningRound) => `${formatDay(r.startsAt, "UTC").replace(/^\w+ /, "")} – ${formatDay(r.endsAt, "UTC").replace(/^\w+ /, "")}`;
-const NEEDS_ACTION = new Set(["reconnect_tiktok", "clip_not_found", "rejected"]);
+// Rejected needs nothing from you (the earnings box already says it didn't earn).
+const NEEDS_ACTION = new Set(["reconnect_tiktok", "clip_not_found"]);
 const ENDED_UNPAID = new Set(["rejected", "removed_early", "finished"]);
 
 /**
@@ -85,7 +85,6 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
   const current = theirs.find((r) => r.state !== "settled") ?? theirs[0];
   const waiting = clip.status === "in_review";
   const needsAction = NEEDS_ACTION.has(clip.status);
-  const sampleClip = () => toast("Sample clip", { description: "Real clips play right here, in TikTok's own player." });
 
   return (
     <ResponsiveDialog
@@ -93,96 +92,74 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
       onOpenChange={(next) => !next && onClose()}
       title="Clip details"
       closeButton
+      wide
       footer={
         <Link href={`/c/campaigns/${clip.campaignId}`} className="flex items-center gap-1 text-small font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
           View campaign
-          <ChevronRight className="size-4" />
+          <ArrowRight className="size-4" />
         </Link>
       }
     >
-      {/* The clip: cover, brand and campaign, title, status, platform and age. */}
+      {/* The clip: cover, brand and campaign, title, then status, platform logo and age. */}
       <div className="flex gap-3">
-        <button type="button" onClick={sampleClip} aria-label="Play clip" className="shrink-0 rounded-thumb outline-none focus-visible:ring-2 focus-visible:ring-focus/50">
-          <ClipCover clip={clip} className="aspect-[9/16] w-16 rounded-thumb">
-            <Play className="size-5 opacity-90" />
-          </ClipCover>
-        </button>
+        <ClipCover clip={clip} className="aspect-[3/4] w-16 rounded-thumb" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="flex min-w-0 items-center gap-1.5 text-caption text-muted">
-            {campaign && <BrandMark hue={campaign.brand.hue} className="size-4 shrink-0" />}
-            <span className="truncate">
-              <span className="font-medium text-foreground">{campaign?.brand.name}</span>
-              {campaign && ` · ${campaign.title}`}
-            </span>
+          <p className="truncate text-small text-muted">
+            {campaign?.brand.name}
+            {campaign && ` · ${campaign.title}`}
           </p>
           <p className="line-clamp-2 text-body font-medium">{clip.title}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-2 text-caption text-muted">
+          <div className="flex flex-wrap items-center gap-2 text-small text-muted">
             <ClipStatusChip status={clip.status} />
-            <span className="flex items-center gap-1">
-              <Icon className="size-3.5" />
-              {PLATFORM_NAME[clip.platform]} · posted {formatAge(clip.postedAt, now)} ago
+            <span className="flex items-center gap-1.5">
+              <Icon className="size-4 text-foreground" aria-label={PLATFORM_NAME[clip.platform]} />
+              {formatAge(clip.postedAt, now)} ago
             </span>
           </div>
         </div>
       </div>
 
-      {/* How it's paid: views toward the max, the minimum, the terms and one plain sentence. */}
+      {/* Progress: views toward the max payout, the minimum, then the three terms. */}
       {terms && (
         <section aria-label="How you're paid" className="flex flex-col gap-3 rounded-inner border border-separator p-4">
           <div className="flex flex-col gap-2">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small tabular-nums">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3 tabular-nums">
               <span>
-                <span className="text-subhead font-semibold">{formatCount(clip.views)}</span> <span className="text-muted">views</span>
+                <span className="text-subhead font-semibold">{formatCompact(clip.views)}</span> <span className="text-small text-muted">views</span>
               </span>
-              <span className="text-muted">Max payout at {formatCompact(capViews)} views</span>
+              <span className="text-small text-muted">Max payout at {formatCompact(capViews)} views</span>
             </p>
             <Progress tone="brand" value={capViews > 0 ? Math.min(100, (clip.views / capViews) * 100) : 0} aria-label="Views toward the max payout" />
-            <p className={cn("text-small", passed ? "text-success-soft-foreground" : "text-muted")}>
+            <p className={cn("flex items-center gap-1.5 text-small", passed ? "text-success-soft-foreground" : "text-muted")}>
+              {passed && <Check className="size-4 shrink-0" />}
               {passed
                 ? `Passed the ${formatUSD(terms.minPayoutCents)} minimum at ${formatCount(minViews)} views`
                 : `${formatCount(minViews - clip.views)} more views to reach the ${formatUSD(terms.minPayoutCents)} minimum`}
             </p>
           </div>
-          <dl className="grid grid-cols-3 divide-x divide-separator rounded-inner bg-surface-secondary py-2.5">
+          <dl className="grid grid-cols-3 gap-3">
             <Term label="Per 1,000 views" value={formatUSD(terms.rateCents)} />
             <Term label="Min payout" value={formatUSD(terms.minPayoutCents)} />
             <Term label="Max payout" value={formatUSD(terms.maxPerClipCents)} />
           </dl>
-          <p className="text-small text-muted">
-            Once approved, this clip earns {formatUSD(terms.rateCents)} per 1,000 views. Payouts start at {formatCount(minViews)} views, then every view counts, up to{" "}
-            {formatCount(capViews)} views.
-          </p>
         </section>
       )}
 
-      {/* What it has earned, its round and when that money unlocks. */}
-      <section aria-label="Earnings" className="flex flex-col gap-2 rounded-inner bg-surface-secondary p-4">
+      {/* Earnings: earned so far, its round and dates, and when it unlocks. */}
+      <section aria-label="Earnings" className="rounded-inner bg-surface-secondary p-4">
         {clip.earnedCents > 0 ? (
-          <>
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-small text-muted">{waiting ? "Earned so far, waiting for approval" : "Earned so far"}</span>
-              <span className="text-subhead font-semibold tabular-nums">{formatUSD(clip.earnedCents)}</span>
-            </div>
-            {current && (
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small">
-                <span className="text-muted tabular-nums">
-                  Round {current.index} · {span(current)}
-                </span>
-                <span className="flex items-center gap-2">
-                  {current.state === "settled" ? (
-                    <span className="text-muted">Unlocked {formatDay(current.availableOn, "UTC")}</span>
-                  ) : current.state === "waiting" || current.state === "reversed" ? (
-                    <RoundStatePill round={current} now={now} />
-                  ) : (
-                    <span className="font-medium">Unlocks {formatDay(current.availableOn, "UTC")}</span>
-                  )}
-                </span>
-              </div>
-            )}
-          </>
+          <dl className="grid grid-cols-3 gap-3">
+            <Term label={waiting ? "Earned, waiting for approval" : "Earned so far"} value={formatUSD(clip.earnedCents)} />
+            {current && <Term label={span(current)} value={`Round ${current.index}`} />}
+            {current && <Term label={unlockLabel(current)} value={unlockValue(current)} />}
+          </dl>
         ) : (
           <p className="text-small text-muted">
-            {ENDED_UNPAID.has(clip.status) ? "This clip didn't earn anything." : "Your earnings for this clip will show here once it starts paying out."}
+            {clip.status === "rejected"
+              ? "The brand didn't accept this clip, so it didn't earn anything."
+              : ENDED_UNPAID.has(clip.status)
+                ? "This clip didn't earn anything."
+                : "Your earnings for this clip will show here once it starts paying out."}
           </p>
         )}
       </section>
@@ -214,31 +191,26 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
         </section>
       )}
 
-      {/* The rules that apply to this clip. */}
-      <section aria-label="Rules" className="flex flex-col gap-2">
-        <h3 className="text-small font-medium text-muted">Rules</h3>
-        <ul className="flex flex-col gap-1.5 text-small">
-          {(campaign?.rules ?? []).map((rule) => (
-            <li key={rule} className="flex items-start gap-2">
-              <CheckCircle className="mt-0.5 size-4 shrink-0 text-muted" />
-              {rule}
-            </li>
-          ))}
-          <li className="flex items-start gap-2">
-            <CheckCircle className="mt-0.5 size-4 shrink-0 text-muted" />
-            Keep the clip public until {formatDay(clip.keepLiveUntil, "UTC")}
-          </li>
-        </ul>
-      </section>
+      <p className="flex items-center gap-2 text-small text-muted">
+        <Globe className="size-4 shrink-0" />
+        Keep the clip public until {formatDay(clip.keepLiveUntil, "UTC")}
+      </p>
     </ResponsiveDialog>
   );
 }
 
+/** When a round's money unlocks, or why it's held. */
+const unlockValue = (r: EarningRound) =>
+  r.state === "waiting" ? "On hold" : r.state === "reversed" ? "Won't be paid" : formatDay(r.availableOn, "UTC");
+const unlockLabel = (r: EarningRound) =>
+  r.state === "settled" ? "Unlocked" : r.state === "waiting" ? (r.blockedReason ?? "Waiting") : r.state === "reversed" ? "Reversed" : "Unlocks";
+
+/** A number over its label, with a thin rule beside the label (terms and earnings rows). */
 function Term({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col items-center px-2 text-center">
-      <dd className="text-body font-semibold tabular-nums">{value}</dd>
-      <dt className="order-first text-caption text-muted">{label}</dt>
+    <div className="flex min-w-0 flex-col-reverse gap-1">
+      <dt className="border-l border-separator pl-2.5 text-small leading-snug text-muted">{label}</dt>
+      <dd className="text-subhead leading-snug font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
