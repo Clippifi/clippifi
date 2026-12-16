@@ -18,7 +18,8 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
-      <span className="mb-4 inline-flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground [&_svg]:size-7">
+      {/* Muted: an empty list is not a money or brand moment (yellow means money). */}
+      <span className="mb-4 inline-flex size-14 items-center justify-center rounded-full bg-surface-secondary text-muted [&_svg]:size-7">
         {icon}
       </span>
       <h3 className="text-subhead leading-6 font-semibold ">{title}</h3>

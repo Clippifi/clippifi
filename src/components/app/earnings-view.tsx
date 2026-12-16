@@ -5,18 +5,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { IconTile } from "@/components/app/icon-tile";
+import { ClipDetails, RoundStatePill } from "@/components/app/clip-details";
+import { EmptyState } from "@/components/app/empty-state";
 import { DateRangePicker } from "@/components/app/date-range-picker";
 import { FILTER_GAP } from "@/components/app/page-header";
-import { LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
+import { LoadingButton, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { usePayoutSetup, WithdrawSheet, type PayoutSetup } from "@/components/app/withdraw-sheet";
-import { Bank, Calendar, CheckCircle, ChevronRight, ErrorCircle, Play, Timer, Wallet } from "@/components/icons";
+import { Bank, Calendar, CheckCircle, ChevronRight, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDay, formatNGN, formatUSD } from "@/lib/format";
 import type { Clip, EarningRound, PayoutAccount, Withdrawal } from "@/lib/sample-data";
-import { getSampleCampaign } from "@/lib/sample-data";
 import { creatorAnalytics } from "@/lib/creator-analytics";
 import { dayKey, type RangePreset } from "@/lib/date-range";
 import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
@@ -88,14 +89,18 @@ export function EarningsView({
       return next(a) - next(b);
     });
 
-  const unlocking = byClip
-    .map((c) => ({ ...c, rounds: c.rounds.filter((r) => r.state !== "settled" && inRange(dayKey(r.startsAt), span)) }))
-    .filter((c) => c.rounds.length > 0);
-  const unlockingCents = unlocking.reduce((t, c) => t + c.rounds.reduce((u, r) => u + r.amountCents, 0), 0);
+  // Counting: every round not yet available, one money row each, soonest unlock first.
+  const counting = byClip
+    .flatMap(({ clip, rounds: rs }) => rs.filter((r) => r.state !== "settled" && inRange(dayKey(r.startsAt), span)).map((round) => ({ clip, round })))
+    .sort((a, b) => a.round.availableOn.getTime() - b.round.availableOn.getTime());
+  const countingCents = counting.reduce((t, c) => t + c.round.amountCents, 0);
+  const [openClipId, setOpenClipId] = useState<string | null>(null);
+  const openClip = clips.find((c) => c.id === openClipId);
   const inDates = withdrawals.filter((w) => inRange(dayKey(w.requestedAt), span));
   const onTheWay = inDates.filter((w) => w.status === "requested" || w.status === "sent");
-  // A failed withdrawal is back in the balance: not on its way anywhere, so it sits above the steps.
-  const failed = inDates.filter((w) => w.status === "failed");
+  // A failed withdrawal is back in the balance: not on its way anywhere, so it sits above the steps
+  // (whatever the dates: it needs you).
+  const failed = withdrawals.filter((w) => w.status === "failed");
   const paid = inDates.filter((w) => w.status === "paid");
   const sum = (list: Withdrawal[]) => list.reduce((t, w) => t + w.amountCents, 0);
 
@@ -121,48 +126,52 @@ export function EarningsView({
       </MoneyHero>
 
 
+      {/* A failed withdrawal is back in your balance: it sits right under it, with Try again. */}
+      {failed.length > 0 && <WithdrawalList withdrawals={failed} />}
+
       {/* Where your money is, in order: still unlocking, on its way to your bank, paid. The dates
           above the steps filter what they list (rounds by start, withdrawals by request). */}
-      <section aria-label="Your money" className={cn("flex flex-col", FILTER_GAP)}>
+      <section aria-label="Your money" className={cn("@container/money flex flex-col", FILTER_GAP)}>
         <div className="flex justify-end">
           <DateRangePicker compare={false} today={today} value={{ ...dates, compare: "off" }} onChange={(v) => setDates({ range: v.range === "all" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null })} />
         </div>
-        {failed.length > 0 && <WithdrawalList withdrawals={failed} />}
         <ol className="flex flex-col">
-          <TimelineStep
-            label="Unlocking"
-            count={unlocking.length}
-            totalLabel="Still counting"
-            totalCents={unlockingCents}
-            open={open.includes("unlocking")}
-            onToggle={() => toggle("unlocking")}
-          >
-            {unlocking.length === 0 ? (
-              <Quiet>Nothing unlocking in these dates.</Quiet>
+          <TimelineStep label="Counting" count={counting.length} totalLabel="Still counting" totalCents={countingCents} open={open.includes("unlocking")} onToggle={() => toggle("unlocking")}>
+            <LoadingText as="p" className="text-small text-muted">
+              Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
+            </LoadingText>
+            {counting.length === 0 ? (
+              <StepEmpty icon={<Timer />} title="Nothing counting yet" description="Rounds from your clips' views show here until they unlock." />
             ) : (
-              <>
-                <LoadingText as="p" className="text-small text-muted">
-                  Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
-                </LoadingText>
-                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                  {unlocking.map(({ clip, rounds: clipRounds }) => (
-                    <li key={clip.id} className="min-w-0">
-                      <ClipRounds clip={clip} rounds={clipRounds} now={now} />
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ul className="divide-y divide-separator rounded-card bg-surface">
+                {counting.map(({ clip, round }) => (
+                  <RoundRow key={round.id} clip={clip} round={round} now={now} onOpen={() => setOpenClipId(clip.id)} />
+                ))}
+              </ul>
             )}
           </TimelineStep>
           <TimelineStep label="On the way" count={onTheWay.length} totalLabel="Total" totalCents={sum(onTheWay)} open={open.includes("on-the-way")} onToggle={() => toggle("on-the-way")}>
-            {onTheWay.length === 0 ? <Quiet>Nothing on its way.</Quiet> : <WithdrawalList withdrawals={onTheWay} />}
+            <LoadingText as="p" className="text-small text-muted">
+              Money you withdrew waits here while the bank transfer clears.
+            </LoadingText>
+            {onTheWay.length === 0 ? (
+              <StepEmpty icon={<Bank />} title="Nothing on the way yet" description="When you withdraw, the transfer shows here until it reaches your bank." />
+            ) : (
+              <WithdrawalList withdrawals={onTheWay} />
+            )}
           </TimelineStep>
           <TimelineStep label="Paid" count={paid.length} totalLabel="Total" totalCents={sum(paid)} open={open.includes("paid")} onToggle={() => toggle("paid")} last>
-            {paid.length === 0 ? <Quiet>No payouts in these dates.</Quiet> : <WithdrawalList withdrawals={paid} />}
+            {paid.length === 0 ? (
+              <StepEmpty icon={<CheckCircle />} title="No payouts yet" description="Money that reached your bank shows here." />
+            ) : (
+              <WithdrawalList withdrawals={paid} />
+            )}
           </TimelineStep>
         </ol>
         <PayoutAccountCard account={account} bank={setup.bank} now={now} />
       </section>
+
+      {openClip && <ClipDetails clip={openClip} rounds={rounds} now={now} onClose={() => setOpenClipId(null)} />}
 
       <WithdrawSheet
         open={withdrawOpen}
@@ -182,86 +191,58 @@ export function EarningsView({
   );
 }
 
-function RoundState({ round, now }: { round: EarningRound; now: Date }) {
-  if (round.state === "settled") {
-    return (
-      <Badge variant="success">
-        <CheckCircle /> Available
-      </Badge>
-    );
-  }
-  if (round.state === "waiting") {
-    return (
-      <Badge variant="warning">
-        <Timer /> {round.blockedReason ?? "Waiting"}
-      </Badge>
-    );
-  }
-  if (round.state === "reversed") {
-    return (
-      <Badge variant="destructive">
-        <ErrorCircle /> Reversed
-      </Badge>
-    );
-  }
-  const counting = round.state === "accruing" && round.endsAt.getTime() > now.getTime();
+/**
+ * One round as a money row: the amount, its round and dates with the clip under them, its state,
+ * and when it unlocks (or, when it's held, what to do). The row opens the clip's details.
+ */
+function RoundRow({ clip, round, now, onOpen }: { clip: Clip; round: EarningRound; now: Date; onOpen: () => void }) {
   return (
-    <Badge variant={counting ? "info" : "secondary"}>
-      <Timer /> {counting ? "Counting" : "Unlocking"} · {day(round.availableOn)}
-    </Badge>
+    // Phones: amount and round on the first line, state and what's next under the round.
+    <li className="relative grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3.5 py-3 transition-colors hover:bg-surface-secondary/60 @2xl/money:grid-cols-[5rem_minmax(0,1fr)_auto_9rem]">
+      <LoadingText className={cn("text-body font-semibold tabular-nums", round.state === "reversed" && "text-muted line-through")}>{formatUSD(round.amountCents)}</LoadingText>
+      <div className="col-span-2 min-w-0 @2xl/money:col-span-1">
+        <button type="button" onClick={onOpen} className="block max-w-full text-left outline-none after:absolute after:inset-0 focus-visible:after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-focus/50">
+          <LoadingText className="block truncate text-small font-medium tabular-nums">
+            Round {round.index} · {short(round.startsAt)} – {short(round.endsAt)}
+          </LoadingText>
+          <LoadingText className="block truncate text-caption text-muted">{clip.title}</LoadingText>
+        </button>
+      </div>
+      {/* Phones: one wrapping line under the round. Wide: two cells of the row. */}
+      <div className="col-span-2 col-start-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 @2xl/money:contents">
+        <span className="whitespace-nowrap @2xl/money:justify-self-end">
+          <LoadingButton>
+            <RoundStatePill round={round} now={now} withDate={false} />
+          </LoadingButton>
+        </span>
+        <span className="relative z-10 text-small whitespace-nowrap @2xl/money:justify-self-end">
+          <RoundNext round={round} onOpen={onOpen} />
+        </span>
+      </div>
+    </li>
   );
 }
 
-function ClipRounds({ clip, rounds, now }: { clip: Clip; rounds: EarningRound[]; now: Date }) {
-  const campaign = getSampleCampaign(clip.campaignId);
-  return (
-    <div className="flex h-full flex-col gap-3 rounded-card bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <LoadingImage className="shrink-0 rounded-thumb">
-          <span
-            className="flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-thumb text-white"
-            style={{ backgroundImage: `linear-gradient(160deg, hsl(${clip.coverHue} 55% 45%), hsl(${clip.coverHue + 40} 60% 20%))` }}
-          >
-            <Play className="size-4" />
-          </span>
-        </LoadingImage>
-        <div className="min-w-0 flex-1">
-          <LoadingText as="p" className="truncate text-body font-medium">
-            {clip.title}
-          </LoadingText>
-          <LoadingText as="p" className="truncate text-caption text-muted">
-            {campaign?.brand.name}
-          </LoadingText>
-        </div>
-      </div>
-      <ol className="divide-y divide-separator rounded-inner bg-surface shadow-surface">
-        {rounds.map((round) => (
-          <li
-            key={round.id}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
-          >
-            <LoadingText className="min-w-0 text-caption text-muted tabular-nums">
-              <span className="font-medium text-foreground">Round {round.index}</span> · {short(round.startsAt)} – {short(round.endsAt)}
-            </LoadingText>
-            <LoadingText
-              className={cn(
-                "col-start-2 row-start-1 text-right text-body font-semibold tabular-nums sm:col-start-3 sm:w-20",
-                round.state === "reversed" && "text-muted line-through",
-              )}
-            >
-              {formatUSD(round.amountCents)}
-            </LoadingText>
-            {/* Phones: the state sits on its own line under the dates. */}
-            <span className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-              <LoadingButton>
-                <RoundState round={round} now={now} />
-              </LoadingButton>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+/** When a round unlocks, or what unblocks it. */
+function RoundNext({ round, onOpen }: { round: EarningRound; onOpen: () => void }) {
+  const link = "inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-4 hover:underline [&_svg]:size-3.5";
+  if (round.state === "waiting" && round.blockedReason === "Reconnect TikTok") {
+    return (
+      <Link href="/c/connections" className={link}>
+        Reconnect <ChevronRight />
+      </Link>
+    );
+  }
+  if (round.state === "waiting" && round.blockedReason === "Waiting for clip check") {
+    return (
+      <button type="button" onClick={onOpen} className={link}>
+        Check clip <ChevronRight />
+      </button>
+    );
+  }
+  if (round.state === "waiting") return <LoadingText className="text-muted">Held while we check</LoadingText>;
+  if (round.state === "reversed") return <LoadingText className="text-muted">Won&apos;t be paid</LoadingText>;
+  return <LoadingText className="text-muted tabular-nums">Unlocks {day(round.availableOn)}</LoadingText>;
 }
 
 const WITHDRAWAL_STATUS = {
@@ -316,8 +297,12 @@ function TimelineStep({
   );
 }
 
-function Quiet({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-card bg-surface px-4 py-6 text-center text-small text-muted">{children}</p>;
+function StepEmpty(props: { icon: React.ReactNode; title: string; description: string }) {
+  return (
+    <div className="rounded-card bg-surface">
+      <EmptyState {...props} className="py-8" />
+    </div>
+  );
 }
 
 /** Withdrawals as rows: amount, naira and date, their state, and Try again on a failed one. */
