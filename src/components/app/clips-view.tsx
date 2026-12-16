@@ -88,7 +88,7 @@ function ClipCard({ clip, onOpen }: { clip: Clip; onOpen: () => void }) {
   return (
     <article className="flex h-full flex-col gap-3 rounded-card bg-surface p-inset">
       <LoadingImage className="rounded-media">
-        <ClipCover clip={clip} className="aspect-[9/16] w-full rounded-media">
+        <ClipCover clip={clip} className="aspect-[9/14] w-full rounded-media">
           <span className="absolute top-2 left-2 max-w-[calc(100%-3rem)]">
             <ClipStatusChip status={clip.status} onCover />
           </span>
