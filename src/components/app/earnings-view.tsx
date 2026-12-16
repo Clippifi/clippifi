@@ -70,7 +70,7 @@ export function EarningsView({
   // What's open and which dates live in the web address, so Back and reload keep them.
   // ?tab=withdrawals (links from emails) opens straight onto Paid.
   const [{ open, ...dates }, setView] = useQueryStates(
-    { open: parseAsArrayOf(parseAsStringLiteral(STEPS)).withDefault(initialTab === "withdrawals" ? ["paid"] : ["unlocking"]), ...rangeParams("all") },
+    { open: parseAsArrayOf(parseAsStringLiteral(STEPS)).withDefault(initialTab === "withdrawals" ? ["paid"] : []), ...rangeParams("all") },
     { history: "replace" },
   );
   const setDates = (d: { range: RangePreset | null; from: string | null; to: string | null }) => setView(d);
