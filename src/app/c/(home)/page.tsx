@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
 import { EmptyState } from "@/components/app/empty-state";
-import { SetupChecklist } from "@/components/app/setup-checklist";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
@@ -18,7 +17,6 @@ import {
   sampleCreatorSummary as summary,
 } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
-import { getTikTokAccount } from "@/server/tiktok";
 import { simulateLoading } from "@/server/simulate-loading";
 
 export const metadata: Metadata = { title: "Home — Clippifi" };
@@ -26,7 +24,6 @@ export const metadata: Metadata = { title: "Home — Clippifi" };
 export default async function HomePage() {
   await simulateLoading();
   const { user } = await requireSession();
-  const tiktok = await getTikTokAccount(user.id);
   const firstName = user.name?.split(" ")[0];
   const joinedAll = sampleCampaigns.filter((c) => c.joined);
   const joined = joinedAll.slice(0, 4);
@@ -40,17 +37,6 @@ export default async function HomePage() {
         </h1>
         <SampleNotice />
       </div>
-
-      {/* The steps to a first payout, from the same data as the rest of Home: the TikTok link is
-          real; joins and clips are sample data until the engine stores them (E2/E3). */}
-      <SetupChecklist
-        steps={[
-          { label: "Create your account", helper: "You're signed in.", done: true },
-          { label: "Connect your social accounts", helper: "Link the TikTok you post from.", done: Boolean(tiktok), action: { href: "/c/connections", label: "Connect TikTok" } },
-          { label: "Join a campaign", helper: "Pick one on Discover.", done: joinedAll.length > 0, action: { href: "/c/campaigns", label: "Find a campaign" } },
-          { label: "Submit your first clip", helper: "Post on TikTok, then submit it within 30 minutes.", done: sampleClips.length > 0, action: { href: "/c/submit", label: "Submit a clip" } },
-        ]}
-      />
 
       <MoneyHero
         label="Lifetime earned"

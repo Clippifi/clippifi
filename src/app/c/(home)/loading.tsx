@@ -1,5 +1,4 @@
 import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
-import { SetupChecklist } from "@/components/app/setup-checklist";
 import { LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { SampleNotice } from "@/components/app/sample-notice";
@@ -20,15 +19,6 @@ export default function Loading() {
           </LoadingText>
           <SampleNotice />
         </div>
-
-        <SetupChecklist
-          steps={[
-            { label: "Create your account", helper: "You're signed in.", done: true },
-            { label: "Connect your social accounts", helper: "Link the TikTok you post from.", done: false, action: { href: "/c/connections", label: "Connect TikTok" } },
-            { label: "Join a campaign", helper: "Pick one on Discover.", done: true },
-            { label: "Submit your first clip", helper: "Post on TikTok, then submit it within 30 minutes.", done: true },
-          ]}
-        />
 
         <MoneyHero
           label="Lifetime earned"

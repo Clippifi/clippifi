@@ -10,6 +10,7 @@ export type SetupStep = { label: string; helper: string; done: boolean; action?:
  * success-tinted circle and muted text; open steps a helper line and their action on the right.
  * Gone once every step is done.
  */
+// Not shown until the engine stores joins and clips (E2/E3); then it goes back on creator Home.
 export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
   const doneCount = steps.filter((s) => s.done).length;
   if (doneCount === steps.length) return null;
