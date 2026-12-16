@@ -51,9 +51,6 @@
   --accent: var(--eclipse);
   --accent-foreground: var(--snow);
   --focus: color-mix(in oklab, var(--eclipse) 55%, transparent);
-  /* Page a step whiter than HeroUI's 0.97 (user, 2026-12-11): white cards keep their surface shadow,
-     and the grey inner boxes and fills stand out more against it. */
-  --background: oklch(0.985 0 0);
   /* Analytics colours (user, 2026-12-11: make the dashboard lively). One per metric, used only in
      charts and their tiles; money keeps the brand yellow. */
   --viz-blue: oklch(0.62 0.17 255);
@@ -82,6 +79,12 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--separator);
   --sidebar-ring: var(--focus);
+}
+
+:root:not(.dark) {
+  /* Page a step whiter than HeroUI's 0.97 (user, 2026-12-11): white cards keep their surface shadow,
+     and the grey inner boxes and fills stand out more against it. */
+  --background: oklch(0.985 0 0);
 }
 
 .dark {
