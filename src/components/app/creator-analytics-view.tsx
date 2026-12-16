@@ -142,9 +142,9 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
                 <Link href="/c/submissions">See all</Link>
               </Button>
             </header>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-0.5">
               {data.clips.slice(0, LIST).map((c) => (
-                <li key={c.id} className="flex items-center gap-3 rounded-inner px-1 py-2">
+                <li key={c.id} className="flex items-center gap-3 rounded-inner px-1 py-1.5">
                   <Cover hue={c.coverHue} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-small font-medium">{c.title}</span>
@@ -198,7 +198,7 @@ function OverTime({
         color={METRIC_COLOR[metric]}
         format={money ? DOLLARS : COMPACT}
         formatValue={(n) => (money ? formatUSD(Math.round(n * 100)) : formatCompact(n))}
-        height={260}
+        height={200}
         grain={false}
         controls={
           <>
