@@ -5,46 +5,46 @@ type Step = { icon: IconComponent; title: string; text: string };
 const creatorSteps: Step[] = [
   {
     icon: Clapperboard,
-    title: "Pick a campaign",
-    text: "Choose a brand and see what it pays.",
+    title: "Find a campaign",
+    text: "Browse brands looking for creators. No pitching, and no follower count needed.",
   },
   {
     icon: Upload,
-    title: "Post and submit",
-    text: "Post your clip, then submit the link within 30 minutes.",
+    title: "Post your clip",
+    text: "Make it your way, post it on your account, and send us the link.",
   },
   {
     icon: Eye,
-    title: "We count the views",
-    text: "Your clip earns on its views for 30 days.",
+    title: "Watch it earn",
+    text: "Every real view adds to your earnings. Follow them live in your dashboard.",
   },
   {
     icon: Wallet,
-    title: "Withdraw to your bank",
-    text: "Cash out from $5, straight to your bank.",
+    title: "Cash out",
+    text: "Withdraw what you've earned straight to your bank.",
   },
 ];
 
 const brandSteps: Step[] = [
   {
     icon: Megaphone,
-    title: "Write a brief",
-    text: "Set your rate and a budget from $100.",
+    title: "Launch a campaign",
+    text: "Tell creators what to make and what you'll pay for their views.",
   },
   {
     icon: ShieldCheck,
-    title: "Approve the clips",
-    text: "We check every clip. You approve the ones you like.",
+    title: "Pick the clips you like",
+    text: "Clips come in from creators ready to post for you. You approve the ones that fit.",
   },
   {
     icon: LinkIcon,
-    title: "Track the results",
-    text: "See views, spend and your top clips in one report.",
+    title: "See what's working",
+    text: "Views, spend and your best clips and creators, all in one place.",
   },
   {
     icon: Banknote,
-    title: "Pay for views only",
-    text: "Unspent budget comes back to you.",
+    title: "Pay for real views only",
+    text: "Every view is checked before you pay for it. Unused budget is never lost.",
   },
 ];
 
@@ -55,7 +55,7 @@ export default function HowItWorks() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold text-balance text-slate-900 sm:text-4xl dark:text-white">How Clippifi works</h2>
           <p className="mt-3 text-slate-500 dark:text-slate-400">
-            Brands pay for views, not promises. Creators get paid for the views their clips actually get.
+            Brands get reach they can see. Creators get paid for the attention they bring.
           </p>
         </div>
 

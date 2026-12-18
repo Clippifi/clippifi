@@ -18,7 +18,7 @@ export default function CtaBanner({ privateBeta = false }: { privateBeta?: boole
               Your next clip could pay for itself.
             </h3>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Sign up free with Google or your email. Brands can launch a campaign from $100.
+              Join free with Google or your email, as a creator or a brand.
             </p>
           </div>
         </div>
