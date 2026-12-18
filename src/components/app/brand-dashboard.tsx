@@ -16,6 +16,7 @@ import { changeShare } from "@/lib/brand-math";
 import { formatCompact, formatUSD } from "@/lib/format";
 import type { BrandPerformance as Perf, LiveBudgets, PerformanceRange, PreviousPerformance } from "@/lib/sample-brand";
 import { cn } from "@/lib/utils";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 const RANGES: { value: PerformanceRange; short: string; label: string }[] = [
   { value: "7d", short: "7D", label: "Last 7 days" },
@@ -292,7 +293,7 @@ function TopClips({ clips, rangeQuery }: { clips: Perf["topClips"]; rangeQuery: 
             <LoadingImage className="rounded-media">
               <span
                 className="relative flex aspect-[3/4] w-full overflow-hidden rounded-media transition-transform duration-200 group-hover:-translate-y-0.5"
-                style={{ backgroundImage: `linear-gradient(160deg, hsl(${c.coverHue} 55% 45%), hsl(${c.coverHue + 40} 60% 20%))` }}
+                style={clipCoverStyle(c.coverHue)}
               >
                 <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-linear-to-t from-black/60 to-transparent px-2 pt-6 pb-1.5 text-caption font-semibold text-white tabular-nums [&_svg]:size-3.5">
                   <Eye />

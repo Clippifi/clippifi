@@ -19,6 +19,7 @@ import { checkClipLinks } from "@/lib/clip-links";
 import { formatAge, minutesLeftToSubmit } from "@/lib/format";
 import type { Campaign, RecentVideo } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 const rowClass =
   "flex min-w-0 cursor-pointer items-center gap-3 px-3 py-3 transition-colors has-data-[state=checked]:bg-default/70 has-disabled:cursor-not-allowed";
@@ -261,7 +262,7 @@ function VideoRow({ video, now }: { video: RecentVideo; now: Date }) {
       <RadioGroupItem value={video.id} disabled={disabled} />
       <span
         className={cn("flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-thumb text-white", disabled && "opacity-50")}
-        style={{ backgroundImage: `linear-gradient(160deg, hsl(${video.coverHue} 55% 45%), hsl(${video.coverHue + 40} 60% 20%))` }}
+        style={clipCoverStyle(video.coverHue, "linear-gradient(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.25))")}
       >
         <Play className="size-4" />
       </span>

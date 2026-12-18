@@ -34,6 +34,7 @@ import { formatCompact, formatCount, formatRelative, formatUSD } from "@/lib/for
 import { engagementRate, rejectionText, reviewChecks, timeLeft } from "@/lib/review";
 import type { ReviewClip } from "@/lib/sample-brand";
 import { cn } from "@/lib/utils";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 const MetricChart = dynamic(() => import("@/components/app/metric-chart"), {
   ssr: false,
@@ -113,7 +114,7 @@ export function ClipVideo({
   return (
     <div
       className={cn("relative isolate aspect-[9/16] w-full overflow-hidden bg-black text-white", "rounded-inner", className)}
-      style={{ backgroundImage: `linear-gradient(180deg, hsl(${clip.coverHue} 22% 24%) 0%, hsl(${clip.coverHue} 28% 9%) 72%, #000 100%)` }}
+      style={clipCoverStyle(clip.coverHue, "linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, transparent 35%, rgb(0 0 0 / 0.55) 100%)")}
     >
       <span className={cn("absolute flex items-center justify-center rounded-full bg-black/45", thumb ? "top-2 left-2 size-6" : "top-3 left-3 size-8")}>
         <TikTokIcon className={thumb ? "size-3.5" : "size-4"} />

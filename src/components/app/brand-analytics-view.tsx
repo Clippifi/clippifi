@@ -29,6 +29,7 @@ import { autoGroup, change, cumulative, groupSeries, type SeriesGroup } from "@/
 import { HIT_VIEWS } from "@/lib/brand-math";
 import { formatCompact, formatUSD } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 const AnalyticsChart = dynamic(() => import("@/components/app/analytics-chart"), {
   ssr: false,
@@ -500,7 +501,7 @@ function PlatformChips({ data, value, onChange }: { data: AnalyticsPageData; val
 }
 
 export function Cover({ hue }: { hue: number }) {
-  return <span aria-hidden className="h-11 w-8 shrink-0 rounded-thumb" style={{ backgroundImage: `linear-gradient(160deg, hsl(${hue} 55% 30%), hsl(${hue + 30} 65% 55%))` }} />;
+  return <span aria-hidden className="h-11 w-8 shrink-0 rounded-thumb" style={clipCoverStyle(hue)} />;
 }
 
 

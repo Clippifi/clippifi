@@ -14,6 +14,7 @@ import { CLIP_STATUS } from "@/lib/clip-status";
 import { formatAge, formatCompact, formatCount, formatDay, formatUSD, viewsToMinimum } from "@/lib/format";
 import { getSampleCampaign, type Clip, type EarningRound } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 export const PLATFORM_ICON = { tiktok: TikTokIcon, instagram: InstagramIcon, youtube: YouTubeIcon } as const;
 const PLATFORM_NAME = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" } as const;
@@ -23,7 +24,7 @@ export function ClipCover({ clip, className, children }: { clip: Clip; className
   return (
     <span
       className={cn("relative flex shrink-0 items-center justify-center overflow-hidden text-white", className)}
-      style={{ backgroundImage: `linear-gradient(160deg, hsl(${clip.coverHue} 55% 45%), hsl(${clip.coverHue + 40} 60% 20%))` }}
+      style={clipCoverStyle(clip.coverHue, "linear-gradient(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.2))")}
     >
       {children}
     </span>

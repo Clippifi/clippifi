@@ -29,6 +29,7 @@ import { easiestFirstPayoutViews } from "@/lib/campaign-math";
 import { applyEdits, campaignEditsKey, campaignStateKey, type CampaignEdits } from "@/lib/campaign-sync";
 import { formatCompact, formatDate, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { BrandCampaignPageData } from "@/lib/sample-brand";
+import { clipCoverStyle } from "@/lib/clip-cover";
 
 // D4.4 Brand campaign page: the campaign itself from the brand's side (design review, 2026-12-03;
 // private-docs/docs/designs/brand-campaign-page.md). Details first, Submissions (this campaign's
@@ -455,7 +456,7 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
                     side instead of being cropped into a wide box (like the review cards). */}
                 <span
                   className="relative flex aspect-[9/16] w-[5.5rem] shrink-0 items-end overflow-hidden rounded-thumb p-1.5"
-                  style={{ backgroundImage: `linear-gradient(160deg, hsl(${p.bestClip?.coverHue ?? 260} 55% 45%), hsl(${(p.bestClip?.coverHue ?? 260) + 40} 60% 20%))` }}
+                  style={clipCoverStyle(p.bestClip?.coverHue ?? 260)}
                 >
                   <Badge className="h-5 bg-black/55 px-1.5 text-fine text-white backdrop-blur-sm tabular-nums">
                     {formatCompact(p.bestClip?.views ?? 0)}
