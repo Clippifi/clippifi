@@ -2,7 +2,6 @@ import { AnalyticsActions } from "@/components/app/analytics-actions";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { HeaderAction } from "@/components/app/header-action";
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SkeletonCard, SkeletonLine, SkeletonRow } from "@/components/app/skeletons";
 import { COMPACT, DOLLARS, StatPair, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Banknote, Calendar, ChevronDown, Eye, Heart, Megaphone, Percent } from "@/components/icons";
@@ -62,7 +61,6 @@ export default function Loading() {
           }
         >
           <LoadingText className="text-small text-muted">Updated just now</LoadingText>
-          <SampleNotice />
         </PageHeader>
         <HeaderAction>
           <AnalyticsActions />

@@ -8,7 +8,6 @@ import { AnalyticsFilterBar, useAnalyticsFilters } from "@/components/app/brand-
 import { spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { Analytics, ArrowLeft } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { AnalyticsPageData } from "@/lib/analytics-data";
@@ -35,7 +34,6 @@ export function AnalyticsListPage({ data }: { data: AnalyticsPageData }) {
           Analytics
         </Link>
         <PageHeader title="All clips" aside={data.campaigns.length > 0 ? <AnalyticsFilterBar data={data} filters={filters} setFilters={setFilters} /> : undefined}>
-          <SampleNotice />
         </PageHeader>
       </div>
 

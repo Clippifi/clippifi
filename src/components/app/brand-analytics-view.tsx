@@ -11,7 +11,6 @@ import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
 import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
 import { AreaChart } from "@/components/goodui/area-chart";
@@ -406,7 +405,6 @@ function Header({ data, filters }: { data: AnalyticsPageData; filters?: React.Re
       >
         {/* TikTok is read a few times a day, so the time of the last read stays in view. */}
         {hours !== null && <span className="text-small text-muted">Updated {hours === 0 ? "just now" : `${hours}h ago`}</span>}
-        <SampleNotice />
       </PageHeader>
       <HeaderAction>
         <AnalyticsActions data={data} />

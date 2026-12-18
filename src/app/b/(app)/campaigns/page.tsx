@@ -3,7 +3,6 @@ import Link from "next/link";
 import { HeaderAction } from "@/components/app/header-action";
 import { BrandCampaignsView } from "@/components/app/brand-campaigns-view";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { sampleBrand, sampleBrandCampaigns, samplePendingReviews } from "@/lib/sample-brand";
@@ -17,7 +16,6 @@ export default async function BrandCampaignsPage() {
     <>
       <div className="flex flex-col gap-1.5">
         <PageHeader title="Campaigns" />
-        <SampleNotice />
       </div>
       <HeaderAction>
         <Button variant="brand" asChild>

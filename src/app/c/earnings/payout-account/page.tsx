@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { PayoutAccountForm } from "@/components/app/payout-account-form";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { ChevronRight } from "@/components/icons";
 import { NIGERIAN_BANKS, SAMPLE_NOW, SAMPLE_VERIFIED_NAME } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
@@ -19,7 +18,6 @@ export default async function PayoutAccountPage() {
           Earnings
         </Link>
         <PageHeader title="Change payout account" />
-        <SampleNotice />
       </div>
       <PayoutAccountForm banks={NIGERIAN_BANKS} email={user.email} verifiedName={SAMPLE_VERIFIED_NAME} now={SAMPLE_NOW} />
     </div>

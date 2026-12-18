@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandCampaignPage } from "@/components/app/brand-campaign-page";
 import { LocalDraftCampaignPage } from "@/components/app/local-draft-campaign-page";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { Button } from "@/components/ui/button";
 import { brandCampaignPage } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
@@ -23,7 +22,6 @@ export default async function CampaignPage({ params }: PageProps<"/b/campaigns/[
     return (
       <>
         <LocalDraftCampaignPage draftId={decodeURIComponent(id.slice("draft-".length))} sampleNow={SAMPLE_NOW.toISOString()} />
-        <SampleNotice />
       </>
     );
   }
@@ -41,7 +39,6 @@ export default async function CampaignPage({ params }: PageProps<"/b/campaigns/[
   return (
     <>
       <BrandCampaignPage data={data} sampleNow={SAMPLE_NOW.toISOString()} />
-      <SampleNotice />
     </>
   );
 }

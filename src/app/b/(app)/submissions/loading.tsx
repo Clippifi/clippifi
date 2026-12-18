@@ -1,6 +1,5 @@
 import { LoadingProvider } from "@/components/app/loadable";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SkeletonBox, SkeletonCard, SkeletonLine, SkeletonPage, SkeletonStat, SkeletonTabs } from "@/components/app/skeletons";
 
 // Submissions while it loads: status tabs and search, then a clip to review.
@@ -10,7 +9,6 @@ export default function Loading() {
       <SkeletonPage>
         <div className="flex flex-col gap-1.5">
           <PageHeader title="Submissions" info="Decide each clip within 72 hours." />
-          <SampleNotice />
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">

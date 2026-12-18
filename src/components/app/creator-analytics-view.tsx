@@ -8,7 +8,6 @@ import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-rang
 import { EmptyState } from "@/components/app/empty-state";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { InstagramIcon, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { AreaChart } from "@/components/goodui/area-chart";
 import { Analytics, Banknote, CheckCircle, Clapperboard, Eye } from "@/components/icons";
@@ -87,7 +86,6 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
   return (
     <div className={cn("flex flex-col", FILTER_GAP)}>
       <PageHeader title="Analytics" aside={data.hasClips ? filters : undefined}>
-        <SampleNotice />
       </PageHeader>
 
       {!data.hasClips ? (

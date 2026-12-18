@@ -1,6 +1,5 @@
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SkeletonLine, SkeletonRow } from "@/components/app/skeletons";
 import { ArrowLeft, Calendar, ChevronDown, Megaphone } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -47,7 +46,6 @@ export default function Loading() {
               </div>
             }
           >
-            <SampleNotice />
           </PageHeader>
         </div>
         <div className="flex items-center gap-2">

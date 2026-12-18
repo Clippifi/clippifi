@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
 import { EmptyState } from "@/components/app/empty-state";
 import { MoneyHero } from "@/components/app/money-hero";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
@@ -35,7 +34,6 @@ export default async function HomePage() {
           {greetingFor(hourIn(LAUNCH_TIME_ZONE))}
           {firstName ? `, ${firstName}` : ""}
         </h1>
-        <SampleNotice />
       </div>
 
       <MoneyHero

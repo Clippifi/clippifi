@@ -3,7 +3,6 @@ import { FeaturedCarousel } from "@/components/app/featured-carousel";
 import { PinnedToolbar } from "@/components/app/header-action";
 import { LoadingButton, LoadingProvider } from "@/components/app/loadable";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { ScrollRail } from "@/components/app/scroll-rail";
 import { SkeletonLine } from "@/components/app/skeletons";
 import { Filter } from "@/components/icons";
@@ -19,7 +18,6 @@ export default function Loading() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <PageHeader title="Discover" />
-          <SampleNotice />
         </div>
         <div data-page-width="full" className="flex flex-col gap-8">
           <PinnedToolbar className="-mb-6!">

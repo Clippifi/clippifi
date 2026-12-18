@@ -12,7 +12,6 @@ import { BrandTrust, CampaignSection, CampaignViews, TopClippers, TopClips } fro
 import { IconTile } from "@/components/app/icon-tile";
 import { InstagramIcon, PlatformIcons, TikTokIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { ArrowLeft, Calendar, CheckCircle, Eye, File, Link as LinkIcon, Lock, VerifiedBadge, Timer, Upload, User } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -252,7 +251,6 @@ function StatusRow({ campaign, accepting, joined, now }: { campaign: Campaign; a
         </Badge>
         <PlatformIcons platforms={campaign.platforms} className="shrink-0" />
       </div>
-      <SampleNotice />
     </div>
   );
 }

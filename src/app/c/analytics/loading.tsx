@@ -1,6 +1,5 @@
 import { LoadingButton, LoadingProvider } from "@/components/app/loadable";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SkeletonCard, SkeletonLine, SkeletonRow } from "@/components/app/skeletons";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Banknote, Calendar, CheckCircle, ChevronDown, Clapperboard, Eye } from "@/components/icons";
@@ -25,7 +24,6 @@ export default function Loading() {
             </LoadingButton>
           }
         >
-          <SampleNotice />
         </PageHeader>
         <div className="flex flex-col gap-4">
           <StatTiles variant="card">

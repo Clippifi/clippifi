@@ -6,7 +6,6 @@ import Link from "next/link";
 import { HeaderAction } from "@/components/app/header-action";
 import { InfoLabel } from "@/components/app/info-tip";
 import { LoadingAvatar, LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { Analytics, ChevronRight, Eye, Lightning, Plus, TrendDown, TrendUp, Users, Video, Wallet, Warning } from "@/components/icons";
@@ -72,7 +71,6 @@ export function BrandDashboard({
           <LoadingText as="h1" className="text-page font-semibold">
             {greeting}
           </LoadingText>
-          <SampleNotice />
         </div>
         <LoadingButton>
           <Tabs value={range} onValueChange={(v) => setRange(v === "30d" ? null : (v as PerformanceRange))}>

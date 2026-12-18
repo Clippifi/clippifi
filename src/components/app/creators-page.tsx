@@ -11,7 +11,6 @@ import { EmptyState } from "@/components/app/empty-state";
 import { HeaderAction } from "@/components/app/header-action";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { BlockDialog } from "@/components/app/review-dialogs";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { Download, Users } from "@/components/icons";
@@ -116,7 +115,6 @@ export function CreatorsPage({ data, reviewClips, now }: { data: AnalyticsPageDa
   return (
     <div className={cn("flex flex-col", FILTER_GAP)}>
       <PageHeader title="Creators" aside={data.campaigns.length > 0 ? <AnalyticsFilterBar data={data} filters={filters} setFilters={setFilters} defaultRange="all" compare={false} /> : undefined}>
-        <SampleNotice />
       </PageHeader>
       {data.campaigns.length > 0 && (
         <HeaderAction>

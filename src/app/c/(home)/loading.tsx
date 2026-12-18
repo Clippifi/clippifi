@@ -1,7 +1,6 @@
 import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
 import { LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SectionTitle } from "@/components/app/section-title";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
@@ -17,7 +16,6 @@ export default function Loading() {
           <LoadingText as="h1" className="text-page font-semibold">
             Good morning, Ada
           </LoadingText>
-          <SampleNotice />
         </div>
 
         <MoneyHero

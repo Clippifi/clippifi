@@ -3,7 +3,6 @@ import Link from "next/link";
 import { HeaderAction } from "@/components/app/header-action";
 import { ClipsView } from "@/components/app/clips-view";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { Upload } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_NOW, sampleClips, sampleRounds } from "@/lib/sample-data";
@@ -17,7 +16,6 @@ export default async function ClipsPage() {
     <>
       <div className="flex flex-col gap-2">
         <PageHeader title="Submissions" />
-        <SampleNotice />
       </div>
       <HeaderAction>
         <Button variant="brand" asChild>

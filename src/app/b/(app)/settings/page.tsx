@@ -3,7 +3,6 @@ import { BrandSettingsTabs } from "@/components/app/brand-settings-tabs";
 import { BrandProfileForm } from "@/components/app/brand-profile-form";
 import { IconTile } from "@/components/app/icon-tile";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { ThemeChooser } from "@/components/app/settings-controls";
 import { Bank } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +15,6 @@ export default function BrandSettingsPage() {
     <>
       <div className="flex flex-col gap-1.5">
         <PageHeader title="Brand settings" />
-        <SampleNotice />
       </div>
       <BrandSettingsTabs
         brand={

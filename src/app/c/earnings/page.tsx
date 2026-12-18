@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { EarningsView } from "@/components/app/earnings-view";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import {
   SAMPLE_NGN_PER_USD,
   SAMPLE_NOW,
@@ -30,7 +29,6 @@ export default async function EarningsPage({ searchParams }: PageProps<"/c/earni
     <>
       <div className="flex flex-col gap-2">
         <PageHeader title="Earnings" />
-        <SampleNotice />
       </div>
       <EarningsView
         summary={sampleCreatorSummary}

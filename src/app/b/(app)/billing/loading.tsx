@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import { LoadingButton, LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Bank, Calendar, ChevronDown, Plus, Timer, Wallet } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +15,6 @@ export default function Loading() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
           <PageHeader title="Billing" info="Campaign budgets stay with their campaign." />
-          <SampleNotice />
         </div>
         <div className="flex flex-col gap-6">
           <MoneyHero

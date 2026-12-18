@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/app/page-header";
 import { ReviewView } from "@/components/app/review-view";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { REVIEW_DEADLINE_HOURS } from "@/lib/review";
 import { reviewClips, sampleBrandCampaigns } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
@@ -19,7 +18,6 @@ export default async function BrandReviewPage() {
           title="Submissions"
           info={`Decide each clip within ${REVIEW_DEADLINE_HOURS} hours of it starting to earn. Nothing is approved automatically.`}
         />
-        <SampleNotice />
       </div>
       <ReviewView
         clips={reviewClips()}

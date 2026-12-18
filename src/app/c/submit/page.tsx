@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/app/page-header";
-import { SampleNotice } from "@/components/app/sample-notice";
 import { SubmitClip } from "@/components/app/submit-clip";
 import { SAMPLE_NOW, sampleCampaigns, sampleRecentVideos } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
@@ -21,7 +20,6 @@ export default async function SubmitPage({ searchParams }: PageProps<"/c/submit"
     <>
       <div className="flex flex-col gap-2">
         <PageHeader title="Submit a clip" />
-        <SampleNotice />
       </div>
       <SubmitClip
         campaigns={campaigns}
