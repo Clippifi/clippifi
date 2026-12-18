@@ -83,9 +83,9 @@ export default function PrivacyPage() {
       <h3>Payment and payout information</h3>
       <ul>
         <li>
-          For brands: payment amounts, currency, the payment provider’s reference and the result of
-          each payment. Card details are entered directly with our payment provider and never
-          reach us.
+          For brands: payment amounts, currency, our payment partner’s reference and the result
+          of each payment. Brands pay by bank transfer; we
+          don’t take card payments.
         </li>
         <li>
           For creators: your bank name, account number, country, and the account holder name your
@@ -93,11 +93,16 @@ export default function PrivacyPage() {
           4 digits.
         </li>
         <li>
-          Identity and business checks: our payment partner runs them before a creator’s first payout
-          and before a brand’s first campaign. We receive the result and the verified name, so we can
-          check it matches the bank account. We don’t collect or store identity documents, selfies,
-          BVN, proof of address or bank statements, unless our payment partner requires us to pass
-          them on.
+          Identity check (creators): at your first withdrawal, we check your identity through an
+          identity verification service. It collects your BVN, NIN, name, date of birth, address and
+          a quick selfie check, and returns the verified result to us. We store your identity record
+          (name, date of birth, address, phone number, email, NIN and BVN) encrypted. Our payment
+          partner requires it, so we send it with each payout. The verified name is your payout
+          name, and we check it matches your bank account.
+        </li>
+        <li>
+          Business check (brands): before a brand’s first campaign, we run a business check and keep
+          the business details it asks for and its result.
         </li>
         <li>Tax information, only where the law requires us to collect it.</li>
         <li>Your balance, earnings history and withdrawals.</li>
@@ -119,6 +124,7 @@ export default function PrivacyPage() {
         <li>To confirm you own the social account a clip was posted from.</li>
         <li>To check submissions, count views, calculate earnings and check that clips stay live for the required period.</li>
         <li>To process brand payments, creator withdrawals and refunds, including checking bank account names.</li>
+        <li>To verify creators’ identity and brands’ businesses, and to give our payment partner the identity details it requires with each payout.</li>
         <li>To show brands the results of their campaigns.</li>
         <li>To detect and prevent fraud and abuse, and to enforce our <Link href="/terms">Creator Terms</Link> and <Link href="/terms/brands">Brand Terms</Link>.</li>
         <li>To send you service messages (for example, a clip needs attention or a withdrawal was paid) and to answer support requests.</li>
@@ -170,9 +176,15 @@ export default function PrivacyPage() {
           name, views and an earnings band (for example “$100+”), never the exact amount.
         </li>
         <li>
-          <strong>Our payment partner</strong>: what it needs to take payments, run identity and
-          business checks, check bank account names and send payouts. We will name it here before
+          <strong>Our payment partner</strong>: what it needs to take payments, check bank account
+          names and send payouts, including a creator’s identity record (name, date of birth,
+          address, phone number, email, NIN and BVN) with each payout. We will name it here before
           real payments start.
+        </li>
+        <li>
+          <strong>An identity verification service</strong>: the BVN, NIN, personal details and
+          selfie it needs to check a creator’s identity at their first withdrawal. It may only use
+          them to run that check for us. We will name it here before real payouts start.
         </li>
         <li>
           <strong>Service providers</strong> who run parts of the Platform for us: hosting
@@ -202,12 +214,16 @@ export default function PrivacyPage() {
           fraud prevention and dispute resolution, and as the law requires, even after your account
           is closed.
         </li>
+        <li>
+          Identity and business check records: as long as the law requires, including after your
+          account is closed.
+        </li>
         <li>Security logs: for a limited period, then deleted.</li>
       </ul>
 
       <h2>7. How we protect it</h2>
       <p>
-        Information is encrypted in transit. Social account tokens are encrypted at rest. Access is
+        Information is encrypted in transit. Social account tokens and identity records are encrypted at rest. Access is
         limited to people who need it, admin accounts require two-factor authentication, and every
         admin decision about money or accounts is recorded in an audit log. No system is perfectly
         secure; if a breach affects your personal information, we will tell you and the relevant

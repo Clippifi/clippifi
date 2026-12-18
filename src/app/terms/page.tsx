@@ -40,7 +40,8 @@ export default function TermsPage() {
           <strong>Submission</strong>: sending us a clip’s link so it can earn on a campaign.
         </li>
         <li>
-          <strong>Minimum views</strong>: the views a clip needs, set by the brand, before it starts earning.
+          <strong>Minimum payout</strong>: what a clip’s views must be worth, set by the brand, before it starts
+          earning. For example, at $1.50 per 1,000 views, a $5 minimum payout needs about 3,334 views.
         </li>
         <li>
           <strong>Round</strong>: a 7-day earning period for one clip. Each round is followed by a{" "}
@@ -50,8 +51,8 @@ export default function TermsPage() {
           <strong>Available balance</strong>: earnings that have passed their hold and can be withdrawn.
         </li>
         <li>
-          <strong>Payment partner</strong>: the licensed company that processes payments and payouts for us and runs
-          identity checks.
+          <strong>Payment partner</strong>: the licensed company that receives brands’ payments and sends your payouts
+          for us.
         </li>
       </ul>
 
@@ -82,8 +83,9 @@ export default function TermsPage() {
         record of what you’ve earned.
       </p>
       <p>
-        <strong>3.2 Our payment partner</strong> receives brands’ payments, sends your payouts and runs identity
-        checks, under its own terms, which you may be asked to accept.
+        <strong>3.2 Our payment partner</strong> receives brands’ payments and sends your payouts, under its own terms,
+        which you may be asked to accept. Identity checks are run by us, through an identity verification service
+        (Section 12).
       </p>
       <p>
         <strong>3.3 Your balance</strong> is our record of what we owe you for verified work. It is not a bank
@@ -98,12 +100,12 @@ export default function TermsPage() {
           Submit the clip’s link <strong>within 30 minutes</strong> of posting it. Older posts can’t be submitted.
         </li>
         <li>
-          Views count from submission, for <strong>30 days</strong>. Once the clip passes the campaign’s minimum views,
+          Views count from submission, for <strong>30 days</strong>. Once the clip passes the campaign’s minimum payout,
           it starts earning, even while the brand is still reviewing it.
         </li>
         <li>
-          The brand approves or rejects the clip within <strong>48 hours</strong> (Section 7). Earnings before approval
-          are held, and become yours on approval.
+          The brand approves or rejects the clip (Section 7). Nothing is approved automatically. Earnings before
+          approval are held, and become yours on approval.
         </li>
         <li>
           An approved clip keeps earning in <strong>7-day rounds</strong>. After each round there is a{" "}
@@ -124,8 +126,9 @@ export default function TermsPage() {
 
       <h2>6. Campaign rules</h2>
       <p>
-        <strong>6.1 Each campaign sets its own terms</strong> for each platform: a rate per 1,000 views, minimum views
-        and a maximum per clip. It may also cap what one creator can earn. All of these are shown before you join.
+        <strong>6.1 Each campaign sets its own terms</strong> for each platform: a rate per 1,000 views, a minimum
+        payout and a maximum payout per clip. It may also cap what one creator can earn and how many clips they can
+        post. All of these are shown before you join, and they can’t change once the campaign is live.
       </p>
       <p>
         <strong>6.2 Platforms.</strong> In this first version only TikTok clips can earn. Other platforms are shown as
@@ -133,35 +136,52 @@ export default function TermsPage() {
       </p>
       <p>
         <strong>6.3 When a clip stops earning,</strong> whichever comes first: 30 days after submission, reaching the
-        campaign’s maximum per clip or per creator, the campaign’s budget running out, the campaign being paused or
-        ended, the clip being rejected, or a fraud or policy breach.
+        campaign’s maximum per clip or per creator, the campaign’s budget running out, the campaign being ended, the
+        clip being rejected, or a fraud or policy breach.
       </p>
       <p>
-        <strong>6.4 Budget and endings.</strong> A campaign ending or running out of budget never takes back earnings
-        already in a round or in your balance; they keep settling as normal. If a clip submitted before a campaign ended
-        is approved afterwards, it is paid for what it earned up to approval, if budget remains.
+        <strong>6.4 Pausing.</strong> A paused campaign takes no new clips. Your clips’ views during the pause still
+        count; their pay is held and paid when the campaign resumes, or before any refund if the brand ends it.
+      </p>
+      <p>
+        <strong>6.5 Budget and endings.</strong> A campaign ending or running out of budget never takes back earnings
+        already in a round or in your balance; they keep settling as normal. Before a brand can end a campaign for a
+        refund, it must decide every clip that has reached the minimum payout. Clips that haven’t reached it yet have
+        earned nothing and are closed.
       </p>
 
       <h2>7. Review and approval</h2>
       <p>
-        <strong>7.1 48 hours.</strong> The brand has 48 hours from your submission to approve or reject your clip, and
-        must give a reason for a rejection.
+        <strong>7.1 The brand decides.</strong> Every clip is approved or rejected by the brand. Nothing is approved
+        automatically. A rejection needs a reason based on the campaign’s published brief.
       </p>
       <p>
-        <strong>7.2 Automatic approval.</strong> If the brand doesn’t respond in time, your clip is approved
-        automatically, as long as it meets the campaign’s stated requirements and passes our checks.
+        <strong>7.2 72 hours.</strong> Once your clip reaches the minimum payout, the brand has 72 hours to decide.
+        After that the clip is marked overdue and goes to the top of the brand’s list. A campaign with too many overdue
+        clips stops taking new ones until the brand catches up.
       </p>
       <p>
-        <strong>7.3 Clippifi has the final say.</strong> We may review any clip, before approval or while it earns,
-        including its caption, video, cover and whether it is still public. We can overturn a brand’s decision.
+        <strong>7.3 Escalation.</strong> If your clip is still waiting after 7 days, you can tell us. We check it against
+        the brief and push the brand to decide, and the campaign takes no new clips until it does.
       </p>
       <p>
-        <strong>7.4 After approval</strong> a brand can’t ask for changes. It can only reject an approved clip for
-        fraud, a policy breach, a deleted or private post, or a dispute we uphold.
+        <strong>7.4 Checks.</strong> We may review any clip at any time, including its caption, video, cover and whether
+        it is still public. A brand can ask us to check a clip; while we do, its approval and payout are on hold, but it
+        keeps earning.
       </p>
       <p>
-        <strong>7.5 Rejected clips</strong> stop earning, and anything earned before approval is dropped. You may post
-        a new version and submit it as a new submission.
+        <strong>7.5 After approval</strong> a brand can’t ask for changes. Until a round’s earnings settle into your
+        balance, the brand can take them back only for fraud, a policy breach, a deleted or private post, or by blocking
+        you from its campaigns. Settled earnings are final.
+      </p>
+      <p>
+        <strong>7.6 Blocks.</strong> If a brand blocks you, your clips waiting for its decision are rejected, and
+        earnings on your approved clips that haven’t settled go back to its campaign. Settled money is never taken. A
+        block covers that brand’s campaigns only.
+      </p>
+      <p>
+        <strong>7.7 Rejected clips</strong> stop earning, and anything earned before approval is dropped. You can appeal
+        any rejection (Section 10), or post a new version and submit it as a new clip.
       </p>
 
       <h2>8. Keep your clip live and unchanged</h2>
@@ -170,8 +190,9 @@ export default function TermsPage() {
         30-day window plus the final 3-day hold, about 33 days after submission.
       </p>
       <p>
-        <strong>8.2 Deleting or hiding it</strong> before then stops it earning, and earnings that haven’t settled yet
-        may be reversed while we investigate.
+        <strong>8.2 Deleting or hiding it</strong> before then stops us counting its views (we start again if it
+        becomes public). Views already counted still count. The brand still decides the clip, and may reject it or take
+        back earnings that haven’t settled (Section 7.5).
       </p>
       <p>
         <strong>8.3 Editing it.</strong> If you change the caption, cover or video after submitting, we may pause its
@@ -203,14 +224,21 @@ export default function TermsPage() {
 
       <h2>10. Disputes</h2>
       <p>
-        If you think a rejection, reversal or account action is wrong, email {SUPPORT_EMAIL} with the clip and why. A
-        person will review it. Clippifi decides disputes on the platform; this does not affect your legal rights.
+        <strong>10.1 Appeals.</strong> If you think a rejection is wrong, including one made when a brand blocked you,
+        start an appeal from the clip in the app. A person on our team reviews it. If the reason doesn’t match the
+        published brief, or the brand changed its rules after you posted, we can overturn the rejection and pay what the
+        clip earned from the campaign’s budget. Winning an appeal doesn’t lift a brand’s block.
+      </p>
+      <p>
+        <strong>10.2 Other disputes.</strong> For a reversal or account action you think is wrong, email{" "}
+        {SUPPORT_EMAIL} with the details. Clippifi decides disputes on the platform; this does not affect your legal
+        rights.
       </p>
 
       <h2>11. Reversals and negative balances</h2>
       <p>
-        <strong>11.1 When we reverse.</strong> We can reverse earnings for fraud, a policy breach, duplicate views, a
-        deleted or altered post, a dispute we uphold, a brand’s chargeback, or a payment made in error. Reversed
+        <strong>11.1 When we reverse.</strong> We can reverse earnings for fraud, a policy breach, duplicate views, an
+        altered post, a dispute we uphold, a brand’s chargeback, or a payment made in error. Reversed
         earnings go back to the campaign.
       </p>
       <p>
@@ -225,25 +253,30 @@ export default function TermsPage() {
         version.
       </p>
       <p>
-        <strong>12.2 Limits.</strong> Minimum $5, maximum $350 a day, and one payout a day. Payouts are usually sent
-        within 24 hours on business days, depending on our payment partner.
+        <strong>12.2 Limits.</strong> Minimum $5 per payout and $350 a day in total. You can withdraw more than once a
+        day. Payouts are sent as soon as you confirm and usually arrive within minutes.
       </p>
       <p>
-        <strong>12.3 Identity check.</strong> Before your first payout, you complete an identity check with our payment
-        partner. The name on your bank account must match the details you verify.
+        <strong>12.3 Identity check.</strong> Your first withdrawal includes a one-time identity check, run by us
+        through an identity verification service: your BVN, NIN, address and a quick selfie. The verified name is your
+        payout name.
       </p>
       <p>
-        <strong>12.4 Exchange rate.</strong> The naira amount is worked out when the payout is processed, using our
-        payment partner’s rate and fees. We show an estimate before you confirm, but we can’t guarantee a fixed naira
-        amount.
+        <strong>12.4 Your own account.</strong> Payouts go only to a bank account in your own name, matching your
+        verified name.
       </p>
       <p>
-        <strong>12.5 Bank accounts.</strong> Adding or changing a bank account needs a one-time code sent to your email,
-        and withdrawals to a new account start 48 hours later. You can’t change bank details while a payout is
-        pending.
+        <strong>12.5 Exchange rate.</strong> Before you confirm, we show the exact naira amount, using our payment
+        partner’s rate and fees. That is the amount sent. If a payout is delayed, it shows as processing; the amount
+        doesn’t change.
       </p>
       <p>
-        <strong>12.6 Failed payouts.</strong> If a payout fails, the money goes back to your available balance and we
+        <strong>12.6 Changing bank account.</strong> Your first bank account can receive money straight away. Switching
+        to a different account needs a code sent to your email, and withdrawals to it start 48 hours later. We email you
+        about every change. You can’t change bank details while a payout is processing.
+      </p>
+      <p>
+        <strong>12.7 Failed payouts.</strong> If a payout fails, the money goes back to your available balance and we
         ask you to check your bank details.
       </p>
 

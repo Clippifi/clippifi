@@ -23,41 +23,48 @@ export default function RefundPolicyPage() {
 
       <h3>1. Paying for a campaign</h3>
       <p>
-        <strong>1.1</strong> You prepay the campaign budget, at least $200, before the campaign goes live. You pay
-        through our payment partner, and its checkout fee is shown before you pay.
+        <strong>1.1</strong> You prepay the whole campaign before it goes live: the budget, at least $200, plus our 10%
+        fee. For example, a $1,000 budget costs $1,100. The whole budget goes to creators’ earnings.
       </p>
       <p>
-        <strong>1.2</strong> Our fee is 10% on top of what creators earn, taken only as work is delivered. You never pay
-        our fee on budget that isn’t spent.
+        <strong>1.2</strong> You pay by naira bank transfer through our payment partner; card payments aren’t
+        available. Before you pay, we show the naira amount and how long that rate holds. Our payment partner adds its
+        processing fee on top, shown as an estimate before you pay.
       </p>
 
-      <h3>2. Unspent budget and refunds</h3>
+      <h3>2. Ending a campaign and refunds</h3>
       <p>
-        <strong>2.1 When.</strong> You can ask for unspent budget back after a campaign ends or is cancelled.
+        <strong>2.1 Decide your clips first.</strong> Asking for a refund ends the campaign, and it takes no new clips.
+        Before you can submit the request, you must approve or reject every clip that has reached its minimum payout.
+        Clips that haven’t reached it yet have earned nothing and close automatically.
       </p>
       <p>
-        <strong>2.2 Pending clips first.</strong> Before we work out the refund, we review clips still waiting for a
-        decision, because they may be approved and earn. A pending clip can delay a refund.
+        <strong>2.2 Paused campaigns.</strong> Pay held for views during a pause counts as owed and is paid to creators
+        before the refund is worked out.
       </p>
       <p>
-        <strong>2.3 Prepaid balance.</strong> Unspent budget goes to your Clippifi prepaid balance. Use it for your next
-        campaign, or ask for a refund. In this first version you can’t add money to the prepaid balance directly.
+        <strong>2.3 Refundable:</strong> budget left untouched, and budget freed by rejected clips.
       </p>
       <p>
-        <strong>2.4 Timing and fees.</strong> We aim to process a refund within 5 business days after our review; the
-        time it takes to reach you depends on our payment partner. If our payment partner doesn’t return its original
-        processing fee, that fee isn’t refunded.
+        <strong>2.4 Not refundable:</strong> money paid or owed to creators for approved clips, our 10% fee (including
+        on budget that goes unused), and our payment partner’s processing fee. Getting fewer views than hoped is not a
+        reason for a refund.
       </p>
       <p>
-        <strong>2.5 Not refundable:</strong> money creators earned for approved work, and our fee on it. Getting fewer
-        views than hoped is not a reason for a refund.
+        <strong>2.5 Clippifi credit.</strong> The refundable amount becomes Clippifi credit in US dollars, shown in
+        Billing. Use it to fund another campaign (our 10% fee applies to the new budget), or ask for it back. In this
+        first version you can’t add money to your credit directly.
+      </p>
+      <p>
+        <strong>2.6 Refunds go back where they came from:</strong> the same bank account you paid from, usually within 5
+        business days. Never to another account or another brand. Any refund fee is shown before you confirm.
       </p>
 
       <h3>3. Mistakes and fraud</h3>
       <p>
         If you were charged twice, charged for a campaign that was never created, or charged because of our error, tell
-        us and we’ll refund the mistaken amount. If we reverse a creator’s unsettled earnings on your campaign (for
-        example a deleted clip or fake views), that money goes back to your campaign budget.
+        us and we’ll refund the mistaken amount. When unsettled creator earnings on your campaign are taken back (for
+        fake views, a block, or a deleted clip you decide not to pay for), that money goes back to your campaign budget.
       </p>
 
       <h3>4. Chargebacks</h3>
@@ -70,9 +77,9 @@ export default function RefundPolicyPage() {
 
       <h3>5. How you earn</h3>
       <p>
-        <strong>5.1</strong> You earn the campaign’s rate for every 1,000 verified views once your clip passes the
-        campaign’s minimum views, counted from submission for 30 days. Rates shown are what you take home, after our 10%
-        fee.
+        <strong>5.1</strong> You earn the campaign’s rate for every 1,000 verified views, counted from submission for 30
+        days, once your clip’s views are worth the campaign’s minimum payout. Rates shown are what you take home, after
+        our 10% fee.
       </p>
       <p>
         <strong>5.2</strong> Submit each clip within 30 minutes of posting it. Earnings can be capped per clip, per
@@ -82,36 +89,53 @@ export default function RefundPolicyPage() {
       <h3>6. When earnings become yours</h3>
       <p>
         <strong>6.1 Before approval</strong> a clip can earn, but that money is held. The brand approves or rejects
-        within 48 hours; if it doesn’t answer, the clip is approved automatically when it passes our checks.
+        every clip; nothing is approved automatically. Once your clip reaches the minimum payout, the brand has 72
+        hours, then the clip is marked overdue. If it’s still waiting after 7 days, you can tell us and we push the
+        brand to decide.
       </p>
       <p>
         <strong>6.2 After approval</strong> the clip earns in 7-day rounds. After each round there’s a 3-day hold for
-        checks, then that round’s earnings move to your available balance.
+        checks, then that round’s earnings move to your available balance. Settled earnings are final.
       </p>
       <p>
         <strong>6.3</strong> Keep the clip public and unchanged until its last round settles, about 33 days after
-        submission. Deleting, hiding or materially editing it can stop earnings and reverse what hasn’t settled.
+        submission. If you delete or hide it, the brand may reject it or take back what hasn’t settled. Materially
+        editing it can stop earnings and reverse what hasn’t settled.
+      </p>
+      <p>
+        <strong>6.4 Appeals.</strong> You can appeal any rejection, including one from a brand’s block, from the clip in
+        the app. If we overturn it, we pay what the clip earned from the campaign’s budget.
       </p>
 
       <h3>7. Withdrawing</h3>
       <ul>
-        <li>Minimum $5, maximum $350 a day, one payout a day.</li>
-        <li>Paid in naira to a Nigerian bank account in your name, usually within 24 hours on business days.</li>
-        <li>Before your first payout, you complete a one-time identity check with our payment partner.</li>
+        <li>Minimum $5 per payout and $350 a day in total. You can withdraw more than once a day.</li>
         <li>
-          The naira amount uses our payment partner’s exchange rate and fees at the time of the payout. We show an
-          estimate before you confirm, but can’t guarantee the exact naira amount.
+          Paid in naira to a Nigerian bank account in your own name. Payouts are sent as soon as you confirm and usually
+          arrive within minutes.
         </li>
-        <li>New or changed bank accounts need an email code, and withdrawals to them start 48 hours later.</li>
-        <li>You can’t change bank details while a payout is pending.</li>
+        <li>
+          Your first withdrawal includes a one-time identity check, run by us through an identity verification
+          service: your BVN, NIN, address and a quick selfie.
+        </li>
+        <li>
+          Before you confirm, we show the exact naira amount, using our payment partner’s rate and fees. That is the
+          amount sent. If a payout is delayed, it shows as processing; the amount doesn’t change.
+        </li>
+        <li>
+          Your first bank account can receive money straight away. Switching to a different account needs an email
+          code, and withdrawals to it start 48 hours later.
+        </li>
+        <li>You can’t change bank details while a payout is processing.</li>
         <li>If a payout fails, the money goes back to your available balance.</li>
       </ul>
 
       <h3>8. Reversals</h3>
       <p>
-        We can reverse earnings for fraud, a policy breach, duplicate views, a deleted or altered post, an upheld
-        dispute, a brand’s chargeback, or a payment made in error. If a reversal is bigger than your balance, your
-        balance can go below zero and your next earnings pay it off.
+        We can reverse earnings for fraud, a policy breach, duplicate views, an altered post, an upheld dispute, a
+        brand’s chargeback, or a payment made in error. A brand can also take back unsettled earnings under the{" "}
+        <Link href="/terms">Creator Terms</Link> (Section 7). If a reversal is bigger than your balance, your balance
+        can go below zero and your next earnings pay it off.
       </p>
 
       <h2>Everyone</h2>
