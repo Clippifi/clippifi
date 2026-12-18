@@ -22,7 +22,15 @@ export async function sendEmail({
 }) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey || isLocalTestAddress(to)) {
-    console.info(`\n[email] to ${to}: ${subject}\n${text}\n`);
+    const line = `\n[email] ${new Date().toISOString()} to ${to}: ${subject}\n${text}\n`;
+    console.info(line);
+    // Also kept in .data/dev-mail.log (git-ignored), so whoever didn't start the server, such as
+    // a coding agent, can read sign-in codes without access to the terminal.
+    if (process.env.NODE_ENV === "development") {
+      const { appendFile, mkdir } = await import("node:fs/promises");
+      await mkdir(".data", { recursive: true });
+      await appendFile(".data/dev-mail.log", line).catch(() => {});
+    }
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {
