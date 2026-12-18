@@ -11,9 +11,11 @@ import { PRIVATE_BETA } from "@/server/access";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <Navbar privateBeta={PRIVATE_BETA} />
+      <Navbar privateBeta={PRIVATE_BETA} onBand />
       <main className="flex-1">
         <Hero privateBeta={PRIVATE_BETA} />
+        {/* The white sheet: slides up over the yellow hero as the page scrolls. */}
+        <div className="relative z-10 -mt-10 rounded-t-card bg-white shadow-[0_-0.5rem_2rem_-1rem_rgb(0_0_0/0.25)] dark:bg-[#0a0a0a]">
         <Reveal>
           <HowItWorks />
         </Reveal>
@@ -26,6 +28,7 @@ export default function Home() {
         <Reveal>
           <CtaBanner privateBeta={PRIVATE_BETA} />
         </Reveal>
+        </div>
       </main>
       <Footer />
     </div>

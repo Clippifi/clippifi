@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Close, Menu } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
@@ -20,15 +20,33 @@ const navLink =
   "relative text-sm text-slate-600 hover:text-brand-600 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200 hover:after:scale-x-100 dark:text-slate-300 dark:hover:text-brand-400 dark:after:bg-brand-400";
 
 // privateBeta: "Sign up" becomes "Join the waitlist"; "Log in" stays for invited people.
-export default function Navbar({ privateBeta = false }: { privateBeta?: boolean }) {
+// onBand: on the landing page the bar sits flat on the yellow hero until the page scrolls.
+export default function Navbar({ privateBeta = false, onBand = false }: { privateBeta?: boolean; onBand?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    if (!onBand) return;
+    const update = () => setAtTop(window.scrollY < 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [onBand]);
+  const flat = onBand && atTop && !open;
+  // On the yellow band a yellow button would vanish, so actions turn charcoal there.
+  const action = flat ? "bg-slate-900 font-semibold text-white hover:bg-slate-800 transition-colors" : btnPrimary;
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const dashboardHref = "/c";
   const initials = (user?.name || user?.email || "?").slice(0, 2).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80">
+    <header
+      className={
+        flat
+          ? "sticky top-0 z-50 border-b border-transparent bg-band transition-colors duration-200"
+          : "sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-200 supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80"
+      }
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-2 shrink-0">
           <Logo className="h-8 w-8 transition-transform duration-200 group-hover:rotate-6" />
@@ -47,7 +65,7 @@ export default function Navbar({ privateBeta = false }: { privateBeta?: boolean 
           {user ? (
             <Link
               href={dashboardHref}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${btnPrimary}`}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${action}`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[0.625rem] font-semibold">
                 {initials}
@@ -61,7 +79,7 @@ export default function Navbar({ privateBeta = false }: { privateBeta?: boolean 
               </Link>
               <Link
                 href={privateBeta ? "/#waitlist" : "/login"}
-                className={`rounded-full px-4 py-2 text-sm ${btnPrimary}`}
+                className={`rounded-full px-4 py-2 text-sm ${action}`}
               >
                 {privateBeta ? "Join the waitlist" : "Sign up"}
               </Link>

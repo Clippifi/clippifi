@@ -33,6 +33,8 @@
   --text-page: 1.5rem; /* 24 / 32: page titles */
   --text-page--line-height: 2rem;
 
+  /* Deeper yellow for the landing page's big bands only (hero, final CTA). The app keeps brand-400. */
+  --color-band: #ffdf1e;
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
   --color-brand-200: #fff5b8;

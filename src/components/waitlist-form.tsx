@@ -5,6 +5,7 @@ import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import { CheckCircle, Spinner } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const ROLES = [
   { value: "creator", label: "I'm a creator" },
@@ -13,7 +14,8 @@ const ROLES = [
 
 // "Join the waitlist": creator or brand, email, and (unless compact) an optional name.
 // Used in the landing hero (compact), the landing banner and the private beta page.
-export function WaitlistForm({ defaultEmail = "", compact = false }: { defaultEmail?: string; compact?: boolean }) {
+// onBand: centred and recoloured for the landing page's yellow band (a yellow button would vanish there).
+export function WaitlistForm({ defaultEmail = "", compact = false, onBand = false }: { defaultEmail?: string; compact?: boolean; onBand?: boolean }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
 
   if (state.status === "joined") {
@@ -28,12 +30,12 @@ export function WaitlistForm({ defaultEmail = "", compact = false }: { defaultEm
   return (
     <form action={action} className="flex w-full flex-col gap-2.5">
       {/* Native radios styled as pills: keyboard and screen-reader friendly with no extra library. */}
-      <fieldset className="flex gap-2">
+      <fieldset className={cn("flex gap-2", onBand && "justify-center")}>
         <legend className="sr-only">I want to join as</legend>
         {ROLES.map((role, i) => (
           <label key={role.value} className="cursor-pointer">
             <input type="radio" name="role" value={role.value} defaultChecked={i === 0} className="peer sr-only" />
-            <span className="inline-flex h-9 items-center rounded-full border border-slate-200 px-4 text-sm font-medium text-slate-600 transition-colors peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 dark:border-white/15 dark:text-slate-300 dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-slate-900">
+            <span className={cn("inline-flex h-9 items-center rounded-full border px-4", onBand ? "border-black/15 text-slate-800" : "border-slate-200 text-slate-600", "text-sm font-medium transition-colors peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 dark:border-white/15 dark:text-slate-300 dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-slate-900")}>
               {role.label}
             </span>
           </label>
@@ -53,7 +55,7 @@ export function WaitlistForm({ defaultEmail = "", compact = false }: { defaultEm
           defaultValue={defaultEmail}
           className="h-11 w-full sm:flex-1"
         />
-        <Button type="submit" variant="brand" disabled={pending} className="h-11 shrink-0 px-6">
+        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className="h-11 shrink-0 px-6">
           {pending && <Spinner className="animate-spin" />}
           Join the waitlist
         </Button>
