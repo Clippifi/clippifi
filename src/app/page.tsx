@@ -1,6 +1,5 @@
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
-import StatsBar from "@/components/landing/StatsBar";
 import HowItWorks from "@/components/landing/HowItWorks";
 import CampaignTypes from "@/components/landing/CampaignTypes";
 import Faq from "@/components/landing/Faq";
@@ -15,9 +14,6 @@ export default function Home() {
       <Navbar privateBeta={PRIVATE_BETA} />
       <main className="flex-1">
         <Hero privateBeta={PRIVATE_BETA} />
-        <div className="relative z-10 -mt-10 sm:-mt-12">
-          <StatsBar />
-        </div>
         <Reveal>
           <HowItWorks />
         </Reveal>

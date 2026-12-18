@@ -10,12 +10,6 @@ const HERO_TONES: Record<string, string> = {
   default: "bg-gradient-to-br from-brand-400 to-slate-900",
 };
 
-const platforms = [
-  { name: "TikTok", status: "Live" },
-  { name: "Instagram", status: "Soon" },
-  { name: "YouTube", status: "Soon" },
-];
-
 // privateBeta: the waitlist form replaces the sign-up buttons.
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
@@ -25,7 +19,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
         aria-hidden
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pb-28 lg:pt-20">
         <div className="max-w-xl">
           <h1 className="animate-fade-in-up text-4xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl">
             Real views.
@@ -36,8 +30,8 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
             className="animate-fade-in-up mt-5 text-base text-slate-500 dark:text-slate-400 sm:text-lg"
             style={{ animationDelay: "120ms" }}
           >
-            Brands fund a campaign and set a rate per 1,000 views. Creators post a clip, submit
-            the link, and get paid for every view we verify. No pitching, no follower minimum.
+            Brands launch campaigns. Creators post clips and get paid for every real view they
+            bring. No pitching, no follower count, no guesswork.
           </p>
 
           {privateBeta ? (
@@ -65,28 +59,6 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
             </div>
           )}
 
-          <div
-            className="animate-fade-in-up mt-12"
-            style={{ animationDelay: "360ms" }}
-          >
-            <p className="text-xs uppercase tracking-wide text-slate-500">Campaigns run on</p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2">
-              {platforms.map(({ name, status }) => (
-                <span key={name} className="flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-600 dark:text-slate-300">
-                  {name}
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[0.625rem] font-medium uppercase tracking-wide ${
-                      status === "Live"
-                        ? "bg-brand-400 text-slate-900"
-                        : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-400"
-                    }`}
-                  >
-                    {status}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
 
         <div
@@ -112,7 +84,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
             compact
           />
           <ClipCard
-            className="right-2 top-[62%] w-[46%]"
+            className="right-2 top-[50%] w-[40%]"
             floatDelay="-3s"
             duration="$1.00 / 1K"
             title="New single"
