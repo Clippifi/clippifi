@@ -337,7 +337,7 @@ export function FundCheckout({
           </Button>
           <p className="text-center text-caption text-muted">
             By paying you accept the{" "}
-            <Link href="/terms" className="font-medium text-foreground hover:text-muted transition-colors">
+            <Link href="/terms/brands" className="font-medium text-foreground hover:text-muted transition-colors">
               Terms of Service
             </Link>
             .

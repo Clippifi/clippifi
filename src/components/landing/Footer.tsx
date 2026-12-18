@@ -8,7 +8,6 @@ const columns = [
     links: [
       { label: "How creators earn", href: "/#creators" },
       { label: "Start earning", href: "/login" },
-      { label: "Payouts", href: "/refund-policy" },
     ],
   },
   {
@@ -26,22 +25,13 @@ const columns = [
       { label: "Contact", href: `mailto:${SUPPORT_EMAIL}` },
     ],
   },
-  {
-    title: "Legal",
-    links: [
-      { label: "Creator Terms", href: "/terms" },
-      { label: "Brand Terms", href: "/terms/brands" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Refunds & Payouts", href: "/refund-policy" },
-    ],
-  },
 ] as const;
 
 export default function Footer() {
   return (
     <footer className="bg-slate-50 pt-16 text-slate-500 dark:bg-[#0a0a0a] dark:text-slate-400">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-2">
               <Logo className="h-8 w-8" />
@@ -80,8 +70,18 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex items-center justify-center border-t border-slate-200 py-6 dark:border-white/10">
-          <p className="text-xs text-slate-500">© 2026 Clippifi. Not affiliated with TikTok, Instagram or YouTube.</p>
+        {/* Everything legal sits in one place: the Terms of Service (creator, brand, refunds) and the
+            Privacy Policy, never scattered through the columns above. */}
+        <div className="mt-12 flex flex-col items-center gap-3 border-t border-slate-200 py-6 text-xs sm:flex-row sm:justify-between dark:border-white/10">
+          <p className="text-center text-slate-500 sm:text-left">© 2026 Clippifi. Not affiliated with TikTok, Instagram or YouTube.</p>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link href="/privacy" className="text-slate-500 transition-colors duration-200 hover:text-slate-900 dark:hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-slate-500 transition-colors duration-200 hover:text-slate-900 dark:hover:text-white">
+              Terms of Service
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

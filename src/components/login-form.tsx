@@ -178,8 +178,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center text-fine text-muted/80">
-        By continuing, you agree to our <Link href="/terms">Creator Terms</Link> or{" "}
-        <Link href="/terms/brands">Brand Terms</Link> and our{" "}
+        By continuing, you agree to our <Link href="/terms">Terms of Service</Link> and{" "}
         <Link href="/privacy">Privacy Policy</Link>.
       </FieldDescription>
     </div>
