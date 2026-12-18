@@ -42,7 +42,7 @@ const deltaOf = (now: number | null, before: number | null | undefined) => {
 
 /**
  * Brand Home: "is my spend working, and what needs me?" (user, 2026-12-16). A compact Performance
- * strip (four numbers with their change and a small trend line; the full chart lives in Analytics),
+ * strip (four numbers with their change; every chart lives in Analytics),
  * then Needs attention beside the Budget, Top clips beside Top clippers, and Insights. Cards in a
  * row carry the same weight; definitions sit behind dotted-underlined labels.
  */
@@ -167,12 +167,10 @@ function CardEmpty({ icon, title, text }: { icon: React.ReactNode; title: string
 }
 
 /**
- * The four numbers, each with its change against the period before and a small trend line in its
- * metric colour (views blue, spend money, eCPM grey). Free views has no daily series yet, so no line.
+ * The four numbers, each with its change against the period before. No trend lines here: Home says
+ * what needs the brand, and the charts live in Analytics (user, 2026-12-18).
  */
 function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
-  // What 1,000 views cost each day (days without views have no price, so they're skipped).
-  const ecpmByDay = p.series.filter((d) => d.views > 0).map((d) => (d.spentCents / d.views) * 10);
   return (
     <StatTiles className="grid-cols-2 border-t-0 lg:grid-cols-4">
       <StatTile
@@ -182,8 +180,6 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
         format={COMPACT}
         delta={deltaOf(p.views, before?.views)}
         deltaInline
-        trend={p.series.map((d) => d.views)}
-        color="var(--viz-blue)"
       />
       <StatTile
         label="Spend"
@@ -193,8 +189,6 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
         delta={deltaOf(p.spentCents, before?.spentCents)}
         deltaInline
         neutral
-        trend={p.series.map((d) => d.spentCents)}
-        color="var(--viz-money)"
       />
       <StatTile
         label="eCPM"
@@ -204,8 +198,6 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
         delta={deltaOf(p.costPer1kCents, before?.costPer1kCents)}
         deltaInline
         lowerIsBetter
-        trend={ecpmByDay}
-        color="var(--muted)"
       />
       <StatTile
         label="Free views"
