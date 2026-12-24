@@ -1,140 +1,138 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { UserAvatar } from "@/components/app/user-avatar";
 import { Close, Menu } from "@/components/icons";
-import Logo from "@/components/Logo";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/app/user-avatar";
+import Logo from "@/components/Logo";
+import { btnPrimary } from "@/lib/button-styles";
 
-const LINKS = [
+type NavLink = { label: string; href: string };
+
+const sectionLinks: NavLink[] = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "For creators", href: "/#creators" },
   { label: "For brands", href: "/#brands" },
   { label: "Questions", href: "/#faq" },
 ];
 
-/**
- * The public site's nav bar: a floating glass bar with the logo left, links centred, and one account
- * pill right (user, 2026-12-24). The pill is the way in for everyone: "Log in", or the person's photo
- * (their gradient without one) and "Dashboard". The waitlist button lives in the hero only.
- * onBand: it lies over the yellow hero instead of taking its own space.
- * The header's height is fixed, so the open phone menu hangs over the page and never pushes it.
- */
+const navLink =
+  "relative text-sm text-slate-600 hover:text-brand-600 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200 hover:after:scale-x-100 dark:text-slate-300 dark:hover:text-brand-400 dark:after:bg-brand-400";
+
+// One account pill, the same size signed in or out. The waitlist button lives in the hero only.
+// onBand: on the landing page the bar sits flat on the yellow hero until the page scrolls.
 export default function Navbar({ onBand = false }: { onBand?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
+    if (!onBand) return;
+    const update = () => setAtTop(window.scrollY < 8);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, []);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
-  const glass = onBand && !scrolled && !open;
+  }, [onBand]);
+  const flat = onBand && atTop && !open;
+  // On the yellow band a yellow button would vanish, so actions turn charcoal there.
+  const action = flat ? "bg-ink font-semibold text-white hover:bg-ink/90 transition-colors" : btnPrimary;
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+  const dashboardHref = "/c";
 
   return (
-    <header className={cn("sticky top-3 z-50 h-16 px-3 sm:top-4 sm:h-18 sm:px-6", onBand ? "-mb-16 sm:-mb-18" : "mt-3 sm:mt-4")}>
-      <div
-        className={cn(
-          "mx-auto max-w-[96rem] inset-ring backdrop-blur-xl transition-[background-color,box-shadow] duration-300",
-          open ? "rounded-3xl" : "rounded-full",
-          glass
-            ? "bg-white/45 inset-ring-white/60"
-            : "bg-white/85 shadow-[0_0.5rem_2rem_-0.75rem_rgb(0_0_0/0.22)] inset-ring-black/5 dark:bg-[#18181b]/85 dark:inset-ring-white/10",
-        )}
-      >
-        <div className="grid h-16 grid-cols-[1fr_auto] items-center pr-2 pl-5 sm:h-18 sm:pr-3 sm:pl-7 lg:grid-cols-[1fr_auto_1fr]">
-          <Link href="/" className="flex items-center gap-2 justify-self-start">
-            <Logo className="size-8" />
-            <span className={cn("text-xl font-semibold tracking-tight", glass ? "text-brand-foreground" : "text-foreground")}>Clippifi</span>
-          </Link>
-          <NavLinks glass={glass} />
-          <div className="flex items-center gap-1 justify-self-end">
-            <AccountPill glass={glass} />
-            <button
-              type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              aria-controls="site-menu"
-              onClick={() => setOpen((v) => !v)}
-              className={cn("flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden", glass ? "text-brand-foreground" : "text-foreground")}
-            >
-              {open ? <Close className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        </div>
+    <header
+      className={
+        flat
+          ? "sticky top-0 z-50 border-b border-transparent bg-brand transition-colors duration-200"
+          : "sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-200 supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80"
+      }
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex items-center gap-2 shrink-0">
+          <Logo className="h-8 w-8 transition-transform duration-200 group-hover:rotate-6" />
+          <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Clippifi</span>
+        </Link>
 
-        {open && (
-          <nav id="site-menu" aria-label="Main" className="flex flex-col gap-1 px-3 pb-3 lg:hidden">
-            {LINKS.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-full px-4 text-base font-medium text-foreground transition-colors hover:bg-default">
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </div>
-    </header>
-  );
-}
-
-/** Links with one soft highlight that slides to the link you point at (idea: 21st.dev component 45733). */
-function NavLinks({ glass }: { glass: boolean }) {
-  const id = useId();
-  const still = useReducedMotion();
-  const [at, setAt] = useState<string | null>(null);
-  return (
-    <nav aria-label="Main" className="hidden lg:block" onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)}>
-      <ul className="flex items-center gap-1">
-        {LINKS.map((link) => (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              onPointerEnter={() => setAt(link.href)}
-              onFocus={() => setAt(link.href)}
-              className={cn("relative isolate flex h-11 items-center rounded-full px-5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-focus", glass ? "text-brand-foreground" : "text-foreground")}
-            >
-              {at === link.href && (
-                <motion.span
-                  layoutId={id}
-                  aria-hidden
-                  transition={still ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
-                  className={cn("absolute inset-0 -z-10 rounded-full", glass ? "bg-white/60" : "bg-default")}
-                />
-              )}
+        <nav className="hidden items-center gap-7 lg:flex">
+          {sectionLinks.map((link) => (
+            <Link key={link.href} href={link.href} className={navLink}>
               {link.label}
             </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+          ))}
+        </nav>
 
-function AccountPill({ glass }: { glass: boolean }) {
-  const { data: session, isPending } = authClient.useSession();
-  const user = session?.user;
-  return (
-    <Link
-      href={user ? "/c" : "/login"}
-      // Hidden, but keeping its place, until we know who it is: it never flips from "Log in" to "Dashboard".
-      className={cn(
-        "flex h-12 min-w-28 items-center justify-center gap-2.5 rounded-full text-base font-semibold outline-none transition-[background-color,opacity,scale] duration-150 focus-visible:ring-2 focus-visible:ring-focus active:scale-[0.98] sm:h-13",
-        glass ? "bg-white text-brand-foreground shadow-[0_0.125rem_0.5rem_-0.125rem_rgb(0_0_0/0.18)] hover:bg-white/80" : "bg-default text-foreground hover:bg-default-hover",
-        user ? "pr-5 pl-1.5 sm:pr-6" : "px-7",
-        isPending && !user && "opacity-0",
-      )}
-    >
-      {user && <UserAvatar user={user} className="size-9 sm:size-10" />}
-      {user ? "Dashboard" : "Log in"}
-    </Link>
+        <div className="hidden items-center gap-2 lg:flex">
+          {user ? (
+            <Link
+              href={dashboardHref}
+              className={`flex h-9 items-center gap-2 rounded-full pr-4 pl-1 text-sm ${action}`}
+            >
+              <UserAvatar user={user} className="size-7" />
+              Dashboard
+            </Link>
+          ) : (
+            <Link href="/login" className={`flex h-9 items-center rounded-full px-5 text-sm ${action}`}>
+              Log in
+            </Link>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1 lg:hidden">
+          <button
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            className="text-slate-900 dark:text-white"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="relative block h-6 w-6">
+              <Menu
+                className={`absolute inset-0 h-6 w-6 transition-all duration-200 ${open ? "rotate-90 opacity-0" : "rotate-0 opacity-100"}`}
+              />
+              <Close
+                className={`absolute inset-0 h-6 w-6 transition-all duration-200 ${open ? "rotate-0 opacity-100" : "-rotate-90 opacity-0"}`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`grid overflow-hidden bg-white transition-[grid-template-rows] duration-300 ease-out dark:bg-[#0a0a0a] lg:hidden ${
+          open ? "grid-rows-[1fr] border-t border-slate-200 dark:border-white/10" : "grid-rows-[0fr]"
+        }`}
+        aria-hidden={!open}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-4 pb-6 pt-2">
+            <nav className="flex flex-col gap-1">
+              {sectionLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-2 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-4 flex items-center gap-3 border-t border-slate-200 pt-4 dark:border-white/10">
+              {user ? (
+                <Link
+                  href={dashboardHref}
+                  className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${btnPrimary}`}
+                >
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <Link href="/login" className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${btnPrimary}`}>
+                  Log in
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
   );
 }

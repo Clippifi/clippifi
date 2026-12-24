@@ -25,7 +25,7 @@ export default function LegalLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col bg-white dark:bg-[#0a0a0a]">
+    <div className="flex flex-1 flex-col">
       <Navbar />
       <main className="flex-1 bg-white dark:bg-[#0a0a0a]">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">

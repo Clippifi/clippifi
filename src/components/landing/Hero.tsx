@@ -10,7 +10,7 @@ import { WaitlistForm } from "@/components/waitlist-form";
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
     <section className="overflow-hidden bg-brand pb-10">
-      <div className="relative z-10 mx-auto max-w-3xl px-4 pt-28 text-center sm:px-6 sm:pt-34">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 pt-8 text-center sm:px-6 sm:pt-12">
         <h1 className="animate-fade-in-up text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-brand-foreground sm:text-6xl lg:text-[4.25rem]">
           The clipping marketplace for brands and creators.
         </h1>
@@ -37,10 +37,10 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
       </div>
 
       {/* The picture is as wide as it can be while the whole crowd still fits above the fold: the
-          people take up 67% of its height, and everything above them needs about 32rem. Its sides fade
+          people take up 67% of its height, and everything above them needs about 30rem. Its sides fade
           out, so when it's narrower than the screen the ground still melts into the page. Its empty top
           (27%) runs up behind the copy. On phones it's a close-up instead. */}
-      <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(54rem,(100svh-32rem)*2.65))]">
+      <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(54rem,(100svh-30.5rem)*2.65))]">
         <Image
           src="/landing/marketplace.webp"
           alt="A crowd of creators and brand people meeting, shaking hands and trading in an open yellow space"
