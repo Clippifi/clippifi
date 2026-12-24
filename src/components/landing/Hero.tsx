@@ -9,7 +9,7 @@ import { WaitlistForm } from "@/components/waitlist-form";
  */
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
-    <section className="overflow-hidden bg-brand">
+    <section className="-mt-16 overflow-hidden bg-brand pt-16">
       <div className="relative z-10 mx-auto max-w-3xl px-4 pt-8 text-center sm:px-6 sm:pt-12">
         <h1 className="animate-fade-in-up text-display font-semibold text-balance text-brand-foreground">
           The clipping marketplace for brands and creators.

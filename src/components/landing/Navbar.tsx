@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Close, Menu } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
@@ -21,20 +21,14 @@ const navLink =
   "relative text-sm text-slate-600 hover:text-brand-600 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform after:duration-200 hover:after:scale-x-100 dark:text-slate-300 dark:hover:text-brand-400 dark:after:bg-brand-400";
 
 // One account pill, the same size signed in or out. The waitlist button lives in the hero only.
-// onBand: on the landing page the bar sits flat on the yellow hero until the page scrolls.
+// onBand (the landing page): there is no bar. Brand yellow pours from the top edge and melts away under
+// the links, so it vanishes into the hero and stays as a soft glow over the white sections (user's idea,
+// 2026-12-24). The hero slides up underneath it (`-mt-16`). Other pages keep the plain white bar.
 export default function Navbar({ onBand = false }: { onBand?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [atTop, setAtTop] = useState(true);
-  useEffect(() => {
-    if (!onBand) return;
-    const update = () => setAtTop(window.scrollY < 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, [onBand]);
-  const flat = onBand && atTop && !open;
-  // On the yellow band a yellow button would vanish, so actions turn charcoal there.
-  const action = flat ? "bg-ink font-semibold text-white hover:bg-ink/90 transition-colors" : btnPrimary;
+  // On yellow a yellow button would vanish, so actions turn charcoal there.
+  const action = onBand ? "bg-ink font-semibold text-white hover:bg-ink/90 transition-colors" : btnPrimary;
+  const linkStyle = onBand ? "text-sm text-black/70 transition-colors hover:text-black" : navLink;
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const dashboardHref = "/c";
@@ -42,12 +36,18 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
   return (
     <header
       className={
-        flat
-          ? "sticky top-0 z-50 border-b border-transparent bg-brand transition-colors duration-200"
-          : "sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-200 supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80"
+        onBand
+          ? "sticky top-0 z-50"
+          : "sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80"
       }
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      {onBand && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-brand ${open ? "" : "mask-[linear-gradient(to_bottom,black_48%,rgb(0_0_0/0.9)_57%,rgb(0_0_0/0.65)_69%,rgb(0_0_0/0.3)_82%,rgb(0_0_0/0.08)_93%,transparent)]"}`}
+        />
+      )}
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-2 shrink-0">
           <Logo className="h-8 w-8 transition-transform duration-200 group-hover:rotate-6" />
           <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Clippifi</span>
@@ -55,7 +55,7 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
 
         <nav className="hidden items-center gap-7 lg:flex">
           {sectionLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={navLink}>
+            <Link key={link.href} href={link.href} className={linkStyle}>
               {link.label}
             </Link>
           ))}
@@ -97,9 +97,9 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
       </div>
 
       <div
-        className={`grid overflow-hidden bg-white transition-[grid-template-rows] duration-300 ease-out dark:bg-[#0a0a0a] lg:hidden ${
-          open ? "grid-rows-[1fr] border-t border-slate-200 dark:border-white/10" : "grid-rows-[0fr]"
-        }`}
+        className={`absolute inset-x-0 top-full grid overflow-hidden transition-[grid-template-rows] duration-300 ease-out lg:hidden ${
+          onBand ? "bg-brand" : "bg-white dark:bg-[#0a0a0a]"
+        } ${open ? "grid-rows-[1fr] shadow-lg" : "grid-rows-[0fr]"}`}
         aria-hidden={!open}
       >
         <div className="min-h-0 overflow-hidden">
@@ -110,22 +110,22 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="rounded-md px-2 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                  className={`rounded-md px-2 py-2 ${onBand ? "text-base font-medium text-black/80 hover:text-black" : "text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"}`}
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
-            <div className="mt-4 flex items-center gap-3 border-t border-slate-200 pt-4 dark:border-white/10">
+            <div className={`mt-4 flex items-center gap-3 ${onBand ? "" : "border-t border-slate-200 pt-4 dark:border-white/10"}`}>
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${btnPrimary}`}
+                  className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${action}`}
                 >
                   Go to Dashboard
                 </Link>
               ) : (
-                <Link href="/login" className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${btnPrimary}`}>
+                <Link href="/login" className={`flex-1 rounded-full px-4 py-2 text-center text-sm ${action}`}>
                   Log in
                 </Link>
               )}

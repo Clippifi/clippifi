@@ -43,6 +43,7 @@ When in doubt, more space. A section that feels close to its neighbour is a bug.
 
 - Yellow owns the hero, then money only. White carries the rest, so the clips bring the colour.
 - **Sections never meet at a hard edge.** Yellow melts into white over 144 to 320px.
+- **The nav has no bar and no line.** Yellow pours from the top edge and melts away under the links.
 - Dark buttons on yellow use `ink`.
 
 ## Motion
