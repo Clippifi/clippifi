@@ -21,7 +21,8 @@ export default function ClipWall() {
           Pick a campaign, post your clip, and every real view adds to what you&apos;ve earned.
         </p>
       </div>
-      <div className="mt-10 flex flex-col gap-4">
+      {/* Both ends melt into the page, so the wall reads narrower than the screen. */}
+      <div className="mt-10 flex flex-col gap-4 mask-x-from-90% mask-x-to-100% lg:mask-x-from-72% lg:mask-x-to-94%">
         <Marquee className="[--duration:80s]">
           {TOP.map((clip, i) => (
             <WallClip key={clip.id} clip={clip} order={i} />
@@ -33,7 +34,6 @@ export default function ClipWall() {
           ))}
         </Marquee>
       </div>
-      <p className="mt-5 text-center text-xs text-muted-foreground">Example earnings</p>
     </section>
   );
 }
