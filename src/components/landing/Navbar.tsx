@@ -28,7 +28,7 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
   const [open, setOpen] = useState(false);
   // On yellow a yellow button would vanish, so actions turn charcoal there.
   const action = onBand ? "bg-ink font-semibold text-white hover:bg-ink/90 transition-colors" : btnPrimary;
-  const linkStyle = onBand ? "text-sm text-black/70 transition-colors hover:text-black" : navLink;
+  const linkStyle = onBand ? "text-sm font-medium text-black/85 transition-colors hover:text-black" : navLink;
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const dashboardHref = "/c";
@@ -42,10 +42,17 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
       }
     >
       {onBand && (
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-brand ${open ? "" : "mask-[linear-gradient(to_bottom,black_48%,rgb(0_0_0/0.9)_57%,rgb(0_0_0/0.65)_69%,rgb(0_0_0/0.3)_82%,rgb(0_0_0/0.08)_93%,transparent)]"}`}
-        />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28">
+          {/* What passes underneath softens first, then the yellow thins out over it in one long, even fade. */}
+          <div className="absolute inset-0 backdrop-blur-md mask-[linear-gradient(to_bottom,black_35%,transparent_85%)]" />
+          <div
+            className={`absolute inset-0 ${
+              open
+                ? "bg-brand"
+                : "bg-[linear-gradient(to_bottom,rgb(from_var(--color-brand)_r_g_b/0.92),rgb(from_var(--color-brand)_r_g_b/0.86)_18%,rgb(from_var(--color-brand)_r_g_b/0.74)_36%,rgb(from_var(--color-brand)_r_g_b/0.55)_53%,rgb(from_var(--color-brand)_r_g_b/0.33)_69%,rgb(from_var(--color-brand)_r_g_b/0.14)_84%,rgb(from_var(--color-brand)_r_g_b/0.04)_94%,transparent)]"
+            }`}
+          />
+        </div>
       )}
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-2 shrink-0">
