@@ -43,7 +43,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
           (27%) runs up behind the copy. On phones it's a close-up instead. */}
       <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% mask-b-from-96% mask-b-to-100% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(68rem,(100svh-30.5rem)*3.35))]">
         <Image
-          src="/landing/marketplace.webp"
+          src="/landing/marketplace-crowd.webp"
           alt="A crowd of creators and brand people meeting, shaking hands and trading in an open yellow space"
           fill
           priority
