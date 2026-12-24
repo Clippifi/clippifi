@@ -2,8 +2,8 @@
 
 For the public pages people see first: the landing page and anything like it. The app has its own
 system (`DESIGN.md`). The app is used every day, so it is compact and quiet. The website is seen
-once, so it is big, open and moving. **Never bring app layouts here**: no card grids, no stat boxes,
-no small headings, no rounded sheets sliding over each other.
+once, so it is big, open and moving. **Never bring app layouts here**: no plain card grids or stat boxes
+(a bento is fine when its boxes tell one moving story, like "One place, two sides"), no small headings, no rounded sheets sliding over each other.
 
 What they share: Inter, brand yellow, the logo, the icons and the corner radius tokens.
 
@@ -41,7 +41,7 @@ When in doubt, more space. A section that feels close to its neighbour is a bug.
 
 ## Colour
 
-- Yellow owns the hero, then money only. White carries the rest, so the clips bring the colour.
+- Yellow owns the hero, then money, and soft gradients inside a bento (yellow, warm white, charcoal). White carries the rest, so the clips bring the colour.
 - **Sections never meet at a hard edge.** Yellow melts into white over 144 to 320px.
 - **The nav has no bar and no line.** Yellow pours from the top edge and melts away under the links.
 - Dark buttons on yellow use `ink`.

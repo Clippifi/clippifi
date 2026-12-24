@@ -1,7 +1,7 @@
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import ClipWall from "@/components/landing/money/ClipWall";
-import HowItWorks from "@/components/landing/HowItWorks";
+import TwoSides from "@/components/landing/sides/TwoSides";
 import CampaignTypes from "@/components/landing/CampaignTypes";
 import Faq from "@/components/landing/Faq";
 import CtaBanner from "@/components/landing/CtaBanner";
@@ -17,9 +17,7 @@ export default function Home() {
         <Hero privateBeta={PRIVATE_BETA} />
         <div className="bg-white dark:bg-[#0a0a0a]">
         <ClipWall />
-        <Reveal>
-          <HowItWorks />
-        </Reveal>
+        <TwoSides />
         <Reveal>
           <CampaignTypes />
         </Reveal>
