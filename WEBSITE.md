@@ -25,11 +25,14 @@ When in doubt, more space. A section that feels close to its neighbour is a bug.
 
 | Role | Token | Size |
 |---|---|---|
-| Hero and section headings | `text-display font-semibold` | 42 → 68px, tight lines |
+| Hero headline, once per page | `text-display font-semibold` | 44 → 80px, tight lines |
+| Section headings | `text-title font-semibold` | 32 → 48px |
+| Big numbers inside a section | up to 40px | never as big as the section heading |
+| Titles inside a box | `text-2xl lg:text-[1.75rem] font-semibold` | 24 → 28px |
 | The line beside a heading | `text-lede` | 18 → 20px |
 | Smallest text allowed | `text-sm` | 14px |
 
-- Nothing is larger than the hero's headline.
+- **The hero leads.** Each level is clearly smaller than the one above it: hero, section heading, number, box title, text. Two levels never share a size.
 - One heading and one short line per section. No labels above headings, no captions, no notes.
 
 ## Layout

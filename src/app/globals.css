@@ -39,7 +39,11 @@
   /* Website only (WEBSITE.md). The app never uses these, and the website never uses the app's sizes. */
   --spacing-section: clamp(4.5rem, 9vw, 8.5rem); /* above and below every section */
   --spacing-head: clamp(3rem, 5vw, 4.5rem); /* from a section's heading to its content */
-  --text-display: clamp(2.6rem, 6.2vw, 4.25rem);
+  /* Section headings: always clearly below the hero (about 60% of it on desktop). */
+  --text-title: clamp(2rem, 4vw, 3rem);
+  --text-title--line-height: 1.06;
+  --text-title--letter-spacing: -0.035em;
+  --text-display: clamp(2.75rem, 6.6vw, 5rem);
   --text-display--line-height: 1.02;
   --text-display--letter-spacing: -0.04em;
   --text-lede: clamp(1.125rem, 1.5vw, 1.25rem);

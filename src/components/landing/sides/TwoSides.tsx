@@ -86,7 +86,7 @@ export default function TwoSides() {
   return (
     <section id="how-it-works" className="overflow-hidden py-section">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-display font-semibold text-foreground">
+        <h2 className="text-title font-semibold text-foreground">
           One place,
           <br />
           two sides.
@@ -170,7 +170,7 @@ function Box({ id, className, children }: { id?: string; className: string; chil
 function Side({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="max-w-[22rem] min-w-0 self-start">
-      <h3 className="text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-semibold tracking-tight text-brand-foreground">{title}</h3>
+      <h3 className="text-2xl lg:text-[1.75rem] leading-tight font-semibold tracking-tight text-brand-foreground">{title}</h3>
       <p className="mt-2 text-base sm:text-lede text-pretty text-black/70">{children}</p>
     </div>
   );
@@ -180,7 +180,7 @@ function Figure({ label, children }: { label: string; children: React.ReactNode 
   return (
     <>
       <p className="text-sm font-medium opacity-75 sm:text-lede">{label}</p>
-      <p className="mt-1 text-[clamp(1.5rem,5vw,3.75rem)] leading-tight font-semibold tracking-tight tabular-nums">{children}</p>
+      <p className="mt-1 text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-tight tabular-nums">{children}</p>
     </>
   );
 }

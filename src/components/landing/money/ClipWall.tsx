@@ -16,7 +16,7 @@ export default function ClipWall() {
   return (
     <section className="overflow-hidden pt-[calc(var(--spacing-section)*0.7)] pb-section">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-8">
-        <h2 className="text-display font-semibold text-foreground">
+        <h2 className="text-title font-semibold text-foreground">
           Views in.
           <br />
           Money out.
