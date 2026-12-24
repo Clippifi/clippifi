@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Close, Menu } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import { UserAvatar } from "@/components/app/user-avatar";
 import Logo from "@/components/Logo";
 import { btnPrimary } from "@/lib/button-styles";
 
@@ -33,11 +34,10 @@ export default function Navbar({ privateBeta = false, onBand = false }: { privat
   }, [onBand]);
   const flat = onBand && atTop && !open;
   // On the yellow band a yellow button would vanish, so actions turn charcoal there.
-  const action = flat ? "bg-slate-900 font-semibold text-white hover:bg-slate-800 transition-colors" : btnPrimary;
+  const action = flat ? "bg-brand-foreground font-semibold text-white hover:bg-brand-foreground/90 transition-colors" : btnPrimary;
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const dashboardHref = "/c";
-  const initials = (user?.name || user?.email || "?").slice(0, 2).toUpperCase();
 
   return (
     <header
@@ -65,11 +65,9 @@ export default function Navbar({ privateBeta = false, onBand = false }: { privat
           {user ? (
             <Link
               href={dashboardHref}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${action}`}
+              className={`flex items-center gap-2 rounded-full py-1 pr-4 pl-1 text-sm ${action}`}
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[0.625rem] font-semibold">
-                {initials}
-              </span>
+              <UserAvatar user={user} className="size-7" />
               Dashboard
             </Link>
           ) : (

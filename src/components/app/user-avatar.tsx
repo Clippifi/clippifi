@@ -2,7 +2,9 @@ import BoringAvatar from "boring-avatars";
 import { cn } from "@/lib/utils";
 
 // A person's picture, or (when they have none) a soft gradient generated from their
-// name or email: always the same for the same person, no initials (DESIGN.md → Avatars).
+// name or email: always the same for the same person. Never initials, on any screen, the landing
+// page included (DESIGN.md → Avatars). The gradient also sits behind the picture, so a picture that
+// fails to load shows the gradient instead of a hole.
 // The palette sits around brand yellow so gradients feel like Clippifi.
 const PALETTE = ["#FFDF1E", "#FFB38A", "#8ED1C6", "#93B7F2", "#C9A8F0"];
 
@@ -12,11 +14,10 @@ export function UserAvatar({ user, className }: { user: Person; className?: stri
   const seed = user.email || user.name || "clippifi";
   return (
     <span className={cn("relative inline-flex size-8 shrink-0 overflow-hidden rounded-full [&>svg]:size-full!", className)}>
-      {user.image ? (
+      <BoringAvatar name={seed} variant="marble" colors={PALETTE} square className="size-full" aria-hidden="true" />
+      {user.image && (
         // eslint-disable-next-line @next/next/no-img-element -- avatars come from many hosts (Google, TikTok)
-        <img src={user.image} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
-      ) : (
-        <BoringAvatar name={seed} variant="marble" colors={PALETTE} square className="size-full" aria-hidden="true" />
+        <img src={user.image} alt="" className="absolute inset-0 size-full object-cover" referrerPolicy="no-referrer" />
       )}
     </span>
   );

@@ -1,85 +1,52 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle } from "@/components/icons";
 import { WaitlistForm } from "@/components/waitlist-form";
 
 /**
- * Landing hero (private-docs/web-design/landing, direction B): a brand-yellow band with the headline
- * centred, the two ways in, and a real creator moment with the numbers Clippifi shows her. On large
- * screens the band stays put and the page's white sheet slides up over the photo as you scroll.
- * The photo is a still from a licensed stock clip (Pexels); the chips are sample figures.
+ * Landing hero (private-docs/web-design/landing, hero D "The big crowd", user's pick 2026-12-24):
+ * the headline on brand yellow, and a crowd trading below on ground that is the same yellow. The
+ * picture is colour-matched to `brand` and its empty top runs up behind the copy, so there is no edge.
  */
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
-    <section className="bg-brand lg:sticky lg:top-16">
-      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="animate-fade-in-up text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-slate-900 sm:text-6xl lg:text-[4.25rem]">
-            The clipping marketplace for brands and creators.
-          </h1>
-          <p className="animate-fade-in-up mx-auto mt-5 max-w-xl text-lg text-pretty text-black/70" style={{ animationDelay: "100ms" }}>
-            Brands launch campaigns. Creators post clips on TikTok. We count the real views, and every one of them pays.
-          </p>
+    <section className="overflow-hidden bg-brand">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 pt-8 text-center sm:px-6 sm:pt-12">
+        <h1 className="animate-fade-in-up text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-brand-foreground sm:text-6xl lg:text-[4.25rem]">
+          The clipping marketplace for brands and creators.
+        </h1>
+        <p className="animate-fade-in-up mx-auto mt-4 max-w-[34rem] text-lg text-balance text-black/70" style={{ animationDelay: "100ms" }}>
+          Brands launch campaigns. Creators post clips on TikTok. We count the real views, and every one of them pays.
+        </p>
 
-          <div className="animate-fade-in-up mx-auto mt-8 max-w-lg" style={{ animationDelay: "200ms" }}>
-            {privateBeta ? (
-              <div id="waitlist" className="scroll-mt-24">
-                <WaitlistForm compact onBand />
-              </div>
-            ) : (
-              <div className="flex flex-col justify-center gap-3 sm:flex-row">
-                <Link href="/login" className="rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800">
-                  Start earning
-                </Link>
-                <Link href="/login" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:bg-white/80">
-                  Run a campaign
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* The photo runs under the white sheet that follows the hero, so only its top shows at first. */}
-        <div className="animate-fade-in-up relative mx-auto mt-12 max-w-5xl sm:mt-16" style={{ animationDelay: "300ms" }}>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-t-card sm:aspect-[16/8]">
-            <Image
-              src="/landing/hero-creator.jpg"
-              alt="A creator recording a clip at her desk, with a microphone and her phone on a tripod"
-              fill
-              priority
-              sizes="(min-width: 64rem) 64rem, 100vw"
-              className="object-cover object-[62%_center] sm:object-center"
-            />
-          </div>
-
-          <Chip className="top-6 right-4 sm:top-10 sm:right-10" label="Views today" value="+18,240" />
-          <Chip
-            className="right-4 bottom-20 sm:right-24 sm:bottom-24"
-            label="Earned this week"
-            value={<span className="bg-linear-to-t from-brand-400 from-40% to-transparent to-40% px-0.5">$42.10</span>}
-          />
-          <Chip
-            className="bottom-20 left-4 hidden sm:bottom-16 sm:left-10 sm:flex"
-            label="Approved by"
-            value={
-              <span className="flex items-center gap-1.5 text-base">
-                <CheckCircle className="size-4 text-green-600" />
-                Studio Nine
-              </span>
-            }
-          />
+        <div className="animate-fade-in-up mx-auto mt-6 max-w-[31rem]" style={{ animationDelay: "200ms" }}>
+          {privateBeta ? (
+            <div id="waitlist" className="scroll-mt-24">
+              <WaitlistForm compact onBand />
+            </div>
+          ) : (
+            <div className="flex justify-center gap-3">
+              <Link href="/login" className="rounded-full bg-brand-foreground px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-foreground/90">
+                Start earning
+              </Link>
+              <Link href="/login" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-foreground transition-colors hover:bg-white/80">
+                Run a campaign
+              </Link>
+            </div>
+          )}
         </div>
       </div>
-    </section>
-  );
-}
 
-/** A small card with one number, styled like the cards in the app. */
-function Chip({ className, label, value }: { className: string; label: string; value: React.ReactNode }) {
-  return (
-    <div className={`absolute flex flex-col gap-0.5 rounded-inner bg-white px-4 py-3 shadow-[0_0.75rem_2rem_-0.75rem_rgb(0_0_0/0.35)] ${className}`}>
-      <span className="text-caption text-slate-500">{label}</span>
-      <span className="text-xl leading-7 font-semibold tracking-tight text-slate-900 tabular-nums">{value}</span>
-    </div>
+      {/* The crowd starts 29% down the picture (about 16vw), so it's pulled up by a little less. */}
+      <div className="pointer-events-none relative -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% sm:-mt-[14vw] sm:aspect-video sm:h-auto">
+        <Image
+          src="/landing/crowd.webp"
+          alt="A crowd of creators and brand people meeting, shaking hands and trading in an open yellow space"
+          fill
+          priority
+          sizes="(max-width: 40rem) 68rem, 100vw"
+          className="object-cover object-[70%_50%] sm:object-center"
+        />
+      </div>
+    </section>
   );
 }

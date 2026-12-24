@@ -35,7 +35,7 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
         {ROLES.map((role, i) => (
           <label key={role.value} className="cursor-pointer">
             <input type="radio" name="role" value={role.value} defaultChecked={i === 0} className="peer sr-only" />
-            <span className={cn("inline-flex h-9 items-center rounded-full border px-4", onBand ? "border-black/15 text-slate-800" : "border-slate-200 text-slate-600", "text-sm font-medium transition-colors peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 dark:border-white/15 dark:text-slate-300 dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-slate-900")}>
+            <span className={cn("inline-flex h-9 items-center rounded-full border px-4", onBand ? "border-black/15 text-brand-foreground peer-checked:border-brand-foreground! peer-checked:bg-brand-foreground!" : "border-slate-200 text-slate-600", "text-sm font-medium transition-colors peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 dark:border-white/15 dark:text-slate-300 dark:peer-checked:border-white dark:peer-checked:bg-white dark:peer-checked:text-slate-900")}>
               {role.label}
             </span>
           </label>
@@ -55,7 +55,7 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
           defaultValue={defaultEmail}
           className="h-11 w-full sm:flex-1"
         />
-        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className="h-11 shrink-0 px-6">
+        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className={cn("h-11 shrink-0 px-6", onBand && "max-sm:self-center")}>
           {pending && <Spinner className="animate-spin" />}
           Join the waitlist
         </Button>
