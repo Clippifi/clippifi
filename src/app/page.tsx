@@ -11,7 +11,7 @@ import { PRIVATE_BETA } from "@/server/access";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <Navbar privateBeta={PRIVATE_BETA} onBand />
+      <Navbar onBand />
       <main className="flex-1">
         <Hero privateBeta={PRIVATE_BETA} />
         {/* The white sheet: slides up over the yellow hero as the page scrolls. */}

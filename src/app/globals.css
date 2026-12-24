@@ -34,6 +34,8 @@
   --text-page--line-height: 2rem;
 
   /* 400 is the brand yellow, one for the app and the landing page (user, 2026-12-24; was #ffe873). */
+  /* Softer charcoal for the landing page's dark buttons: pure charcoal looked heavy on yellow. */
+  --color-ink: #383836;
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
   --color-brand-200: #fff3a3;
