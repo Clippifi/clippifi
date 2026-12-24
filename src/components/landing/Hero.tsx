@@ -36,11 +36,12 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
         </div>
       </div>
 
-      {/* The picture is as wide as it can be while the whole crowd still fits above the fold: the
-          people take up 67% of its height, and everything above them needs about 30rem. Its sides fade
+      {/* The picture grows with the window's height, about 15% past the size where the whole crowd fits
+          above the fold (user, 2026-12-24: 2.65 looked too zoomed out, full width too zoomed in). The
+          people take up 67% of its height; everything above them needs about 30rem. Its sides fade
           out, so when it's narrower than the screen the ground still melts into the page. Its empty top
           (27%) runs up behind the copy. On phones it's a close-up instead. */}
-      <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(54rem,(100svh-30.5rem)*2.65))]">
+      <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(62rem,(100svh-30.5rem)*3.05))]">
         <Image
           src="/landing/marketplace.webp"
           alt="A crowd of creators and brand people meeting, shaking hands and trading in an open yellow space"
