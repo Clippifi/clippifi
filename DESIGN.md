@@ -1,4 +1,6 @@
-# Clippifi design system
+# Clippifi design system (the app)
+
+> **The public website has its own system: `WEBSITE.md`.** Nothing below about layout, type or spacing applies there.
 
 How every Clippifi screen looks and behaves. **Layouts follow the proven patterns of
 creator marketplaces** (campaign rails, status tabs, earnings timelines); **the look

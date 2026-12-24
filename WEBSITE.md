@@ -1,0 +1,52 @@
+# Clippifi website design system
+
+For the public pages people see first: the landing page and anything like it. The app has its own
+system (`DESIGN.md`). The app is used every day, so it is compact and quiet. The website is seen
+once, so it is big, open and moving. **Never bring app layouts here**: no card grids, no stat boxes,
+no small headings, no rounded sheets sliding over each other.
+
+What they share: Inter, brand yellow, the logo, the icons and the corner radius tokens.
+
+## Spacing
+
+Measured on seven well-made sites: content in one section sits about 180 to 290px from the next.
+
+| Where | Token | Phone → desktop |
+|---|---|---|
+| Above and below every section | `py-section` | 72 → 136px (so 144 → 272px between sections) |
+| Heading to its content | `mt-head` | 48 → 72px |
+| Heading to its line of text, when stacked | `gap-6` | 24px |
+| Between clips or pictures | `gap-4` | 16px |
+| Page width | `max-w-7xl px-4 sm:px-6 lg:px-8` | lines up with the logo in the nav |
+
+When in doubt, more space. A section that feels close to its neighbour is a bug.
+
+## Type
+
+| Role | Token | Size |
+|---|---|---|
+| Hero and section headings | `text-display font-semibold` | 42 → 68px, tight lines |
+| The line beside a heading | `text-lede` | 18 → 20px |
+| Smallest text allowed | `text-sm` | 14px |
+
+- Nothing is larger than the hero's headline.
+- One heading and one short line per section. No labels above headings, no captions, no notes.
+
+## Layout
+
+- The hero is centred. **Section headings sit on the left**, with their line of text at the right on
+  desktop, level with the last line of the heading.
+- Pictures and clips may run past the page width. Their ends fade out, so nothing is cut by the screen.
+- No two sections in a row share a layout.
+
+## Colour
+
+- Yellow owns the hero, then money only. White carries the rest, so the clips bring the colour.
+- **Sections never meet at a hard edge.** Yellow melts into white over 144 to 320px.
+- Dark buttons on yellow use `ink`.
+
+## Motion
+
+- Every section has one thing that moves and tells its story by moving. The rest stays still.
+- Text is visible at once; it never waits for a scroll animation.
+- Clips load a still first and play only while on screen. With motion switched off, everything is still.

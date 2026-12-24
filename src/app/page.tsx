@@ -15,8 +15,7 @@ export default function Home() {
       <Navbar onBand />
       <main className="flex-1">
         <Hero privateBeta={PRIVATE_BETA} />
-        {/* The white sheet: slides up over the yellow hero as the page scrolls. */}
-        <div className="relative z-10 -mt-10 rounded-t-card bg-white shadow-[0_-0.5rem_2rem_-1rem_rgb(0_0_0/0.25)] dark:bg-[#0a0a0a]">
+        <div className="bg-white dark:bg-[#0a0a0a]">
         <ClipWall />
         <Reveal>
           <HowItWorks />

@@ -14,15 +14,19 @@ const BOTTOM = [CLIPS.dance, CLIPS.mic, CLIPS.dessert, CLIPS.phone, CLIPS.ladle,
 /** Landing section 2 (user's pick, 2026-12-24): a wall of clips drifting past, all earning at once. */
 export default function ClipWall() {
   return (
-    <section className="overflow-hidden py-16 sm:py-20">
-      <div className="mx-auto max-w-2xl px-4 text-center">
-        <h2 className="text-4xl font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-[3.25rem] sm:leading-[1.05]">Views in. Money out.</h2>
-        <p className="mx-auto mt-4 max-w-[32rem] text-lg text-pretty text-muted-foreground">
+    <section className="overflow-hidden pt-[calc(var(--spacing-section)*0.7)] pb-section">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-8">
+        <h2 className="text-display font-semibold text-foreground">
+          Views in.
+          <br />
+          Money out.
+        </h2>
+        <p className="max-w-[25rem] text-lede text-pretty text-muted-foreground lg:pb-1.5">
           Pick a campaign, post your clip, and every real view adds to what you&apos;ve earned.
         </p>
       </div>
       {/* Both ends melt into the page, so the wall reads narrower than the screen. */}
-      <div className="mt-10 flex flex-col gap-4 mask-x-from-90% mask-x-to-100% lg:mask-x-from-72% lg:mask-x-to-94%">
+      <div className="mt-head flex flex-col gap-4 mask-x-from-90% mask-x-to-100% lg:mask-x-from-72% lg:mask-x-to-94%">
         <Marquee className="[--duration:80s]">
           {TOP.map((clip, i) => (
             <WallClip key={clip.id} clip={clip} order={i} />

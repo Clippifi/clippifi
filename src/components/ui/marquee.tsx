@@ -17,19 +17,21 @@ export function Marquee({
   className?: string;
 }) {
   return (
-    <div className={cn("group flex gap-(--gap) overflow-hidden [--duration:60s] [--gap:1rem] motion-reduce:overflow-x-auto", className)}>
-      {Array.from({ length: repeat }, (_, i) => (
-        <div
-          key={i}
-          aria-hidden={i > 0}
-          className={cn(
-            "flex shrink-0 gap-(--gap) animate-[marquee-loop_var(--duration)_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:animate-none",
-            reverse && "[animation-direction:reverse]",
-          )}
-        >
-          {children}
-        </div>
-      ))}
+    <div className={cn("group overflow-hidden [--duration:60s] [--gap:1rem] motion-reduce:overflow-x-auto", className)}>
+      {/* One moving track, not one per set: separate animations can start a moment apart and leave uneven gaps. */}
+      <div
+        style={{ "--sets": repeat } as React.CSSProperties}
+        className={cn(
+          "flex w-max gap-(--gap) animate-[marquee-loop_var(--duration)_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:animate-none",
+          reverse && "[animation-direction:reverse]",
+        )}
+      >
+        {Array.from({ length: repeat }, (_, i) => (
+          <div key={i} aria-hidden={i > 0} className="flex shrink-0 gap-(--gap)">
+            {children}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

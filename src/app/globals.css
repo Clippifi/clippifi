@@ -36,6 +36,14 @@
   /* 400 is the brand yellow, one for the app and the landing page (user, 2026-12-24; was #ffe873). */
   /* Softer charcoal for the landing page's dark buttons: pure charcoal looked heavy on yellow. */
   --color-ink: #383836;
+  /* Website only (WEBSITE.md). The app never uses these, and the website never uses the app's sizes. */
+  --spacing-section: clamp(4.5rem, 9vw, 8.5rem); /* above and below every section */
+  --spacing-head: clamp(3rem, 5vw, 4.5rem); /* from a section's heading to its content */
+  --text-display: clamp(2.6rem, 6.2vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.04em;
+  --text-lede: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-lede--line-height: 1.45;
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
   --color-brand-200: #fff3a3;
@@ -203,10 +211,10 @@ body {
   }
 }
 
-/* ui/marquee.tsx: each repeated set moves by its own width plus the gap. */
+/* ui/marquee.tsx: the track moves by exactly one set and its gap, then starts over unseen. */
 @keyframes marquee-loop {
   to {
-    transform: translateX(calc(-100% - var(--gap)));
+    transform: translateX(calc((-100% - var(--gap)) / var(--sets)));
   }
 }
 
