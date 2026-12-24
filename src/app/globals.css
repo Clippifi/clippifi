@@ -203,6 +203,13 @@ body {
   }
 }
 
+/* ui/marquee.tsx: each repeated set moves by its own width plus the gap. */
+@keyframes marquee-loop {
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;

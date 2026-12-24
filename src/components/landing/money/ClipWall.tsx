@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import { NumberFlow } from "@/components/goodui/number-flow";
+import { Eye } from "@/components/icons";
+import { Marquee } from "@/components/ui/marquee";
+import { CLIPS, USD, earned, type LandingClip } from "./clips";
+import { ClipVideo } from "./clip-video";
+
+const TOP = [CLIPS.creator, CLIPS.mop, CLIPS.skincare, CLIPS.ramen, CLIPS.gym, CLIPS.street, CLIPS.talk];
+const BOTTOM = [CLIPS.dance, CLIPS.mic, CLIPS.dessert, CLIPS.phone, CLIPS.ladle, CLIPS.drums, CLIPS.ringlight];
+
+/** Landing section 2 (user's pick, 2026-12-24): a wall of clips drifting past, all earning at once. */
+export default function ClipWall() {
+  return (
+    <section className="overflow-hidden py-16 sm:py-20">
+      <div className="mx-auto max-w-2xl px-4 text-center">
+        <h2 className="text-4xl font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-[3.25rem] sm:leading-[1.05]">Views in. Money out.</h2>
+        <p className="mx-auto mt-4 max-w-[32rem] text-lg text-pretty text-muted-foreground">
+          Pick a campaign, post your clip, and every real view adds to what you&apos;ve earned.
+        </p>
+      </div>
+      <div className="mt-10 flex flex-col gap-4">
+        <Marquee className="[--duration:80s]">
+          {TOP.map((clip, i) => (
+            <WallClip key={clip.id} clip={clip} order={i} />
+          ))}
+        </Marquee>
+        <Marquee reverse className="[--duration:95s]">
+          {BOTTOM.map((clip, i) => (
+            <WallClip key={clip.id} clip={clip} order={i + 3} />
+          ))}
+        </Marquee>
+      </div>
+      <p className="mt-5 text-center text-xs text-muted-foreground">Example earnings</p>
+    </section>
+  );
+}
+
+function WallClip({ clip, order }: { clip: LandingClip; order: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref);
+  const reduce = useReducedMotion();
+  const [views, setViews] = useState(clip.views);
+
+  // Each clip keeps its own pace, so the wall never ticks all at once. Bigger clips climb faster.
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const timer = setInterval(() => setViews((v) => v + Math.round(clip.views * (0.002 + Math.random() * 0.004))), 1300 + (order % 5) * 370);
+    return () => clearInterval(timer);
+  }, [inView, reduce, clip.views, order]);
+
+  return (
+    <div ref={ref} className="relative aspect-9/16 h-[clamp(20rem,31svh,26rem)] shrink-0 overflow-hidden rounded-card bg-muted">
+      <ClipVideo clip={clip} play={inView} />
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-linear-to-t from-black/70 to-transparent p-3 pt-14 text-sm font-semibold text-white">
+        <span className="flex items-center gap-1.5">
+          <Eye className="size-4" />
+          <NumberFlow value={views} />
+        </span>
+        <span className="rounded-full bg-brand px-2 py-0.5 text-brand-foreground">
+          <NumberFlow value={earned(views)} format={USD} />
+        </span>
+      </div>
+    </div>
+  );
+}
