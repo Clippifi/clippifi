@@ -24,10 +24,10 @@ Use the SVG files where you can. The PNGs are for places that don't accept SVG.
 
 COLOURS
 
-Yellow     #FFE873   rgb(255, 232, 115)   main brand colour
+Yellow     #FFDF1E   rgb(255, 223, 30)    main brand colour
 White      #FFFFFF   rgb(255, 255, 255)
 Charcoal   #252525   rgb(37, 37, 37)
-Gradient   #FFE873 (top) -> #FFF0A3 (bottom)
+Gradient   #FFDF1E (top) -> #FFEA6B (bottom)
 
 Shades: Yellow and Charcoal at 70%, 50%, 30% and 10% opacity.
 
