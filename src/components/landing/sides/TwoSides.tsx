@@ -180,7 +180,7 @@ function Figure({ label, children }: { label: string; children: React.ReactNode 
   return (
     <>
       <p className="text-sm font-medium opacity-75 sm:text-lede">{label}</p>
-      <p className="mt-1 text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-tight tabular-nums">{children}</p>
+      <p className="mt-1 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-tight tabular-nums">{children}</p>
     </>
   );
 }
