@@ -4,14 +4,14 @@ import { CheckCircle } from "@/components/icons";
 import { WaitlistForm } from "@/components/waitlist-form";
 
 /**
- * Landing hero (private-docs/web-design/landing, direction B): a deep-yellow band with the headline
+ * Landing hero (private-docs/web-design/landing, direction B): a brand-yellow band with the headline
  * centred, the two ways in, and a real creator moment with the numbers Clippifi shows her. On large
  * screens the band stays put and the page's white sheet slides up over the photo as you scroll.
  * The photo is a still from a licensed stock clip (Pexels); the chips are sample figures.
  */
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
-    <section className="bg-band lg:sticky lg:top-16">
+    <section className="bg-brand lg:sticky lg:top-16">
       <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="animate-fade-in-up text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-slate-900 sm:text-6xl lg:text-[4.25rem]">

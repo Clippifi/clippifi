@@ -43,7 +43,7 @@ export default function Navbar({ privateBeta = false, onBand = false }: { privat
     <header
       className={
         flat
-          ? "sticky top-0 z-50 border-b border-transparent bg-band transition-colors duration-200"
+          ? "sticky top-0 z-50 border-b border-transparent bg-brand transition-colors duration-200"
           : "sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-200 supports-[backdrop-filter]:bg-white/80 dark:border-white/10 dark:bg-[#0a0a0a]/95 dark:supports-[backdrop-filter]:bg-[#0a0a0a]/80"
       }
     >

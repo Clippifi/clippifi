@@ -46,7 +46,7 @@ function Slider({
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className={cn("absolute select-none data-horizontal:h-full data-vertical:w-full", tone === "brand" ? "bg-brand-500 dark:bg-brand" : "bg-foreground")}
+          className={cn("absolute select-none data-horizontal:h-full data-vertical:w-full", tone === "brand" ? "bg-brand" : "bg-foreground")}
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // A person's picture, or (when they have none) a soft gradient generated from their
 // name or email: always the same for the same person, no initials (DESIGN.md → Avatars).
 // The palette sits around brand yellow so gradients feel like Clippifi.
-const PALETTE = ["#FFE873", "#FFB38A", "#8ED1C6", "#93B7F2", "#C9A8F0"];
+const PALETTE = ["#FFDF1E", "#FFB38A", "#8ED1C6", "#93B7F2", "#C9A8F0"];
 
 type Person = { name?: string | null; email?: string | null; image?: string | null };
 

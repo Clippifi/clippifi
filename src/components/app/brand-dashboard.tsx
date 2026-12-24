@@ -260,7 +260,7 @@ function Budget({ b }: { b: LiveBudgets }) {
       </div>
       <LoadingImage className="rounded-full">
         <div className="h-2 overflow-hidden rounded-full bg-default" role="img" aria-label={`${Math.round(used * 100)}% used`}>
-          <div className="h-full rounded-full bg-viz-money" style={{ width: `${Math.max(2, used * 100)}%` }} />
+          <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(2, used * 100)}%` }} />
         </div>
       </LoadingImage>
       <div className="flex items-center justify-between gap-3">

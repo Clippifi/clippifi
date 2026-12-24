@@ -23,7 +23,7 @@ function Progress({ className, tone = 'neutral', ...props }: ProgressProps) {
     >
       <ProgressIndicatorPrimitive
         initial={{ x: '-100%' }}
-        className={cn('h-full w-full flex-1 rounded-sm', tone === 'brand' ? 'bg-brand-500 dark:bg-brand' : 'bg-foreground')}
+        className={cn('h-full w-full flex-1 rounded-sm', tone === 'brand' ? 'bg-brand' : 'bg-foreground')}
       />
     </ProgressPrimitive>
   );

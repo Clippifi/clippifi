@@ -8,7 +8,7 @@
 /*
  * Design base: HeroUI v3 (2026-12-11, private-docs/heroui-kit). HeroUI's own tokens and component
  * classes come from @heroui/styles; below are only our choices on top of it:
- *   accent = charcoal (primary buttons, selection, focus), brand yellow #FFE873 only for money
+ *   accent = charcoal (primary buttons, selection, focus), brand yellow #FFDF1E only for money
  *   actions (fund, withdraw, submit, join), info blue for neutral notices.
  * Type follows HeroUI (Tailwind's scale): 14px for interface text, 12px small, semibold headings.
  */
@@ -33,14 +33,13 @@
   --text-page: 1.5rem; /* 24 / 32: page titles */
   --text-page--line-height: 2rem;
 
-  /* Deeper yellow for the landing page's big bands only (hero, final CTA). The app keeps brand-400. */
-  --color-band: #ffdf1e;
+  /* 400 is the brand yellow, one for the app and the landing page (user, 2026-12-24; was #ffe873). */
   --color-brand-50: #fffdf0;
   --color-brand-100: #fffadb;
-  --color-brand-200: #fff5b8;
-  --color-brand-300: #ffef94;
-  --color-brand-400: #ffe873;
-  --color-brand-500: #f7d43a;
+  --color-brand-200: #fff3a3;
+  --color-brand-300: #ffe95c;
+  --color-brand-400: #ffdf1e;
+  --color-brand-500: #f2cb05;
   --color-brand-600: #b88a04;
   --color-brand-700: #8f6a05;
   --color-brand-800: #6e5208;

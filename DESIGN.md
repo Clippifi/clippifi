@@ -57,7 +57,7 @@ HeroUI's default theme, with the accent set to charcoal. Token names are HeroUI'
 | `border` / `separator` | Lines: table rows, underline tabs, dividers |
 | `success` / `warning` / `danger` (+ `-soft`, `-soft-foreground`) | Status. Text on light uses `-soft-foreground` |
 | `info` (+ `-soft`, `-soft-foreground`) | Ours: neutral notices, verified |
-| `brand` (`#FFE873`) | Ours: money actions and brand moments, charcoal text on top |
+| `brand` (`#FFDF1E`) | Ours: money actions and brand moments, charcoal text on top |
 
 **Yellow (brand) is only for money actions and brand moments.** Money actions: Start
 earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw, Fund
