@@ -572,3 +572,53 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
     box-shadow: var(--surface-shadow);
   }
 }
+
+/* A picture prints in as growing ink dots, spreading out from --ink-at (the landing hero's crowd). Plain CSS, so it
+   starts with the page. Each ring only lets its own dot size through; the middle is solid. */
+@property --ink {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 101%;
+}
+@utility ink-in {
+  mask-image:
+    radial-gradient(circle farthest-corner at var(--ink-at), #000 calc(var(--ink) + 33%), transparent calc(var(--ink) + 40%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='0.9'/%3E%3Ccircle cx='0' cy='0' r='0.9'/%3E%3Ccircle cx='12' cy='0' r='0.9'/%3E%3Ccircle cx='0' cy='12' r='0.9'/%3E%3Ccircle cx='12' cy='12' r='0.9'/%3E%3C/svg%3E"),
+    radial-gradient(circle farthest-corner at var(--ink-at), #000 calc(var(--ink) + 25%), transparent calc(var(--ink) + 32%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='1.8'/%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='12' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3C/svg%3E"),
+    radial-gradient(circle farthest-corner at var(--ink-at), #000 calc(var(--ink) + 17%), transparent calc(var(--ink) + 24%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='2.7'/%3E%3Ccircle cx='0' cy='0' r='2.7'/%3E%3Ccircle cx='12' cy='0' r='2.7'/%3E%3Ccircle cx='0' cy='12' r='2.7'/%3E%3Ccircle cx='12' cy='12' r='2.7'/%3E%3C/svg%3E"),
+    radial-gradient(circle farthest-corner at var(--ink-at), #000 calc(var(--ink) + 9%), transparent calc(var(--ink) + 16%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='3.6'/%3E%3Ccircle cx='0' cy='0' r='3.6'/%3E%3Ccircle cx='12' cy='0' r='3.6'/%3E%3Ccircle cx='0' cy='12' r='3.6'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3C/svg%3E"),
+    radial-gradient(circle farthest-corner at var(--ink-at), #000 var(--ink), transparent calc(var(--ink) + 6%));
+  mask-size: 100% 100%, 0.5rem 0.5rem, 100% 100%, 0.5rem 0.5rem, 100% 100%, 0.5rem 0.5rem, 100% 100%, 0.5rem 0.5rem, 100% 100%;
+  mask-composite: intersect, add, intersect, add, intersect, add, intersect, add, add;
+  animation: ink-in 1.4s linear 0.1s backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes ink-in {
+  from {
+    --ink: -36%;
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
+  }
+  /* everyone is printed by here; the rest is empty floor */
+  85% {
+    --ink: 74%;
+  }
+}
+
+/* The paperclip slides down onto the card when a sign-in page opens. */
+@utility clip-on {
+  animation: clip-on 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) 0.25s backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes clip-on {
+  from {
+    opacity: 0;
+    transform: translate(3.5rem, -6rem);
+  }
+}

@@ -1,0 +1,2 @@
+// Fine paper fibre, drawn by the browser: no picture to load.
+export const PAPER = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="p"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 1.1 -0.42"/></filter><rect width="240" height="240" filter="url(#p)"/></svg>')}")`;

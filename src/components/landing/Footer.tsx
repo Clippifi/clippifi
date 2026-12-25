@@ -1,8 +1,7 @@
 import { SUPPORT_EMAIL } from "@/lib/site";
-import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import PrintedPhoto from "@/components/landing/texture/PrintedPhoto";
+import CrowdHeads from "@/components/landing/CrowdHeads";
 
 const columns = [
   {
@@ -87,9 +86,8 @@ export default function Footer() {
           </nav>
         </div>
       </div>
-      <div aria-hidden className="relative left-1/2 mt-6 aspect-[1990/175] w-[max(100%,62rem)] -translate-x-1/2">
-        <Image src="/landing/crowd-heads.webp" alt="" fill sizes="max(100vw, 62rem)" className="object-cover object-bottom opacity-0" />
-        <PrintedPhoto wander dot={0.2} reach={9} />
+      <div className="mt-6">
+        <CrowdHeads />
       </div>
     </footer>
   );

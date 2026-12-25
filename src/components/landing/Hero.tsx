@@ -1,7 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { WaitlistForm } from "@/components/waitlist-form";
-import PrintedPhoto from "@/components/landing/texture/PrintedPhoto";
+import PrintedPhoto, { type Print } from "@/components/landing/texture/PrintedPhoto";
+
+// Finer dots for bigger pictures, so they look the same size on every screen.
+const CROWD: Print[] = [
+  { src: "/landing/crowd-print-phone.avif", cells: 338, media: "(max-width: 39.99rem)" },
+  { src: "/landing/crowd-print-wide.avif", cells: 594, media: "(min-width: 100rem)" },
+  { src: "/landing/crowd-print.avif", cells: 406 },
+];
 
 /**
  * Landing hero (private-docs/web-design/landing, hero D "The big crowd", user's pick 2026-12-24):
@@ -44,15 +50,15 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
           out, so when it's narrower than the screen the ground still melts into the page. Its empty top
           (27%) runs up behind the copy. On phones it's a close-up instead. */}
       <div className="pointer-events-none relative mx-auto -mt-[9.5rem] h-[38rem] mask-t-from-75% mask-t-to-98% mask-b-from-96% mask-b-to-100% sm:-mt-[calc(var(--crowd)*0.145)] sm:aspect-video sm:h-auto sm:w-(--crowd) sm:mask-x-from-93% sm:mask-x-to-100% sm:[--crowd:min(100vw,max(68rem,(100svh-32rem)*3.35))]">
-        <Image
-          src="/landing/marketplace-crowd.webp"
+        <PrintedPhoto
+          photo="/landing/marketplace-crowd.webp"
+          prints={CROWD}
           alt="A crowd of creators and brand people meeting, shaking hands and trading in an open yellow space"
-          fill
           priority
-          sizes="(max-width: 40rem) 68rem, 100vw"
-          className="object-cover object-[70%_50%] opacity-0 sm:object-center"
+          wander
+          reach={13}
+          className="ink-in object-[70%_50%] [--ink-at:58%_73%] sm:object-center sm:[--ink-at:65%_73%]"
         />
-        <PrintedPhoto wander dot={0.2} reach={13} />
       </div>
     </section>
       {/* The floor carries on past the crowd and melts into the white page over a long stretch; the next
