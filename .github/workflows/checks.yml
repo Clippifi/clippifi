@@ -1,0 +1,43 @@
+name: Checks
+
+# Runs on every pull request, and again on main after a merge.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# It only needs to read the code. No secrets are used.
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the older run.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26 # the same as the live site
+          cache: npm
+      - name: Install packages
+        id: install
+        run: npm ci
+      # Each check runs even if the one before it failed, so one run shows every problem.
+      - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Code style
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
