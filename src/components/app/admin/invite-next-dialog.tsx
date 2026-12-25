@@ -6,7 +6,7 @@ import { Minus, Plus, Spinner } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { inviteNextAction, previewNextAction } from "@/app/actions/admin-waitlist";
-import { INVITE_BATCH_MAX, type WaitlistRole } from "@/lib/admin-waitlist";
+import { INVITE_BATCH_MAX, type WaitlistRole, type WaitlistStatus } from "@/lib/admin-waitlist";
 import type { WaitlistRowData } from "@/components/app/admin/waitlist-view";
 
 type Result = { invited: number; skipped: number; emailFailed: number };
@@ -26,7 +26,7 @@ export function InviteNextDialog({
   presetRole: WaitlistRole | null;
   brandsOpen: boolean;
   view: { role: "all" | WaitlistRole; q: string };
-  onDone: (changed: Changed, counts: Record<"waiting" | "invited" | "approved" | "all", number>) => void;
+  onDone: (changed: Changed, counts: Record<WaitlistStatus | "all", number>) => void;
 }) {
   const countId = useId();
   const [open, setOpen] = useState(false);
