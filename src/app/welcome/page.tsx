@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import Logo from "@/components/Logo";
+import { DoorHeading, FrontDoor } from "@/components/front-door";
 import { NameForm } from "@/components/app/name-form";
 import { requireSession } from "@/server/session";
 
@@ -14,20 +13,11 @@ export default async function WelcomePage() {
   if (user.name.trim()) redirect("/c");
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2 self-center font-medium">
-          <Logo className="h-7 w-7" />
-          Clippifi
-        </Link>
-        <section className="flex flex-col gap-5 rounded-card bg-surface p-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-section font-semibold ">What should we call you?</h1>
-            <p className="text-small text-muted">You can change it later in Settings.</p>
-          </div>
-          <NameForm mode="welcome" />
-        </section>
+    <FrontDoor>
+      <DoorHeading title="What should we call you?">You can change it later in Settings.</DoorHeading>
+      <div className="mt-8 w-full max-w-sm">
+        <NameForm mode="welcome" />
       </div>
-    </main>
+    </FrontDoor>
   );
 }

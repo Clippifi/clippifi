@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import { CheckCircle, Spinner } from "@/components/icons";
+import { DOOR_FIELD } from "@/components/front-door";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
 
   if (state.status === "joined") {
     return (
-      <p role="status" className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white">
+      <p role="status" className={cn("flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white", onBand && "justify-center text-base text-black")}>
         <CheckCircle className="size-5 shrink-0 text-green-600" />
         You&apos;re on the list. We&apos;ll email you when your invite is ready.
       </p>
@@ -41,9 +42,9 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
           </label>
         ))}
       </fieldset>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className={cn("flex flex-col gap-2.5", (compact || !onBand) && "sm:flex-row")}>
         {!compact && (
-          <Input name="name" autoComplete="name" placeholder="Your name (optional)" aria-label="Your name" maxLength={80} className="h-11 sm:max-w-48" />
+          <Input name="name" autoComplete="name" placeholder="Your name (optional)" aria-label="Your name" maxLength={80} className={onBand ? DOOR_FIELD : "h-11 sm:max-w-48"} />
         )}
         <Input
           name="email"
@@ -53,9 +54,9 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
           aria-label="Email"
           required
           defaultValue={defaultEmail}
-          className={cn("h-11 w-full sm:flex-1", onBand && "h-12 rounded-full bg-white/60 px-5 text-base text-brand-foreground placeholder:text-black/60 hover:bg-white/70! focus:bg-white! sm:text-base")}
+          className={cn("h-11 w-full", (compact || !onBand) && "sm:flex-1", onBand && DOOR_FIELD)}
         />
-        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className={cn("h-11 shrink-0 px-6", onBand && "h-12 bg-ink text-base text-white hover:bg-ink/90 max-sm:self-center")}>
+        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className={cn("h-11 shrink-0 px-6", onBand && "h-12 bg-ink text-base text-white hover:bg-ink/90", onBand && (compact ? "max-sm:self-center" : "w-full"))}>
           {pending && <Spinner className="animate-spin" />}
           Join the waitlist
         </Button>

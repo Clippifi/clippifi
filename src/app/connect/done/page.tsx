@@ -31,11 +31,11 @@ export default function ConnectDonePage() {
   }, []);
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-5 bg-brand p-6 text-center text-lg text-black">
       {stuck ? (
         <>
-          <p>All done. You can close this window.</p>
-          <Button asChild variant="outline">
+          <p className="font-medium">All done. You can close this window.</p>
+          <Button asChild className="h-12 bg-ink px-6 text-base text-white hover:bg-ink/90">
             <Link href="/c/connections">Go to Connections</Link>
           </Button>
         </>

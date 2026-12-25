@@ -7,8 +7,7 @@ import { useTabState } from "@/hooks/use-tab-state";
 import { Spinner } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
+import { DOOR_BUTTON, DOOR_FIELD, DOOR_LINK, DoorHeading } from "@/components/front-door";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { authClient } from "@/lib/auth-client";
@@ -81,107 +80,76 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
 
   if (step === "code") {
     return (
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-section">Check your email</CardTitle>
-          <CardDescription>
-            We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <Field className="items-center">
-              <FieldLabel htmlFor="code" className="sr-only">
-                Code
-              </FieldLabel>
-              <InputOTP
-                id="code"
-                maxLength={6}
-                value={code}
-                onChange={setCode}
-                onComplete={verifyCode}
-                disabled={busy === "verify"}
-                autoFocus
-              >
-                <InputOTPGroup>
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <InputOTPSlot key={i} index={i} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              <FieldDescription className="text-center text-caption">The code expires in 10 minutes.</FieldDescription>
-            </Field>
-            <Field>
-              <Button onClick={() => verifyCode(code)} disabled={code.length !== 6 || busy === "verify"}>
-                {busy === "verify" && <Spinner className="animate-spin" />}
-                Continue
-              </Button>
-              <FieldDescription className="text-center text-caption">
-                Didn&apos;t get it?{" "}
-                <button type="button" className="underline underline-offset-4" onClick={() => sendCode()} disabled={busy !== null}>
-                  Send a new code
-                </button>{" "}
-                or{" "}
-                <button type="button" className="underline underline-offset-4" onClick={() => setStep("email")}>
-                  use a different email
-                </button>
-              </FieldDescription>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      <>
+        <DoorHeading title="Check your email">
+          We sent a 6-digit code to <span className="font-medium wrap-anywhere text-black">{email}</span>.
+        </DoorHeading>
+        <div className="mt-8 flex w-full max-w-sm flex-col items-center gap-4">
+          <label htmlFor="code" className="sr-only">
+            Code
+          </label>
+          <InputOTP id="code" maxLength={6} value={code} onChange={setCode} onComplete={verifyCode} disabled={busy === "verify"} autoFocus>
+            <InputOTPGroup className="gap-2">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <InputOTPSlot key={i} index={i} className="h-14 w-10 rounded-inner border border-black/10 bg-(--door-field) text-xl font-semibold text-black data-[active=true]:bg-white sm:w-12" />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+          <p className="text-sm text-black/70">The code expires in 10 minutes.</p>
+          <Button onClick={() => verifyCode(code)} disabled={code.length !== 6 || busy === "verify"} className={DOOR_BUTTON}>
+            {busy === "verify" && <Spinner className="animate-spin" />}
+            Continue
+          </Button>
+          <p className="text-center text-sm text-black/70">
+            Didn&apos;t get it?{" "}
+            <button type="button" className={DOOR_LINK} onClick={() => sendCode()} disabled={busy !== null}>
+              Send a new code
+            </button>{" "}
+            or{" "}
+            <button type="button" className={DOOR_LINK} onClick={() => setStep("email")}>
+              use a different email
+            </button>
+          </p>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-section">Welcome to Clippifi</CardTitle>
-          <CardDescription>{privateBeta ? "Sign in with your invite" : "Sign in or create an account"}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={sendCode}>
-            <FieldGroup>
-              {googleEnabled && (
-                <>
-                  <Field>
-                    <Button variant="secondary" type="button" onClick={continueWithGoogle} disabled={busy !== null}>
-                      {busy === "google" ? <Spinner className="animate-spin" /> : <GoogleIcon />}
-                      Continue with Google
-                    </Button>
-                  </Field>
-                  <FieldSeparator className="*:data-[slot=field-separator-content]:bg-surface">Or</FieldSeparator>
-                </>
-              )}
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </Field>
-              <Field>
-                <Button type="submit" disabled={busy !== null}>
-                  {busy === "send" && <Spinner className="animate-spin" />}
-                  Continue with email
-                </Button>
-                <FieldDescription className="text-center text-caption">We&apos;ll email you a code. No password needed.</FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-      <FieldDescription className="px-6 text-center text-fine text-muted/80">
-        By continuing, you agree to our <Link href="/terms">Terms of Service</Link> and{" "}
-        <Link href="/privacy">Privacy Policy</Link>.
-      </FieldDescription>
-    </div>
+    <>
+      <DoorHeading title="Welcome to Clippifi">{privateBeta ? "Sign in with your invite" : "Sign in or create an account"}</DoorHeading>
+      <form onSubmit={sendCode} className="mt-8 flex w-full max-w-sm flex-col gap-3">
+        {googleEnabled && (
+          <>
+            <Button variant="secondary" type="button" onClick={continueWithGoogle} disabled={busy !== null} className="h-12 w-full border border-black/15 bg-white text-base text-black hover:bg-black/5">
+              {busy === "google" ? <Spinner className="animate-spin" /> : <GoogleIcon />}
+              Continue with Google
+            </Button>
+            <p className="text-center text-sm text-black/60">or</p>
+          </>
+        )}
+        <label htmlFor="email" className="sr-only">
+          Email
+        </label>
+        <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className={DOOR_FIELD} />
+        <Button type="submit" disabled={busy !== null} className={DOOR_BUTTON}>
+          {busy === "send" && <Spinner className="animate-spin" />}
+          Continue with email
+        </Button>
+        <p className="mt-1 text-center text-sm text-black/70">We&apos;ll email you a code. No password needed.</p>
+      </form>
+      <p className="mt-8 max-w-sm text-center text-sm text-balance text-black/60">
+        By continuing, you agree to our{" "}
+        <Link href="/terms" className={DOOR_LINK}>
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className={DOOR_LINK}>
+          Privacy Policy
+        </Link>
+        .
+      </p>
+    </>
   );
 }
 
