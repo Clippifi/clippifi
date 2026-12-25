@@ -21,6 +21,9 @@ export const auth = betterAuth({
   // The site's address comes from BETTER_AUTH_URL; these other addresses may also sign in.
   trustedOrigins: ["https://clippifi.com", "https://www.clippifi.com", "https://clippifi.vercel.app"],
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  // The email code plugin brings password-reset routes. We have no passwords, so they stay shut:
+  // they could send emails without the approval check and limit below.
+  disabledPaths: ["/email-otp/request-password-reset", "/forget-password/email-otp", "/email-otp/reset-password"],
   // Sign in: Google, or a 6-digit code sent by email. No passwords.
   // Each provider is enabled only once its keys are set.
   socialProviders: {
@@ -159,7 +162,8 @@ export const auth = betterAuth({
       // code kept in REVIEWER_CODE. Everyone else gets a fresh random code (undefined → default).
       generateOTP: ({ email }) =>
         REVIEWER_EMAIL && REVIEWER_CODE && normalizeEmail(email) === REVIEWER_EMAIL ? REVIEWER_CODE : undefined,
-      async sendVerificationOTP({ email, otp }) {
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type !== "sign-in") return; // the only code we use
         if (REVIEWER_EMAIL && normalizeEmail(email) === REVIEWER_EMAIL) return; // nobody to email
         await sendEmail({
           to: email,
