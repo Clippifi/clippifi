@@ -43,7 +43,7 @@ export function CampaignSection({
 // Real clips and what they earned, shown before joining: proof the campaign pays.
 export function TopClips({ clips }: { clips: Proof["topClips"] }) {
   return (
-    <CampaignSection title="Top clips" aside="Sample clips">
+    <CampaignSection title="Top clips">
       <ul className="no-scrollbar relative -mx-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4">
         {clips.map((clip) => {
           const Icon = PLATFORM_ICON[clip.platform];
@@ -61,7 +61,7 @@ export function TopClips({ clips }: { clips: Proof["topClips"] }) {
                   <Eye className="size-3.5" />
                   {formatCompact(clip.views)}
                 </span>
-                <span className="text-subhead leading-5 font-semibold" title="Earnings shown as a band, never the exact amount">
+                <span className="text-subhead leading-5 font-semibold">
                   {earningsTier(clip.earnedCents)}
                 </span>
               </span>

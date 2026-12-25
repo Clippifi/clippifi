@@ -45,23 +45,13 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           }
         >
           {!tiktok && (
-            <>
-              <p className="text-small leading-5 text-muted">
-                The account you post from.
-              </p>
-              <ConnectTikTokButton className="self-end" />
-            </>
+            <ConnectTikTokButton className="self-end" />
           )}
           {tiktok && overview?.needsReconnect && (
-            <>
-              <p className="text-small leading-5 text-muted">
-                Connection expired.
-              </p>
-              <div className="flex gap-2">
-                <ConnectTikTokButton label="Reconnect" className="flex-1" />
-                <DisconnectTikTokButton accountId={tiktok.id} />
-              </div>
-            </>
+            <div className="flex gap-2">
+              <ConnectTikTokButton label="Reconnect" className="flex-1" />
+              <DisconnectTikTokButton accountId={tiktok.id} />
+            </div>
           )}
           {tiktok && overview && !overview.needsReconnect && (
             <>
@@ -87,7 +77,6 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           tile={<IconTile className="bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white"><InstagramIcon /></IconTile>}
           status={<Badge>Coming soon</Badge>}
         >
-          <p className="text-small leading-5 text-muted">Instagram Reels campaigns are next on our list.</p>
           <Button variant="secondary" disabled className="self-end">
             Connect Instagram
           </Button>
@@ -98,7 +87,6 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/c/co
           tile={<IconTile className="bg-[#ff0033] text-white"><YouTubeIcon /></IconTile>}
           status={<Badge>Coming soon</Badge>}
         >
-          <p className="text-small leading-5 text-muted">YouTube Shorts campaigns will follow Instagram.</p>
           <Button variant="secondary" disabled className="self-end">
             Connect YouTube
           </Button>
@@ -150,18 +138,12 @@ function timeAgo(date: Date) {
 function RecentVideos({ videos }: { videos: TikTokVideo[] }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-section font-semibold ">Your recent TikTok videos</h2>
-        <p className="text-small leading-5 text-muted">
-          You&apos;ll pick from these when you submit a clip to a campaign.
-        </p>
-      </div>
+      <h2 className="text-section font-semibold ">Recent TikTok videos</h2>
       {videos.length === 0 ? (
         <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Video />}
             title="No public videos yet"
-            description="Post on TikTok and your videos will show up here."
           />
         </div>
       ) : (

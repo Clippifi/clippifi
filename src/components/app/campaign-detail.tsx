@@ -80,7 +80,7 @@ export function CampaignDetail({
   const join = () => {
     setJoined(true);
     setJoinOpen(false);
-    toast.success(`You joined ${campaign.brand.name}'s campaign`, { description: "Post a clip, then submit it within 30 minutes." });
+    toast.success(`You joined ${campaign.brand.name}'s campaign`);
   };
   const action = (className?: string) => (
     <PrimaryAction
@@ -267,7 +267,7 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
           <div className="grid grid-cols-3 border-b border-separator text-fine text-muted @md:grid-cols-[1.25fr_1fr_1fr_1fr]">
             <span className="hidden px-3 py-2 @md:block">Platform</span>
             <span className="px-3 py-2">Per 1K views</span>
-            <span className="px-3 py-2">First payout</span>
+            <span className="px-3 py-2">Paid from</span>
             <span className="px-3 py-2">Max per clip</span>
           </div>
           <ul className="divide-y divide-separator">
@@ -304,13 +304,13 @@ function RatesTable({ campaign }: { campaign: Campaign }) {
 function HowYouEarn({ now }: { now: Date }) {
   const date = (days: number) => formatDay(new Date(now.getTime() + days * DAY), "UTC");
   const steps = [
-    { when: "Today", title: "Post, then submit", text: "Submit within 30 minutes of posting." },
+    { when: "Today", title: "Post, then submit", text: "Within 30 minutes of posting." },
     {
-      when: `By ${date(3)}`,
+      when: "Within 72 hours",
       title: "Brand approves",
-      text: "Earning starts at the minimum views. The brand then has 72 hours to approve.",
+      text: "Once your clip has enough views.",
     },
-    { when: `Until ${date(30)}`, title: "Views are counted", text: "Verified views count for 30 days." },
+    { when: `Until ${date(30)}`, title: "Views are counted", text: "For 30 days." },
     { when: `From ${date(10)}`, title: "Get paid weekly", text: "Each 7-day round unlocks 3 days later." },
   ];
   return (
@@ -436,7 +436,7 @@ function JoinSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={`Join ${campaign.brand.name}'s campaign`}
-      description="Free. Leave any time; your clips keep their earnings."
+      description="Leave any time. Your clips keep their earnings."
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
@@ -460,7 +460,6 @@ function JoinSheet({
       <ul className="flex flex-col gap-2">
         {[
           `Post on ${campaign.platforms.length > 1 ? "a platform this campaign accepts" : "TikTok"}, then submit within 30 minutes.`,
-          "Follow the brand's rules (you'll see all of them after joining).",
           "Keep each clip public for about 33 days.",
         ].map((t) => (
           <li key={t} className="flex items-start gap-2.5 text-body leading-[1.375rem]">
@@ -475,9 +474,6 @@ function JoinSheet({
         </IconTile>
         <div className="min-w-0 flex-1">
           <p className="text-body font-medium">TikTok</p>
-          <p className="text-caption text-muted">
-            {tiktokConnected ? "Connected. Your clips will be checked against this account." : "Connect the account you'll post from to join."}
-          </p>
         </div>
         {tiktokConnected ? <Badge variant="success">Connected</Badge> : <Badge variant="warning">Needed</Badge>}
       </div>

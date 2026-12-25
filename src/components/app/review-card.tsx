@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { InfoTip } from "@/components/app/info-tip";
+import { InfoLabel, InfoTip } from "@/components/app/info-tip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatCompact, formatCount, formatRelative, formatUSD } from "@/lib/format";
 import { engagementRate, rejectionText, reviewChecks, timeLeft } from "@/lib/review";
@@ -131,9 +131,8 @@ export function ClipVideo({
         {clip.title}
       </p>
       {clip.missing ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/60 px-3 text-center text-fine font-semibold">
-          Not on TikTok right now
-        </span>
+        // Dimmed, nothing to play: the chip and the Checks tile say why.
+        <span aria-hidden className="absolute inset-0 bg-black/60" />
       ) : (
         <button
           type="button"
@@ -190,26 +189,28 @@ function CopyCode({ code }: { code: string }) {
 
 /** One fact in a soft tile: the number or state, then what it means. Opens details when it has them. */
 function Tile({
-  value,
   label,
-  short,
+  value,
   icon,
   tone,
   onOpen,
 }: {
+  label: React.ReactNode;
   value: string;
-  label: string;
-  /** Shorter words for the narrow card, so nothing is cut off. */
-  short?: { value?: string; label?: string };
   icon?: React.ReactNode;
   tone?: "success" | "warning" | "danger" | "muted";
   onOpen?: () => void;
 }) {
+  // Label, then its one value: the same on every card, whatever state the clip is in.
   const body = (
     <>
+      <span className="flex items-center gap-1 text-caption text-muted">
+        {label}
+        {onOpen && <ChevronRight className="size-3 shrink-0" />}
+      </span>
       <span
         className={cn(
-          "flex min-w-0 items-center gap-1.5 text-body font-semibold tabular-nums @3xl/card:text-subhead @3xl/card:leading-6 @3xl/card:",
+          "flex min-w-0 items-center gap-1.5 text-body font-semibold tabular-nums @3xl/card:text-subhead @3xl/card:leading-6",
           tone === "success" && "text-success-soft-foreground",
           tone === "warning" && "text-warning-soft-foreground",
           tone === "danger" && "text-danger",
@@ -217,13 +218,7 @@ function Tile({
         )}
       >
         {icon}
-        <span className="truncate @3xl/card:hidden">{short?.value ?? value}</span>
-        <span className="hidden truncate @3xl/card:inline">{value}</span>
-      </span>
-      <span className="flex items-center gap-1 text-caption text-muted">
-        <span className="truncate @3xl/card:hidden">{short?.label ?? label}</span>
-        <span className="hidden truncate @3xl/card:inline">{label}</span>
-        {onOpen && <ChevronRight className="size-3 shrink-0" />}
+        <span className="truncate">{value}</span>
       </span>
     </>
   );
@@ -265,7 +260,7 @@ function MetricPanel({ clip, now }: { clip: CardClip; now: Date }) {
           {formatCompact(clip.views)} <span className="font-normal text-muted">views</span>
         </p>
       </div>
-      {fresh && <p className="text-fine text-muted @3xl/card:text-caption">Still coming in. TikTok reports new posts with a delay.</p>}
+      {fresh && <p className="text-fine text-muted @3xl/card:text-caption">TikTok reports new posts with a delay.</p>}
       {/* On desktop the chart fills the panel down to the bottom of the video. */}
       <div aria-hidden className="@3xl/card:min-h-32 @3xl/card:flex-1">
         <MetricChart
@@ -281,8 +276,7 @@ function MetricPanel({ clip, now }: { clip: CardClip; now: Date }) {
       {showMinimum && (
         <p className="flex items-center gap-2 text-fine text-muted @3xl/card:text-caption">
           <span aria-hidden className="w-4 border-t border-dashed border-muted/70" />
-          {clip.soFarCents > 0 ? "Earning started at " : "Earns from "}
-          {formatCount(clip.minimumViews)} views
+          Paid from {formatCount(clip.minimumViews)} views
         </p>
       )}
       {/* Likes, comments, shares and the engagement rate: plain numbers, one row. */}
@@ -301,7 +295,7 @@ function MetricPanel({ clip, now }: { clip: CardClip; now: Date }) {
           <dt className="sr-only @xs/card:not-sr-only @xs/card:flex @xs/card:min-w-0 @xs/card:items-center @xs/card:gap-1 @xs/card:text-fine @xs/card:text-muted">
             <span className="truncate">Engagement</span>
             <span className="-my-1 hidden @md/card:inline-flex">
-              <InfoTip label="engagement">Likes, comments and shares added up, divided by views. It shows how many viewers did something with the clip.</InfoTip>
+              <InfoTip label="engagement">Likes, comments and shares, divided by views.</InfoTip>
             </span>
           </dt>
           <dd className="text-small leading-5 font-semibold tabular-nums">
@@ -364,15 +358,6 @@ export function ReviewCard({
   // A missing clip is the brand's call like any other (PRODUCT.md 2026-12-01); only our own check holds approval.
   const approveBlocked = clip.flagged ? (clip.missing ? `${id}-missing` : `${id}-flagged`) : undefined;
   const when = pending ? formatRelative(new Date(clip.submittedAt), now) : formatRelative(new Date(clip.decidedAt!), now);
-
-  const money =
-    clip.status === "rejected"
-      ? { value: formatUSD(0), label: "Nothing was paid", tone: "muted" as const }
-      : clip.flagged
-        ? { value: formatUSD(clip.soFarCents), label: "Held while we check", tone: "muted" as const }
-        : clip.soFarCents > 0
-          ? { value: formatUSD(clip.soFarCents), label: "So far, fee included", tone: undefined }
-          : { value: "Not earning yet", label: clip.views >= clip.minimumViews ? "Reached the minimum" : `${formatCount(clip.minimumViews - clip.views)} more views to start`, tone: "muted" as const };
 
   const menu = (
     <DropdownMenu>
@@ -482,28 +467,32 @@ export function ReviewCard({
 
         <div className="flex min-w-0 flex-col gap-3 [grid-area:tiles] @3xl/card:grid @3xl/card:grid-cols-1 @3xl/card:gap-3 @4xl/card:grid-cols-3">
           <ReviewChip clip={clip} now={now} short className="self-start px-2 text-fine @3xl/card:hidden" />
-          <Tile value={money.value} label={money.label} tone={money.tone} />
-          {clip.missing ? (
-            <Tile value="Clip not found" label="Gone from TikTok" tone="danger" icon={<ErrorCircle className="size-3.5 shrink-0 @3xl/card:size-4" />} onOpen={() => setDetails("checks")} />
-          ) : (
-            <Tile
-              value={checks.clean ? "All checks passed" : "1 warning"}
-              short={{
-                value: checks.clean ? "Checks passed" : "1 warning",
-                label: checks.clean ? "No view jumps" : clip.warning === "views_spike" ? "Sudden view jump" : "Few likes",
-              }}
-              label={checks.clean ? "No unusual view jumps" : checks.items.find((c) => !c.ok)!.text.replace(/\. We're checking\.$/, "")}
-              tone={checks.clean ? "success" : "warning"}
-              icon={checks.clean ? <CheckCircle className="size-3.5 shrink-0 @3xl/card:size-4" /> : <Warning className="size-3.5 shrink-0 @3xl/card:size-4" />}
-              onOpen={() => setDetails("checks")}
-            />
-          )}
-          <Tile value={`${clip.rules.length} rules`} label="Check against the brief" short={{ label: "From the brief" }} onOpen={() => setDetails("rules")} />
+          <Tile
+            label={<InfoLabel label="Cost">So far, our 10% fee included.</InfoLabel>}
+            value={formatUSD(clip.status === "rejected" ? 0 : clip.soFarCents)}
+            tone={clip.status === "rejected" || clip.flagged || clip.soFarCents === 0 ? "muted" : undefined}
+          />
+          <Tile
+            label="Checks"
+            value={clip.missing ? "Not found" : checks.clean ? "Passed" : clip.warning === "views_spike" ? "Sudden view jump" : "Few likes"}
+            tone={clip.missing ? "danger" : checks.clean ? "success" : "warning"}
+            icon={
+              clip.missing ? (
+                <ErrorCircle className="size-3.5 shrink-0 @3xl/card:size-4" />
+              ) : checks.clean ? (
+                <CheckCircle className="size-3.5 shrink-0 @3xl/card:size-4" />
+              ) : (
+                <Warning className="size-3.5 shrink-0 @3xl/card:size-4" />
+              )
+            }
+            onOpen={() => setDetails("checks")}
+          />
+          <Tile label="Rules" value={String(clip.rules.length)} onOpen={() => setDetails("rules")} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 [grid-area:chart] @3xl/card:min-h-0">
           {/* Why Approve is off, for screen readers. On screen the status says it in a few words
-              (the "Clip not found" tile, the "Clippifi is checking it" badge); details sit one tap
+              (the Checks tile, the "Clippifi is checking it" badge); details sit one tap
               away in the tile, never as a block of text on the card. */}
           {pending && clip.missing && (
             <span id={`${id}-missing`} className="sr-only">
@@ -559,11 +548,7 @@ export function ReviewCard({
         onOpenChange={(open) => !open && setDetails(null)}
         title={details === "rules" ? "Campaign rules" : clip.missing ? "Clip not found" : "Our checks"}
         description={
-          details === "rules"
-            ? "Rejections must point to one of these."
-            : clip.missing
-              ? "Deleted or made private. Views stopped counting; it keeps what it earned before."
-              : "What we checked before this clip reached you."
+          details !== "rules" && clip.missing ? "Deleted or made private. Views stopped counting; it keeps what it earned before." : undefined
         }
         footer={
           <Button variant="secondary" onClick={() => setDetails(null)}>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
 import { ClipsList } from "@/components/app/analytics-lists";
 import { AnalyticsFilterBar, useAnalyticsFilters } from "@/components/app/brand-analytics-view";
-import { spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { Analytics, ArrowLeft } from "@/components/icons";
@@ -42,7 +41,7 @@ export function AnalyticsListPage({ data }: { data: AnalyticsPageData }) {
           <div className="rounded-card bg-surface">
             <EmptyState
               icon={<Analytics />}
-              title="Your clips will show here"
+              title="No clips yet"
               description="Once your first campaign is live."
               action={
                 <Button variant="brand" asChild>
@@ -55,8 +54,7 @@ export function AnalyticsListPage({ data }: { data: AnalyticsPageData }) {
           <div className="rounded-card bg-surface">
             <EmptyState
               icon={<Analytics />}
-              title={data.range.allTime ? "Creators are joining" : "Nothing in this range"}
-              description={data.range.allTime ? "Clips show here once creators post them." : `No clips counted between ${spanLabel(data.range.from, data.range.to)}.`}
+              title={data.range.allTime ? "No clips yet" : "Nothing in this range"}
               action={
                 data.range.allTime ? undefined : (
                   <Button variant="outline" onClick={() => setFilters({ range: "all", from: null, to: null })}>

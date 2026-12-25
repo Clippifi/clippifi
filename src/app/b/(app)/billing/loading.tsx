@@ -14,7 +14,7 @@ export default function Loading() {
     <LoadingProvider>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <PageHeader title="Billing" info="Campaign budgets stay with their campaign." />
+          <PageHeader title="Billing" info="When you end a campaign, its unspent budget comes here after review." />
         </div>
         <div className="flex flex-col gap-6">
           <MoneyHero

@@ -117,18 +117,18 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
       ) : (
         <div className="flex flex-col gap-4">
           <StatTiles variant="card">
-            <StatTile size="md" backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" info="Times people watched your clips in these dates. Rejected clips don't count." value={s.views} format={COMPACT} />
+            <StatTile size="md" backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" info="Rejected clips don't count." value={s.views} format={COMPACT} />
             <StatTile
               size="md"
               backdrop={<Banknote />}
               backdropColor="text-brand-800 dark:text-viz-money"
               label="Earned"
-              info="What your approved clips earned in these dates. Money waiting for a brand's review is on Earnings."
+              info="Approved clips only. Money waiting for review is on Earnings."
               value={s.earnedCents / 100}
               format={DOLLARS}
             />
-            <StatTile size="md" backdrop={<Clapperboard />} label="Clips sent" info="Clips you sent in these dates." value={s.sent} />
-            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-success" label="Approved" info="Of the clips you sent in these dates, how many brands approved." value={s.approved} />
+            <StatTile size="md" backdrop={<Clapperboard />} label="Clips sent" value={s.sent} />
+            <StatTile size="md" backdrop={<CheckCircle />} backdropColor="text-success" label="Approved" info="Of the clips you sent in these dates." value={s.approved} />
           </StatTiles>
 
           <OverTime data={data} metric={q.metric} mode={q.mode} group={group} onMetric={(m) => set({ metric: m === "views" ? null : m })} onMode={(m) => set({ mode: m === "daily" ? null : m })} onGroup={(g) => set({ group: g })} />
@@ -148,10 +148,7 @@ export function CreatorAnalyticsView({ clips, campaignTitles, today }: { clips: 
                     <span className="truncate text-small font-medium">{c.title}</span>
                     <span className="truncate text-caption text-muted">{campaignTitles[c.campaignId] ?? "Campaign"}</span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end">
-                    <span className="text-small font-semibold tabular-nums">{formatCompact(c.rangeViews)}</span>
-                    <span className="text-caption text-success-soft-foreground tabular-nums">{formatUSD(c.rangeEarnedCents)}</span>
-                  </span>
+                  <span className="shrink-0 text-small font-semibold tabular-nums">{formatCompact(c.rangeViews)}</span>
                 </li>
               ))}
             </ul>

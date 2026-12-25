@@ -7,6 +7,11 @@ once, so it is big, open and moving. **Never bring app layouts here**: no plain 
 
 What they share: Inter, brand yellow, the logo, the icons and the corner radius tokens.
 
+## Words
+
+Same rule as the app (`DESIGN.md`, section 9): **show it, don't explain it.** If the picture, number
+or moving part already says it, don't write it. One headline and at most one short line per section.
+
 ## Spacing
 
 Measured on seven well-made sites: content in one section sits about 180 to 290px from the next.

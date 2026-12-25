@@ -4,7 +4,6 @@ import {
   brandRates,
   budgetLeftCents,
   budgetLeftShare,
-  budgetMessage,
   budgetUsedPercent,
   campaignRates,
   creatorRateFor,
@@ -108,18 +107,6 @@ describe("budgetUsedPercent", () => {
     expect(budgetUsedPercent({ budgetCents: 10000, spentCents: 9999 })).toBe(99);
     expect(budgetUsedPercent({ budgetCents: 10000, spentCents: 12000 })).toBe(100);
     expect(budgetUsedPercent({ budgetCents: 0, spentCents: 0 })).toBe(0);
-  });
-});
-
-describe("budgetMessage", () => {
-  const left = (share: number) => budgetMessage({ budgetCents: 10000, spentCents: 10000 - share * 10000 });
-
-  it("never says there's plenty of room when the pool is nearly gone", () => {
-    expect(left(0.7)).toBe("Plenty of room to join.");
-    expect(left(0.4)).toBe("Good room left.");
-    expect(left(0.2)).toBe("Filling up fast, post soon.");
-    expect(left(0.05)).toBe("Almost gone, post today.");
-    expect(left(0)).toBe("The budget is used up.");
   });
 });
 

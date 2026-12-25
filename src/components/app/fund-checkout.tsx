@@ -205,12 +205,12 @@ export function FundCheckout({
               <Row label="New budget" value={formatUSD((paidTotals ?? live).newBudgetCents)} strong />
             </dl>
           ) : (
-            <p className="max-w-80 text-small text-muted">You can leave this page. We&apos;ll let you know when it lands, then the campaign goes live.</p>
+            <p className="max-w-80 text-small text-muted">You can leave this page. Your campaign goes live when the money lands.</p>
           )}
           <Button variant={paid ? "default" : "secondary"} className="mt-2" onClick={onDone}>
             Done
           </Button>
-          {paid && <p className="text-caption text-muted">Your receipt is on its way by email.</p>}
+          {paid && <p className="text-caption text-muted">Receipt sent by email.</p>}
         </section>
       </Frame>
     );
@@ -224,6 +224,7 @@ export function FundCheckout({
     <dl className="flex flex-col gap-2.5 rounded-inner bg-surface-secondary p-4 text-small md:bg-transparent md:p-0">
       {mode === "add" && <Row label="Campaign budget" value={formatUSD(campaign.budgetCents)} />}
       <Row label={mode === "add" ? "Budget added" : "Budget"} value={error ? "—" : formatUSD(budgetCents)} />
+      <Row label={mode === "add" ? "Extra views" : "Views"} value={error || views === null ? "—" : `≈ ${formatCompact(views)}`} />
       <Row label="Clippifi fee (10%)" value={error ? "—" : formatUSD(feeCents)} />
       {/* Both lines keep their place, so the switch never makes the popup jump: credit shows
           "—" while it's off, processing $0.00 when credit covers everything. */}
@@ -234,7 +235,6 @@ export function FundCheckout({
         <dt className="font-medium">Total charged</dt>
         <dd aria-live="polite" className="text-stat font-semibold tabular-nums">{error ? "—" : creditOnly ? formatUSD(0) : `≈ ${formatUSD(totalCents)}`}</dd>
       </div>
-      <p className="text-caption text-muted">{creditOnly ? "Paid with your credit." : "Exact amount shown at payment."}</p>
     </dl>
   );
 
@@ -283,7 +283,7 @@ export function FundCheckout({
             className="mt-3"
           />
           <p id={`${id}-amount-hint`} className={cn("text-caption", error ? "font-medium text-danger" : "text-muted")}>
-            {error ?? `Minimum ${minCents > MIN_CAMPAIGN_BUDGET_CENTS ? formatUSD(minCents) : MIN_LABEL}${views !== null ? ` · ≈ ${formatCompact(views)} ${mode === "add" ? "more " : ""}views` : ""}`}
+            {error ?? `Minimum ${minCents > MIN_CAMPAIGN_BUDGET_CENTS ? formatUSD(minCents) : MIN_LABEL}`}
           </p>
         </div>
 

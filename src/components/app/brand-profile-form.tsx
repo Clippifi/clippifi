@@ -35,7 +35,7 @@ export function BrandProfileForm({ initial }: { initial: Profile }) {
       <Field label="Brand name" htmlFor="brand-name">
         <Input id="brand-name" value={profile.name} maxLength={60} onChange={(e) => set("name")(e.target.value)} className={fieldClass} />
       </Field>
-      <Field label="Website" htmlFor="brand-website" hint="Optional. Shown on your campaigns.">
+      <Field label="Website" htmlFor="brand-website" hint="Optional">
         <Input
           id="brand-website"
           inputMode="url"
@@ -70,7 +70,7 @@ export function BrandProfileForm({ initial }: { initial: Profile }) {
         />
       </Field>
       {/* One login per brand in v1: invoices and receipts reach the finance team by email. */}
-      <Field label="Billing email" htmlFor="brand-billing" hint="Invoices and receipts go here.">
+      <Field label="Billing email" htmlFor="brand-billing">
         <Input
           id="brand-billing"
           type="email"
@@ -83,7 +83,7 @@ export function BrandProfileForm({ initial }: { initial: Profile }) {
           className={fieldClass}
         />
       </Field>
-      <Field label="Country" hint="Brands pay from Nigeria for now.">
+      <Field label="Country" hint="Nigeria only for now">
         <Select value={profile.country} disabled>
           <SelectTrigger aria-label="Country" className={`${fieldClass} data-[size=default]:h-11`}>
             <SelectValue />

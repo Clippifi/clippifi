@@ -1,6 +1,8 @@
 # Clippifi design system (the app)
 
 > **The public website has its own system: `WEBSITE.md`.** Nothing below about layout, type or spacing applies there.
+> **Shared by both:** the words rule (section 9), the brand yellow, Inter, real parts over drawn ones, and
+> restraint. The user's taste for both lives in the `/web-design` skill's `taste/GUIDE.md`; read it before a new screen.
 
 How every Clippifi screen looks and behaves. **Layouts follow the proven patterns of
 creator marketplaces** (campaign rails, status tabs, earnings timelines); **the look
@@ -260,11 +262,30 @@ A page's `loading.tsx` renders **the real components** inside `<LoadingProvider>
 - Recent times relative ("2h ago"); older ones dates ("Nov 11, 2026").
 - Missing values show `—`, never a fake `0`.
 
-## 9. Voice
+## 9. Words: show it, don't explain it
 
-Short, plain, second person. "Pick up where you left off." · "No public videos yet. Post
-on TikTok and your videos will show up here." Errors say what went wrong and how to fix
-it. No apologies, no jargon.
+The user's firmest rule (2026-12-25), shared with the website (`WEBSITE.md`) and the
+`/web-design` skill. **If the screen already shows it, don't write it.** The earnings slider is
+the example: views and dollars move together as you drag, so it needs no sentence.
+
+- **A number stands alone:** its label and the figure. No sentence, estimate note or cheer beside it.
+- **One field, one piece of data.** In a table, list or card a money field holds the money and a name
+  field the name. Nothing extra under it.
+- **Every row and card is built the same.** If some rows would have an extra line and others not, no
+  row gets it. Something needing attention gets a chip, its own column, or a pop-up behind a label.
+- **No line under a title** saying what the section is.
+- **Empty states:** a title and a button. Add a line only for something neither one says.
+- **Never say it twice.** If a chip, button or another part of the page says it, cut the text.
+- **No notes about how the app works or was built.**
+- **Definitions** go behind the label's dotted underline, in one short sentence.
+
+**Keep the words people need:** campaign rules, deadlines, what costs or loses them money, privacy,
+what an action will do before they confirm it, and errors with the fix. One short line each.
+
+**Before a screen is done,** cover each sentence: if someone would still know what to do, delete it.
+Cut the extra words, never the information (a clip still shows its rate, minimum and maximum).
+
+Plain, second person. No apologies, no jargon.
 
 ## 10. Accessibility
 

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 // What a list shows before it has anything: a solid brand circle with a filled icon,
-// a bold title, one muted line saying what to do next, and at most one action
+// a bold title and at most one action. A muted line only when the title and action don't say it
 // (DESIGN.md → Empty states).
 export function EmptyState({
   icon,
@@ -12,7 +12,7 @@ export function EmptyState({
 }: {
   icon: React.ReactNode;
   title: string;
-  description: string;
+  description?: string;
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -23,7 +23,7 @@ export function EmptyState({
         {icon}
       </span>
       <h3 className="text-subhead leading-6 font-semibold ">{title}</h3>
-      <p className="mt-1 max-w-sm text-small leading-5 text-muted">{description}</p>
+      {description && <p className="mt-1 max-w-sm text-small leading-5 text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

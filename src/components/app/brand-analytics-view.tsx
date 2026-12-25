@@ -9,7 +9,7 @@ import { AnalyticsActions } from "@/components/app/analytics-actions";
 import { HeaderAction } from "@/components/app/header-action";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
-import { DateRangePicker, dayMonth, spanLabel } from "@/components/app/date-range-picker";
+import { DateRangePicker, dayMonth } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
@@ -73,8 +73,8 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
         <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Analytics />}
-            title="Your results will show here"
-            description="Views, spend, what 1,000 views really cost, and your best clips and creators, once your first campaign is live."
+            title="No results yet"
+            description="Once your first campaign is live."
             action={
               <Button variant="brand" asChild>
                 <Link href="/b/campaigns/new">New campaign</Link>
@@ -101,8 +101,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
           <div className="rounded-card bg-surface">
             <EmptyState
               icon={<Analytics />}
-              title={data.range.allTime ? "Creators are joining" : "Nothing in this range"}
-              description={data.range.allTime ? "Clips show here once creators post them." : `No clips counted between ${spanLabel(data.range.from, data.range.to)}.`}
+              title={data.range.allTime ? "No clips yet" : "Nothing in this range"}
               action={
                 data.range.allTime ? undefined : (
                   <Button variant="outline" onClick={() => setFilters({ range: "all", from: null, to: null })}>
@@ -135,7 +134,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   backdrop={<Eye />}
                   backdropColor="text-viz-blue"
                   label="Views"
-                  info="Times people watched your clips, counted inside each clip's 30-day earning window. Rejected clips never count."
+                  info="Counted for 30 days per clip. Rejected clips never count."
                   value={s.views}
                   format={COMPACT}
                   delta={deltaOf(change(s.views, prev?.views))}
@@ -145,7 +144,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   backdrop={<Banknote />}
                   backdropColor="text-brand-800 dark:text-viz-money"
                   label="Spend"
-                  info="What you paid creators for these views, plus our 10% fee. Money for clips waiting for your review is shown separately."
+                  info="What you paid creators, plus our 10% fee. Clips waiting for review are separate."
                   value={s.spentCents / 100}
                   format={DOLLARS}
                   delta={deltaOf(change(s.spentCents, prev?.spentCents))}
@@ -156,13 +155,13 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                     size="md" deltaInline
                     backdrop={<Percent />}
                     label="eCPM"
-                    info="What 1,000 views really cost you: everything you spent, our fee included, divided by your views. Caps and free views bring it below your rate."
+                    info="What 1,000 views really cost you, our fee included."
                     value={s.ecpmCents === null ? null : s.ecpmCents / 100}
                     format={DOLLARS}
                     delta={deltaOf(change(s.ecpmCents, prev?.ecpmCents))}
                     lowerIsBetter
                   />
-                  <StatTile size="md" deltaInline glow label="CPM" info="The rate you set per 1,000 views (when campaigns differ, the average weighted by views). eCPM sits below it when caps and free views save you money." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
+                  <StatTile size="md" deltaInline glow label="CPM" info="The rate you set per 1,000 views. Across campaigns, the average weighted by views." value={s.cpmCents === null ? null : s.cpmCents / 100} format={DOLLARS} />
                 </StatPair>
                 <StatTile
                   size="md" deltaInline
@@ -170,7 +169,7 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                   backdrop={<Heart />}
                   backdropColor="text-viz-pink"
                   label="Engagement"
-                  info="Likes, comments and shares, out of every view TikTok counted on the same clips in this range. Most brand accounts on TikTok sit around 3.5–4.5%."
+                  info="Likes, comments and shares, out of every view TikTok counted."
                   value={s.engagementRate === null ? null : Math.round(s.engagementRate * 1000) / 10}
                   format={{ maximumFractionDigits: 1 }}
                   suffix="%"
@@ -182,27 +181,27 @@ export function BrandAnalyticsView({ data }: { data: AnalyticsPageData }) {
                 <NumberGroup title="Cost">
                   <StatTile deltaInline
                     label="Per engagement"
-                    info="What one like, comment or share cost: spend divided by the likes, comments and shares gained in this range."
+                    info="What one like, comment or share cost."
                     value={s.costPerEngagementCents === null ? null : Math.max(1, Math.round(s.costPerEngagementCents)) / 100}
                     format={DOLLARS}
                     delta={deltaOf(change(s.costPerEngagementCents, prev?.costPerEngagementCents))}
                     lowerIsBetter
                   />
-                  <StatTile deltaInline label="Free views" info="Views you got without paying: views a clip had before it reached your minimum, and views after it hit your cap per clip." value={s.freeViews} format={COMPACT} />
-                  <StatTile deltaInline label="Budget pace" info="When your budget left runs out if spending keeps the last 7 days' pace (waiting money included). It ignores the dates and filters above." value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : null} />
+                  <StatTile deltaInline label="Free views" info="Views before a clip's minimum and after its cap. You don't pay for them." value={s.freeViews} format={COMPACT} />
+                  <StatTile deltaInline label="Budget pace" info="At the last 7 days' pace. Ignores the filters above." value={data.pace?.runsOutOn ? `Runs out ${shortDate(data.pace.runsOutOn)}` : null} />
                 </NumberGroup>
                 <NumberGroup title="Clips">
-                  <StatTile deltaInline label="Clips sent" info="Clips creators sent in this range." value={s.submissions} delta={deltaOf(change(s.submissions, prev?.submissions))} neutral />
+                  <StatTile deltaInline label="Clips sent" value={s.submissions} delta={deltaOf(change(s.submissions, prev?.submissions))} neutral />
                   <StatTile deltaInline
                     label="Views per clip"
-                    info="Average counted views each approved clip brought in this range."
+                    info="Approved clips only."
                     value={s.viewsPerApprovedClip}
                     format={COMPACT}
                     delta={s.approvedClips >= 5 ? deltaOf(change(s.viewsPerApprovedClip, prev?.viewsPerApprovedClip)) : undefined}
                   />
                   <StatTile deltaInline
                     label="Hit rate"
-                    info={`Approved clips that passed ${formatCompact(HIT_VIEWS)} views, about what a typical approved clip gets.`}
+                    info={`Approved clips that passed ${formatCompact(HIT_VIEWS)} views.`}
                     value={s.hitRate === null ? null : Math.round(s.hitRate * 100)}
                     suffix="%"
                     delta={s.approvedClips >= 5 ? deltaOf(change(s.hitRate, prev?.hitRate)) : undefined}
@@ -401,7 +400,7 @@ function Header({ data, filters }: { data: AnalyticsPageData; filters?: React.Re
     <>
       <PageHeader
         title="Analytics"
-        info="Every number comes from TikTok (views, likes, comments, shares, read a few times a day) or from Clippifi (approvals, spend, our 10% fee). Views count inside each clip's 30-day earning window; rejected clips never count; fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips."
+        info="Views come from TikTok, read a few times a day. Fraud-removed views come off. Spend lands on the day the views happened, so past days can grow as you approve clips."
         aside={filters}
       >
         {/* TikTok is read a few times a day, so the time of the last read stays in view. */}
@@ -603,11 +602,9 @@ function TopVideos({ data, sort, onSort, onOpen }: { data: AnalyticsPageData; so
                   {c.outcome === "waiting" && <span className="rounded-full bg-default px-1.5 py-0.5 text-fine font-medium">Waiting</span>}
                 </span>
               </span>
-              <span className="flex shrink-0 flex-col items-end">
-                <span className="text-small font-semibold tabular-nums">{formatCompact(c.views)}</span>
-                <span className="text-caption text-muted tabular-nums">
-                  {sort === "cheapest" ? `${usd(c.ecpmCents)} eCPM` : c.totalViews >= ENGAGEMENT_FLOOR ? `${pct(c.engagementRate)} eng.` : "—"}
-                </span>
+              {/* One number: the one the list is sorted by. The rest is in the clip's panel. */}
+              <span className="shrink-0 text-small font-semibold tabular-nums">
+                {sort === "views" ? formatCompact(c.views) : sort === "cheapest" ? usd(c.ecpmCents) : c.totalViews >= ENGAGEMENT_FLOOR ? pct(c.engagementRate) : "—"}
               </span>
             </button>
           </li>

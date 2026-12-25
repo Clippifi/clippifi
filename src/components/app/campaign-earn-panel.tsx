@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { Slider } from "@/components/ui/slider";
-import { budgetLeftCents, budgetMessage, campaignRates, creatorRateFor, takeHomeEarnings, viewsToCap } from "@/lib/campaign-math";
-import { formatCompact, formatCount, formatUSD, formatUSDCompact, viewsToMinimum } from "@/lib/format";
+import { budgetLeftCents, campaignRates, creatorRateFor, takeHomeEarnings, viewsToCap } from "@/lib/campaign-math";
+import { formatCompact, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { Campaign, Platform } from "@/lib/sample-data";
 
 const PLATFORM_NAME = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" } as const;
@@ -49,30 +49,21 @@ export function CampaignEarnPanel({ campaign, action }: { campaign: Campaign; ac
         )}
         {/* Nothing around the slider may change height while it's dragged: on phones the browser
             re-anchors the scroll, the slider moves under the finger and the value jitters. So this
-            row never wraps and the hint below always takes two lines. */}
+            row never wraps. No hint: moving the slider shows how it works. */}
         <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
           <span className="min-w-0 truncate text-small text-muted">
-            If one clip gets <span className="font-semibold text-foreground tabular-nums">{formatCompact(views)}</span> views
+            <span className="font-semibold text-foreground tabular-nums">{formatCompact(views)}</span> views
           </span>
           <span className="shrink-0 text-subhead font-semibold text-success-soft-foreground tabular-nums">{formatUSD(earned)}</span>
         </div>
         <Slider tone="brand" value={[views]} min={0} max={maxViews} step={500} onValueChange={([v]) => setWanted(v)} aria-label="Views on one clip" />
-        <p className="line-clamp-2 min-h-8 text-fine leading-4 text-muted">
-          {earned === 0
-            ? `Earnings start at ${formatCount(viewsToMinimum(rate.minPayoutCents, rate.rateCents))} views.`
-            : views >= cap
-              ? `The most one clip can earn here: ${formatUSD(rate.maxPerClipCents)}.`
-              : "Estimate for one clip."}
-        </p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <BudgetMeter spentCents={campaign.spentCents} budgetCents={campaign.budgetCents} />
-        <p className="text-caption text-muted">
-          <span className="font-semibold text-foreground tabular-nums">{formatUSDCompact(budgetLeftCents(campaign))}</span> left.{" "}
-          {budgetMessage(campaign)}
-        </p>
-      </div>
+      <BudgetMeter
+        spentCents={campaign.spentCents}
+        budgetCents={campaign.budgetCents}
+        aside={<span className="text-small text-muted tabular-nums">{formatUSDCompact(budgetLeftCents(campaign))} left</span>}
+      />
 
       {action}
     </section>

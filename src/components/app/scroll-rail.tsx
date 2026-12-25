@@ -11,11 +11,9 @@ import { LoadingText } from "@/components/app/loadable";
 // Phones swipe; larger screens also get ← → buttons that page by one screen of cards.
 export function ScrollRail({
   title,
-  subtitle,
   children,
 }: {
   title: string;
-  subtitle?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -46,11 +44,6 @@ export function ScrollRail({
           <LoadingText as="h2" className="text-section font-semibold">
             {title}
           </LoadingText>
-          {subtitle && (
-            <LoadingText as="p" className="text-small text-muted">
-              {subtitle}
-            </LoadingText>
-          )}
         </div>
         {scrollable && (
           <div className="hidden shrink-0 gap-1 sm:flex">

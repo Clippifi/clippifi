@@ -18,7 +18,7 @@ export default async function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <div className="grid max-w-2xl gap-4">
-        <SettingsSection title="Account" description="You sign in with this email, using a code or Google.">
+        <SettingsSection title="Account">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-inner bg-surface-secondary p-3">
             <div className="flex min-w-0 items-center gap-3">
               <UserAvatar user={user} className="size-11" />
@@ -31,7 +31,7 @@ export default async function SettingsPage() {
           </div>
           <NameForm mode="settings" current={user.name} />
         </SettingsSection>
-        <SettingsSection title="Connections" description="The accounts you post from. We only read your profile and videos.">
+        <SettingsSection title="Connections">
           <Link
             href="/c/connections"
             className="group flex items-center gap-3 rounded-inner bg-surface-secondary p-3 transition-colors hover:bg-surface-tertiary"
@@ -43,7 +43,7 @@ export default async function SettingsPage() {
             <ChevronRight className="size-4 text-muted transition-colors group-hover:text-foreground" />
           </Link>
         </SettingsSection>
-        <SettingsSection title="Appearance" description="Follow your device, or pick light or dark.">
+        <SettingsSection title="Appearance">
           <ThemeChooser />
         </SettingsSection>
       </div>
@@ -51,13 +51,10 @@ export default async function SettingsPage() {
   );
 }
 
-function SettingsSection({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-card bg-surface p-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-subhead leading-6 font-semibold ">{title}</h2>
-        <p className="text-small leading-5 text-muted">{description}</p>
-      </div>
+      <h2 className="text-subhead leading-6 font-semibold ">{title}</h2>
       {children}
     </section>
   );

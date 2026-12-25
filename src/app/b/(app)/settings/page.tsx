@@ -20,14 +20,9 @@ export default function BrandSettingsPage() {
         brand={
           <div className="grid max-w-2xl gap-4">
             <section className="flex flex-col gap-4 rounded-card bg-surface p-4">
-              <div>
-                <h2 className="text-subhead leading-6 font-semibold ">
-                  Brand profile
-                </h2>
-                <p className="text-small text-muted">
-                  Creators see this on your campaigns.
-                </p>
-              </div>
+              <h2 className="text-subhead leading-6 font-semibold ">
+                Brand profile
+              </h2>
               <BrandProfileForm
                 initial={{
                   name: sampleBrand.name,
@@ -48,13 +43,8 @@ export default function BrandSettingsPage() {
                 <IconTile tone="muted" size="sm">
                   <Bank />
                 </IconTile>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-medium">
-                    Business verification (KYB)
-                  </span>
-                  <span className="block text-caption text-muted">
-                    Once, before your first campaign.
-                  </span>
+                <span className="min-w-0 flex-1 text-body font-medium">
+                  Business verification (KYB)
                 </span>
                 {/* SAMPLE: the partner's check opens with real payments (E2). */}
                 {sampleBrand.businessVerified ? (

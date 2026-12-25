@@ -141,9 +141,9 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
       {browsing ? (
         <>
           {featured.length > 0 && <FeaturedCarousel campaigns={featured} />}
-          <Rail title="Beginner friendly" subtitle="Paid before 2,000 views, reviewed fast" campaigns={beginner} now={now} />
-          <Rail title="Almost full" subtitle="Post soon." campaigns={almostFull} now={now} />
-          <Rail title="New this week" subtitle="Launched in the last 7 days" campaigns={fresh} now={now} />
+          <Rail title="Beginner friendly" campaigns={beginner} now={now} />
+          <Rail title="Almost full" campaigns={almostFull} now={now} />
+          <Rail title="New this week" campaigns={fresh} now={now} />
           <section className="flex flex-col gap-3">
             <h2 className="text-section font-semibold ">All campaigns</h2>
             <CampaignList campaigns={open} now={now} />
@@ -154,7 +154,6 @@ export function DiscoverView({ campaigns, now }: { campaigns: Campaign[]; now: D
           <EmptyState
             icon={<Compass />}
             title={q ? "No campaigns match your search" : "No campaigns match these filters"}
-            description={q ? "Try a brand name or a different word." : "Try fewer filters."}
             action={
               <Button
                 variant="secondary"
@@ -210,10 +209,10 @@ function CampaignList({ campaigns, now }: { campaigns: Campaign[]; now: Date }) 
   );
 }
 
-function Rail({ title, subtitle, campaigns, now }: { title: string; subtitle?: string; campaigns: Campaign[]; now: Date }) {
+function Rail({ title, campaigns, now }: { title: string; campaigns: Campaign[]; now: Date }) {
   if (campaigns.length === 0) return null;
   return (
-    <ScrollRail title={title} subtitle={subtitle}>
+    <ScrollRail title={title}>
       {campaigns.map((c) => (
         <CampaignCard key={c.id} campaign={c} now={now} />
       ))}

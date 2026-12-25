@@ -34,7 +34,7 @@ export function JoinedCampaignCard({ campaign, earnedCents }: { campaign: Campai
         <div className="mt-auto flex flex-col gap-2 pt-1">
           <div className="flex items-baseline justify-between gap-3 text-small tabular-nums">
             <LoadingText className="text-muted">
-              <span className="font-medium text-foreground">{formatUSDCompact(campaign.spentCents)}</span> of {formatUSDCompact(campaign.budgetCents)} used
+              <span className="font-medium text-foreground">{formatUSDCompact(campaign.spentCents)}</span> / {formatUSDCompact(campaign.budgetCents)}
             </LoadingText>
             <LoadingText className="text-muted">
               Earned <span className={cn("font-semibold", earnedCents > 0 ? "text-foreground" : "text-muted")}>{formatUSD(earnedCents)}</span>

@@ -61,7 +61,7 @@ export function ClipsView({ clips, rounds, now }: { clips: Clip[]; rounds: Earni
 
       {shown.length === 0 ? (
         <div className="rounded-card bg-surface">
-          <EmptyState icon={<Clapperboard />} title={filter === "all" ? "No clips yet" : "Nothing here right now"} description={filter === "all" ? "Clips you submit show here, with their views and earnings." : "Clips with this status will show up here."} />
+          <EmptyState icon={<Clapperboard />} title={filter === "all" ? "No clips yet" : "Nothing here"} />
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 @3xl/clips:grid-cols-4">
@@ -84,7 +84,7 @@ function ClipCard({ clip, onOpen }: { clip: Clip; onOpen: () => void }) {
   const campaign = getSampleCampaign(clip.campaignId);
   const Icon = PLATFORM_ICON[clip.platform];
   // SAMPLE: a real clip opens in TikTok's own player; sample clips have no video.
-  const play = () => toast("Sample clip", { description: "Real clips play right here, in TikTok's own player." });
+  const play = () => toast("Sample clip");
   return (
     <article className="flex h-full flex-col gap-3 rounded-card bg-surface p-inset">
       <LoadingImage className="rounded-media">

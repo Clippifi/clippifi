@@ -126,12 +126,3 @@ export function isCampaignBeginnerFriendly(c: Rated): boolean {
   return campaignRates(c).some(({ rate }) => isBeginnerFriendly(rate));
 }
 
-/** An honest line about how much of the pool is left. */
-export function budgetMessage(c: Budget): string {
-  const left = budgetLeftShare(c);
-  if (left <= 0) return "The budget is used up.";
-  if (left < 0.1) return "Almost gone, post today.";
-  if (left < 0.25) return "Filling up fast, post soon.";
-  if (left < 0.6) return "Good room left.";
-  return "Plenty of room to join.";
-}

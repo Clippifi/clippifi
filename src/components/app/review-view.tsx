@@ -220,7 +220,7 @@ export function ReviewView({
     const p = pending.current.get(key);
     if (!p) {
       // The toast can outlive the window while it's hovered; by then the decision is saved.
-      toast.message("Already saved", { description: "Undo works for 10 seconds after a decision." });
+      toast.message("Already saved");
       return;
     }
     clearTimeout(p.timer);
@@ -271,7 +271,7 @@ export function ReviewView({
   // What blocking this creator would do, worked out for the dialog (V3, V4).
   const impactOf = (handle: string) => blockImpact(clips, handle, now);
 
-  const sampleClip = () => toast("Sample clip", { description: "Real clips play right here, in TikTok's own player." });
+  const sampleClip = () => toast("Sample clip");
   const clearFilters = () => {
     setQuery("");
     setShow("all");
@@ -549,7 +549,7 @@ export function ReviewView({
                   }}
                   onPlay={sampleClip}
                   onOpenPlayer={() => setPlaying(clip)}
-                  onOpenTikTok={() => toast("Sample clip", { description: "Real clips open on TikTok from here." })}
+                  onOpenTikTok={() => toast("Sample clip")}
                   onApprove={() => decide([clip], { kind: "approved" })}
                   onReject={() => setRejecting(clip)}
                   onFlag={() => setFlagging(clip)}

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { STATUS } from "@/components/app/brand-campaign-row";
 import { cn } from "@/lib/utils";
 import { HeaderAction, StickyTabs } from "@/components/app/header-action";
+import { COMPACT, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { UserAvatar } from "@/components/app/user-avatar";
 import { BudgetMeter } from "@/components/app/budget-meter";
 import { CampaignBanner } from "@/components/app/campaign-banner";
@@ -27,7 +28,7 @@ import { brandRates } from "@/lib/campaign-math";
 import { brandCostCents } from "@/lib/brand-math";
 import { easiestFirstPayoutViews } from "@/lib/campaign-math";
 import { applyEdits, campaignEditsKey, campaignStateKey, type CampaignEdits } from "@/lib/campaign-sync";
-import { formatCompact, formatDate, formatUSD, formatUSDCompact } from "@/lib/format";
+import { formatCompact, formatDate, formatUSD } from "@/lib/format";
 import type { BrandCampaignPageData } from "@/lib/sample-brand";
 import { clipCoverStyle } from "@/lib/clip-cover";
 
@@ -407,11 +408,11 @@ function Details({ data }: { data: BrandCampaignPageData }) {
             {formatUSD(rate.rateCents)}
             <span className="text-body font-medium text-muted"> per 1K views</span>
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Pill>{formatUSDCompact(rate.minPayoutCents)} min</Pill>
-            <Pill>{formatUSDCompact(rate.maxPerClipCents)} max</Pill>
-            {c.maxPerCreatorCents > 0 && <Pill>{formatUSDCompact(c.maxPerCreatorCents)} per creator</Pill>}
-          </div>
+          <dl className="grid grid-cols-3 gap-3 border-t border-separator pt-3">
+            <Term label="Min payout" value={formatUSD(rate.minPayoutCents)} />
+            <Term label="Max payout" value={formatUSD(rate.maxPerClipCents)} />
+            <Term label="Max per creator" value={c.maxPerCreatorCents > 0 ? formatUSD(c.maxPerCreatorCents) : "—"} />
+          </dl>
         </section>
       ))}
       <dl className="flex flex-col divide-y divide-separator rounded-card bg-surface px-4 sm:px-5">
@@ -426,8 +427,13 @@ function Details({ data }: { data: BrandCampaignPageData }) {
   );
 }
 
-function Pill({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex h-8 items-center rounded-full bg-default px-3 text-small font-semibold tabular-nums">{children}</span>;
+function Term({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className="truncate text-caption text-muted">{label}</dt>
+      <dd className="text-body font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
 }
 
 const MEDAL_COLOUR = ["text-[#d9a400]", "text-[#9aa3ad]", "text-[#b8743c]"];
@@ -485,11 +491,11 @@ function Creators({ data }: { data: BrandCampaignPageData }) {
           ))}
         </ol>
       )}
-      <p className="text-small text-muted tabular-nums">
-        <span className="font-medium text-foreground">{formatCompact(data.creatorCount)}</span> creators ·{" "}
-        <span className="font-medium text-foreground">{formatCompact(posting)}</span> posting ·{" "}
-        <span className="font-medium text-foreground">{formatCompact(clips > 0 ? Math.round(views / clips) : 0)}</span> average views per clip
-      </p>
+      <StatTiles columns={3} variant="card" className="grid-cols-3 [&>*:last-child:nth-child(odd)]:col-span-1">
+        <StatTile label="Creators" value={data.creatorCount} format={COMPACT} />
+        <StatTile label="Posting" value={posting} format={COMPACT} />
+        <StatTile label="Views per clip" value={clips > 0 ? Math.round(views / clips) : 0} format={COMPACT} />
+      </StatTiles>
       {/* Everyone with clips here, numbers only: the same list as Analytics → All creators, with its
           own keys (cq, csort, cpage) so it never mixes with the Submissions tab's search. Spend is
           what the brand pays for their clips, our fee included; engagement isn't read here yet. */}

@@ -66,7 +66,6 @@ export function SubmitClip({
         <EmptyState
           icon={<Compass />}
           title="Join a campaign first"
-          description="Pick a campaign you like, join it, then come back with your clip."
           action={
             <Button variant="brand" asChild>
               <Link href="/c/campaigns">Find a campaign</Link>
@@ -83,7 +82,7 @@ export function SubmitClip({
         <EmptyState
           icon={<CheckCircle />}
           title={submitted === 1 ? "Clip submitted" : `${submitted} clips submitted`}
-          description="Views count from now. The brand decides within 72 hours of it reaching the minimum."
+          description="The brand decides within 72 hours of the minimum views."
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button asChild>
@@ -148,7 +147,7 @@ export function SubmitClip({
           <div className="flex flex-col gap-3">
             {!tiktokConnected && (
               <div className="flex flex-col gap-3 rounded-inner border border-dashed border-separator p-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-small leading-5 text-muted">Connect TikTok to see your own videos here. These are samples.</p>
+                <p className="text-small leading-5 text-muted">Connect TikTok to see your own videos.</p>
                 <ConnectTikTokButton className="shrink-0" />
               </div>
             )}
@@ -168,7 +167,7 @@ export function SubmitClip({
             <Textarea
               value={pasted}
               onChange={(e) => setPasted(e.target.value)}
-              placeholder="Paste one or more clip links, one per line"
+              placeholder="One link per line"
               aria-label="Clip links"
               rows={4}
               className="min-h-28 rounded-inner border-separator bg-transparent px-3.5 py-3 text-body dark:bg-transparent"
@@ -215,7 +214,7 @@ export function SubmitClip({
 function ClipChecks({ checks }: { checks: ClipCheck[] }) {
   return (
     <div className="flex flex-col gap-2 border-t border-separator pt-4">
-      <h3 className="text-small font-medium">Every clip is checked for</h3>
+      <h3 className="text-small font-medium">Checks</h3>
       <ul aria-live="polite" className="flex flex-col gap-2">
         {checks.map((check) => (
           <li key={check.id} className="flex items-start gap-2.5 text-small leading-5">

@@ -1,6 +1,7 @@
 import { JoinedCampaignCard } from "@/components/app/joined-campaign-row";
 import { LoadingProvider, LoadingText } from "@/components/app/loadable";
 import { MoneyHero } from "@/components/app/money-hero";
+import { NeedsAttention } from "@/components/app/needs-attention";
 import { SectionTitle } from "@/components/app/section-title";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Clapperboard, Eye, Megaphone, Wallet } from "@/components/icons";
@@ -24,7 +25,7 @@ export default function Loading() {
           action={
             <Button variant="brand">
               <Wallet />
-              Withdraw $105.00
+              Withdraw
             </Button>
           }
         >
@@ -36,6 +37,14 @@ export default function Loading() {
             <StatTile backdrop={<Clapperboard />} label="Clips" value={s.clips} />
           </StatTiles>
         </MoneyHero>
+
+        <NeedsAttention
+          needs={[
+            { label: "Clips not found", n: 1, href: "/c/submissions?show=action", info: "" },
+            { label: "Reconnect TikTok", n: 1, href: "/c/connections", info: "" },
+            { label: "Failed withdrawals", n: 1, href: "/c/earnings", info: "" },
+          ]}
+        />
 
         <section className="flex flex-col gap-3">
           <SectionTitle title="Your campaigns" href="/c/campaigns?joined=true" linkLabel="See all" />

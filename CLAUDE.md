@@ -3,6 +3,7 @@
 When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
 
 Key routing rules:
+- Building or changing an app screen → invoke /app-design first
 - Product ideas/brainstorming → invoke /office-hours
 - Strategy/scope → invoke /plan-ceo-review
 - Architecture → invoke /plan-eng-review
@@ -16,6 +17,10 @@ Key routing rules:
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Author a backlog-ready spec/issue → invoke /spec
+
+## Words (show it, don't explain it)
+
+Applies to every screen, app and website. If the screen already shows it, don't write it: no lines under titles, no sentence beside a number, no text repeating a button or chip. Keep only what people need: rules, deadlines, money consequences, privacy, confirmations, errors. Full rule: `DESIGN.md` section 9. Before a new screen, also read the `/web-design` skill's `taste/GUIDE.md` and the reference screens in `private-docs/`.
 
 ## State (never lose what the person did)
 

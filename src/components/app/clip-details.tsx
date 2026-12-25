@@ -6,7 +6,7 @@ import { Progress } from "@/components/animate-ui/components/radix/progress";
 import { ClipStatusChip } from "@/components/app/clip-status-chip";
 import { TikTokIcon, InstagramIcon, YouTubeIcon } from "@/components/app/platform-icons";
 import { ResponsiveDialog } from "@/components/app/responsive-dialog";
-import { ArrowRight, Check, CheckCircle, ErrorCircle, Globe, Timer, Warning } from "@/components/icons";
+import { Check, CheckCircle, ErrorCircle, Globe, Timer, Warning } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { creatorRateFor, viewsToCap } from "@/lib/campaign-math";
@@ -63,7 +63,7 @@ export function RoundStatePill({ round, now, withDate = true }: { round: Earning
   );
 }
 
-const span = (r: EarningRound) => `${formatDay(r.startsAt, "UTC").replace(/^\w+ /, "")} – ${formatDay(r.endsAt, "UTC").replace(/^\w+ /, "")}`;
+const shortDay = (d: Date) => formatDay(d, "UTC").replace(/^\w+ /, "");
 // Rejected needs nothing from you (the earnings box already says it didn't earn).
 const NEEDS_ACTION = new Set(["reconnect_tiktok", "clip_not_found"]);
 const ENDED_UNPAID = new Set(["rejected", "removed_early", "finished"]);
@@ -84,7 +84,6 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
   const passed = clip.views >= minViews;
   const theirs = rounds.filter((r) => r.clipId === clip.id).sort((a, b) => b.index - a.index);
   const current = theirs.find((r) => r.state !== "settled") ?? theirs[0];
-  const waiting = clip.status === "in_review";
   const needsAction = NEEDS_ACTION.has(clip.status);
 
   return (
@@ -97,7 +96,6 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
       footer={
         <Link href={`/c/campaigns/${clip.campaignId}`} className="flex items-center gap-1 text-small font-medium text-muted hover:text-foreground transition-colors">
           View campaign
-          <ArrowRight className="size-4" />
         </Link>
       }
     >
@@ -134,12 +132,12 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
             <p className={cn("flex items-center gap-1.5 text-small", passed ? "text-success-soft-foreground" : "text-muted")}>
               {passed && <Check className="size-4 shrink-0" />}
               {passed
-                ? `Passed the ${formatUSD(terms.minPayoutCents)} minimum at ${formatCount(minViews)} views`
-                : `${formatCount(minViews - clip.views)} more views to reach the ${formatUSD(terms.minPayoutCents)} minimum`}
+                ? `Passed the ${formatUSD(terms.minPayoutCents)} min payout`
+                : `${formatCount(minViews - clip.views)} more views to reach the ${formatUSD(terms.minPayoutCents)} min payout`}
             </p>
           </div>
           <dl className="grid grid-cols-3 gap-3">
-            <Term label="Per 1,000 views" value={formatUSD(terms.rateCents)} />
+            <Term label="Per 1K views" value={formatUSD(terms.rateCents)} />
             <Term label="Min payout" value={formatUSD(terms.minPayoutCents)} />
             <Term label="Max payout" value={formatUSD(terms.maxPerClipCents)} />
           </dl>
@@ -150,17 +148,14 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
       <section aria-label="Earnings" className="rounded-inner bg-surface-secondary p-4">
         {clip.earnedCents > 0 ? (
           <dl className="grid grid-cols-3 gap-3">
-            <Term label={waiting ? "Earned, waiting for approval" : "Earned so far"} value={formatUSD(clip.earnedCents)} />
-            {current && <Term label={span(current)} value={`Round ${current.index}`} />}
-            {current && <Term label={unlockLabel(current)} value={unlockValue(current)} />}
+            <Term label="Earned" value={formatUSD(clip.earnedCents)} />
+            {/* No round yet (waiting for approval): the same three fields, with a dash. */}
+            <Term label={current ? `Round ${current.index} ends` : "Round ends"} value={current ? shortDay(current.endsAt) : "—"} />
+            <Term label={current ? unlockLabel(current) : "Unlocks"} value={current ? unlockValue(current) : "—"} />
           </dl>
         ) : (
           <p className="text-small text-muted">
-            {clip.status === "rejected"
-              ? "The brand didn't accept this clip, so it didn't earn anything."
-              : ENDED_UNPAID.has(clip.status)
-                ? "This clip didn't earn anything."
-                : "Your earnings for this clip will show here once it starts paying out."}
+            {clip.status === "rejected" || ENDED_UNPAID.has(clip.status) ? "This clip didn't earn." : "Nothing earned yet."}
           </p>
         )}
       </section>
@@ -183,7 +178,7 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
                 </Button>
               ) : (
                 // SAMPLE: the real check arrives with the engine (E4).
-                <Button size="sm" onClick={() => toast("Sample screen", { description: "Clip checks arrive with the engine." })}>
+                <Button size="sm" onClick={() => toast("Not available yet")}>
                   {status.action}
                 </Button>
               )}
@@ -202,16 +197,16 @@ export function ClipDetails({ clip, rounds, now, onClose }: { clip: Clip; rounds
 
 /** When a round's money unlocks, or why it's held. */
 const unlockValue = (r: EarningRound) =>
-  r.state === "waiting" ? "On hold" : r.state === "reversed" ? "Won't be paid" : formatDay(r.availableOn, "UTC");
+  r.state === "waiting" ? "On hold" : r.state === "reversed" ? "Won't be paid" : shortDay(r.availableOn);
 const unlockLabel = (r: EarningRound) =>
-  r.state === "settled" ? "Unlocked" : r.state === "waiting" ? (r.blockedReason ?? "Waiting") : r.state === "reversed" ? "Reversed" : "Unlocks";
+  r.state === "settled" ? "Unlocked" : r.state === "reversed" ? "Reversed" : "Unlocks";
 
-/** A number over its label, with a thin rule beside the label (terms and earnings rows). */
+/** A label, then its value under it (terms and earnings rows). */
 function Term({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse gap-1">
-      <dt className="border-l border-separator pl-2.5 text-small leading-snug text-muted">{label}</dt>
-      <dd className="text-subhead leading-snug font-semibold tabular-nums">{value}</dd>
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="truncate text-caption text-muted">{label}</dt>
+      <dd className="text-body leading-snug font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

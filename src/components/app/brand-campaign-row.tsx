@@ -57,7 +57,7 @@ export function BrandCampaignRow({ item, toReview = 0, local, layout = "list" }:
         </LoadingImage>
 
         <div className={cn("flex min-w-0 flex-1 flex-col gap-2 px-2.5 pb-2.5", row && "@xl/row:px-0 @xl/row:py-3 @xl/row:pr-3")}>
-          {/* Top: what kind of campaign, and its numbers once it has any. */}
+          {/* Top: what kind of campaign, and its numbers. */}
           <div className={cn("flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1", row && "@xl/row:flex-nowrap")}>
             <div className="flex min-w-0 items-center gap-2">
               <LoadingButton>
@@ -71,15 +71,14 @@ export function BrandCampaignRow({ item, toReview = 0, local, layout = "list" }:
                 {rates.map(({ platform, rate }) => `${PLATFORM_NAME[platform]} ${formatRate(rate.rateCents, "short")}`).join(" · ")}
               </LoadingText>
             </div>
-            {funded && (
-              <LoadingImage className="shrink-0 rounded-md">
-                <dl className="flex items-center gap-3 text-caption text-muted tabular-nums">
-                  <Stat icon={<User />} label="creators" value={formatCompact(campaign.creators)} />
-                  <Stat icon={<Clapperboard />} label="clips" value={formatCompact(clips)} />
-                  <Stat icon={<Eye />} label="views" value={formatCompact(views)} />
-                </dl>
-              </LoadingImage>
-            )}
+            {/* On every card, funded or not: a dash until there's a number. */}
+            <LoadingImage className={cn("shrink-0 basis-full rounded-md", row && "@xl/row:basis-auto")}>
+              <dl className={cn("flex shrink-0 basis-full items-center gap-3 text-caption text-muted tabular-nums", row && "@xl/row:basis-auto")}>
+                <Stat icon={<User />} label="creators" value={funded ? formatCompact(campaign.creators) : "—"} />
+                <Stat icon={<Clapperboard />} label="clips" value={funded ? formatCompact(clips) : "—"} />
+                <Stat icon={<Eye />} label="views" value={funded ? formatCompact(views) : "—"} />
+              </dl>
+            </LoadingImage>
           </div>
 
           <Link href={href} data-card-link className="truncate text-subhead font-semibold outline-none after:absolute after:inset-0 after:rounded-card">
@@ -91,14 +90,12 @@ export function BrandCampaignRow({ item, toReview = 0, local, layout = "list" }:
           <div className={cn("mt-auto flex flex-col gap-3 pt-2", row && "@xl/row:flex-row @xl/row:items-end @xl/row:gap-4")}>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <LoadingText as="p" className="text-small whitespace-nowrap text-muted tabular-nums">
-                {funded ? (
-                  <>
-                    <span className="font-medium text-foreground">{formatUSDCompact(campaign.spentCents)}</span> of {formatUSDCompact(campaign.budgetCents)} spent
-                  </>
-                ) : local && !local.fund ? (
-                  "Unfinished"
+                {local && !local.fund ? (
+                  "—"
                 ) : (
-                  `${formatUSDCompact(campaign.budgetCents)} budget`
+                  <>
+                    <span className="font-medium text-foreground">{formatUSDCompact(funded ? campaign.spentCents : 0)}</span> / {formatUSDCompact(campaign.budgetCents)}
+                  </>
                 )}
               </LoadingText>
               <LoadingImage className="rounded-full">

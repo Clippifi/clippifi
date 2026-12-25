@@ -2,7 +2,7 @@
 
 import { inRange, rangeDays, rangeParams } from "@/lib/range-params";
 import { FILTER_GAP } from "@/components/app/page-header";
-import { DateRangePicker, spanLabel } from "@/components/app/date-range-picker";
+import { DateRangePicker } from "@/components/app/date-range-picker";
 import { useQueryStates } from "nuqs";
 import Link from "next/link";
 import { useState } from "react";
@@ -106,7 +106,6 @@ export function BillingView({ today }: { today: string }) {
             <EmptyState
               icon={<Calendar />}
               title="Nothing in this range"
-              description={`No credits or withdrawals ${span.from ? `between ${spanLabel(span.from, span.to)}` : "yet"}.`}
               action={
                 <Button variant="outline" onClick={() => setDates({ range: null, from: null, to: null })}>
                   Show all time
@@ -122,8 +121,6 @@ export function BillingView({ today }: { today: string }) {
                   <span className="block truncate text-body font-medium">{e.title}</span>
                   <span className="block text-caption text-muted tabular-nums">
                     {formatDate(new Date(e.at))}
-                    {e.status === "pending" && " · after review, 5 business days"}
-                    {e.status === "on_its_way" && " · 5 business days"}
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
@@ -140,7 +137,6 @@ export function BillingView({ today }: { today: string }) {
       </section>
 
       <p className="text-caption text-muted">
-        Questions about a payment?{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground hover:text-muted transition-colors">
           Contact Clippifi
         </a>

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { CreatorsList } from "@/components/app/analytics-lists";
 import { AnalyticsFilterBar, Cover, useAnalyticsFilters } from "@/components/app/brand-analytics-view";
-import { spanLabel } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { HeaderAction } from "@/components/app/header-action";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
@@ -95,15 +94,14 @@ export function CreatorsPage({ data, reviewClips, now }: { data: AnalyticsPageDa
 
   const tabEmpty =
     tab === "blocked" ? (
-      <Empty title="No blocked creators" text="Creators you block show here, so you can unblock them." />
+      <Empty title="No blocked creators" />
     ) : tab === "active" ? (
-      <Empty title="No one posted lately" text={`Creators who posted in the last ${ACTIVE_DAYS} days show here.`} />
+      <Empty title={`No posts in the last ${ACTIVE_DAYS} days`} />
     ) : data.range.allTime ? (
-      <Empty title="No creators yet" text="Creators show here once they post clips for your campaigns." />
+      <Empty title="No creators yet" />
     ) : (
       <Empty
         title="Nothing in this range"
-        text={`No clips counted between ${spanLabel(data.range.from, data.range.to)}.`}
         action={
           <Button variant="outline" onClick={() => setFilters({ range: null, from: null, to: null })}>
             Show all time
@@ -131,7 +129,6 @@ export function CreatorsPage({ data, reviewClips, now }: { data: AnalyticsPageDa
         {data.campaigns.length === 0 ? (
           <Empty
             title="No creators yet"
-            text="Creators who join your campaigns show here."
             action={
               <Button variant="brand" asChild>
                 <Link href="/b/campaigns/new">New campaign</Link>
@@ -163,10 +160,10 @@ export function CreatorsPage({ data, reviewClips, now }: { data: AnalyticsPageDa
   );
 }
 
-function Empty({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
+function Empty({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="rounded-card bg-surface">
-      <EmptyState icon={<Users />} title={title} description={text} action={action} />
+      <EmptyState icon={<Users />} title={title} action={action} />
     </div>
   );
 }
@@ -194,6 +191,9 @@ function CreatorPanel({
         <span className="flex items-center gap-1.5 truncate">
           {row.name}
           {row.blocked && <Badge variant="destructive">Blocked</Badge>}
+        </span>
+        <span aria-hidden className="truncate text-small font-normal text-muted">
+          @{row.handle}
         </span>
       </span>
     </span>
@@ -242,9 +242,9 @@ function CreatorPanel({
     return (
       <Drawer open onOpenChange={(o) => !o && onClose()}>
         <DrawerContent>
-          <DrawerHeader className="text-left">
+          <DrawerHeader className="items-start">
             <DrawerTitle>{title}</DrawerTitle>
-            <DrawerDescription>{subtitle}</DrawerDescription>
+            <DrawerDescription className="sr-only">{subtitle}</DrawerDescription>
           </DrawerHeader>
           <div className="max-h-[70vh] overflow-y-auto px-4 pb-6">{body}</div>
         </DrawerContent>
@@ -256,7 +256,7 @@ function CreatorPanel({
       <SheetContent className="w-full gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle className="pe-8">{title}</SheetTitle>
-          <SheetDescription>{subtitle}</SheetDescription>
+          <SheetDescription className="sr-only">{subtitle}</SheetDescription>
         </SheetHeader>
         <div className="overflow-y-auto px-4 pb-6">{body}</div>
       </SheetContent>

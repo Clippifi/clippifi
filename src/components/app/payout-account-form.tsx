@@ -112,7 +112,7 @@ export function PayoutAccountForm({
               <SelectItem value="NG">Nigeria</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-caption text-muted">More countries are coming. Your earnings stay safe in USD until yours is on.</p>
+          <p className="text-caption text-muted">Nigeria only for now</p>
         </Field>
 
         <Field label="Bank">
@@ -141,6 +141,7 @@ export function PayoutAccountForm({
             onChange={(e) => setNumber(e.target.value.replace(/\D/g, ""))}
             className={`${fieldClass} tracking-wide tabular-nums`}
           />
+          {!checking && !resolved && <p className="text-caption text-muted">Use an account in your name.</p>}
         </Field>
 
         {checking && (
@@ -165,9 +166,7 @@ export function PayoutAccountForm({
         )}
       </section>
 
-      <Notice tone="info" title="A new account receives money 48 hours after you switch.">
-        We&apos;ll email you about the change.
-      </Notice>
+      <Notice tone="info" title="A new account receives money 48 hours after you switch." />
 
       <div className="flex justify-end gap-2">
         <Button variant="secondary" asChild>

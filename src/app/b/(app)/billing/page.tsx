@@ -13,7 +13,7 @@ export default async function BrandBillingPage() {
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <PageHeader title="Billing" info="Campaign budgets stay with their campaign. When you end one, its unspent budget comes here as credit after review: use it for another campaign, or withdraw it to the account you paid from." />
+        <PageHeader title="Billing" info="When you end a campaign, its unspent budget comes here after review, within 5 business days. Use it for another, or withdraw it to the account you paid from, also 5 business days." />
       </div>
       <BillingView today={dayKey(SAMPLE_NOW)} />
     </>

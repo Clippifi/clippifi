@@ -7,13 +7,14 @@ import { HeaderAction } from "@/components/app/header-action";
 import { InfoLabel } from "@/components/app/info-tip";
 import { LoadingAvatar, LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
+import { HomeCard, NeedsAttention } from "@/components/app/needs-attention";
 import { UserAvatar } from "@/components/app/user-avatar";
-import { Analytics, ChevronRight, Eye, Lightning, Plus, TrendDown, TrendUp, Users, Video, Wallet, Warning } from "@/components/icons";
+import { Analytics, ChevronRight, Eye, Lightning, Plus, TrendDown, TrendUp, Users, Video, Wallet } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { changeShare } from "@/lib/brand-math";
-import { formatCompact, formatUSD } from "@/lib/format";
+import { formatCompact, formatUSD, formatUSDCompact } from "@/lib/format";
 import type { BrandPerformance as Perf, LiveBudgets, PerformanceRange, PreviousPerformance } from "@/lib/sample-brand";
 import { cn } from "@/lib/utils";
 import { clipCoverStyle } from "@/lib/clip-cover";
@@ -110,14 +111,12 @@ export function BrandDashboard({
       </HomeCard>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <HomeCard icon={<Warning />} title="Needs attention" flush>
-          <NeedsGrid a={attention} />
-        </HomeCard>
+        <BrandNeeds a={attention} />
         <HomeCard icon={<Wallet />} title="Budget">
           {budgets.budgetCents > 0 ? (
             <Budget b={budgets} />
           ) : (
-            <CardEmpty icon={<Wallet />} title="No live budget" text="Fund a campaign and its budget shows here." />
+            <CardEmpty icon={<Wallet />} title="No live budget" />
           )}
         </HomeCard>
       </div>
@@ -139,28 +138,12 @@ export function BrandDashboard({
 }
 
 /** A titled card: icon and title on a header row over a hairline, then its one job. */
-function HomeCard({ icon, title, aside, flush, className, children }: { icon: React.ReactNode; title: string; aside?: React.ReactNode; flush?: boolean; className?: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className={cn("flex min-w-0 flex-col overflow-hidden rounded-card bg-surface", className)}>
-      <header className="flex items-center justify-between gap-3 border-b border-separator px-4 py-3">
-        <LoadingText as="h2" className="flex items-center gap-2 text-small font-medium [&_svg]:size-4 [&_svg]:text-muted">
-          {icon}
-          {title}
-        </LoadingText>
-        {typeof aside === "string" ? <LoadingText className="text-caption text-muted">{aside}</LoadingText> : aside}
-      </header>
-      <div className={cn("flex flex-1 flex-col", !flush && "p-4")}>{children}</div>
-    </section>
-  );
-}
-
 /** An empty card or list: a muted icon, a short title and one sentence. */
-function CardEmpty({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function CardEmpty({ icon, title }: { icon: React.ReactNode; title: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-1.5 py-6 text-center [&_svg]:mb-1 [&_svg]:size-6 [&_svg]:text-muted">
       {icon}
       <p className="text-small font-medium">{title}</p>
-      <p className="max-w-64 text-caption text-muted">{text}</p>
     </div>
   );
 }
@@ -174,7 +157,7 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
     <StatTiles className="grid-cols-2 border-t-0 lg:grid-cols-4">
       <StatTile
         label="Views"
-        info="Verified views in this range on clips you approved. Clips still waiting for your review don't count yet."
+        info="Verified views on clips you approved."
         value={p.views}
         format={COMPACT}
         delta={deltaOf(p.views, before?.views)}
@@ -182,7 +165,7 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
       />
       <StatTile
         label="Spend"
-        info="What approved clips earned creators in this range, plus our 10% fee. It includes money owed for clips that are still earning."
+        info="What approved clips earned, plus our 10% fee."
         value={p.spentCents / 100}
         format={DOLLARS}
         delta={deltaOf(p.spentCents, before?.spentCents)}
@@ -191,7 +174,7 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
       />
       <StatTile
         label="eCPM"
-        info="What 1,000 views really cost you, our fee included. Your rate plus our fee is the most it can be; free views bring it down."
+        info="What 1,000 views really cost you, our fee included."
         value={p.costPer1kCents === null ? null : p.costPer1kCents / 100}
         format={DOLLARS}
         delta={deltaOf(p.costPer1kCents, before?.costPer1kCents)}
@@ -200,7 +183,7 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
       />
       <StatTile
         label="Free views"
-        info="Views you got without paying for them: before a clip reached your minimum, and after it hit your cap per clip."
+        info="Views before a clip's minimum and after its cap. You don't pay for them."
         value={p.freeViews}
         format={COMPACT}
         delta={deltaOf(p.freeViews, before?.freeViews)}
@@ -210,34 +193,19 @@ function Performance({ p, before }: { p: Perf; before: PreviousPerformance }) {
   );
 }
 
-/** What needs the brand, 2 × 2: each count links to the list that clears it; zero is muted. */
-function NeedsGrid({ a }: { a: Attention }) {
+/** What needs the brand: each count links to the list that clears it. */
+function BrandNeeds({ a }: { a: Attention }) {
   const withQuery = useQueryHref();
-  const cells = [
-    { label: "Clips to review", n: a.toReview, href: "/b/submissions", info: "Clips creators sent that you haven't approved or rejected yet. Nothing is approved automatically." },
-    // Submissions lists the earliest deadline first, so overdue clips are at the top.
-    { label: "Overdue", n: a.overdue, href: "/b/submissions", info: "Clips waiting more than 72 hours since they started earning. After 7 days Clippifi steps in." },
-    { label: "Budgets low", n: a.lowBudgets, href: withQuery(a.lowBudgetHref), info: "Live campaigns with less than 20% of their budget left." },
-    { label: "Payments due", n: a.paymentsDue, href: "/b/billing", info: "Campaigns waiting for your bank transfer before they go live." },
-  ];
   return (
-    <ul className="grid flex-1 grid-cols-2 gap-px bg-separator">
-      {cells.map((c) => (
-        <li key={c.label} className="relative flex min-h-22 flex-col justify-between gap-2 bg-surface p-4">
-          <LoadingText className="text-small text-muted">
-            <InfoLabel label={c.label}>{c.info}</InfoLabel>
-          </LoadingText>
-          {c.n > 0 ? (
-            <Link href={c.href} aria-label={`${c.label}: ${c.n}`} className="flex items-center justify-between gap-2 outline-none after:absolute after:inset-0 hover:after:bg-foreground/3 focus-visible:after:ring-2 focus-visible:after:ring-focus/50 focus-visible:after:ring-inset">
-              <LoadingText className="text-page leading-none font-semibold tabular-nums">{c.n}</LoadingText>
-              <ChevronRight className="size-4 text-muted" />
-            </Link>
-          ) : (
-            <LoadingText className="text-page leading-none font-semibold text-muted/60 tabular-nums">0</LoadingText>
-          )}
-        </li>
-      ))}
-    </ul>
+    <NeedsAttention
+      needs={[
+        { label: "Clips to review", n: a.toReview, href: "/b/submissions", info: "Nothing is approved automatically." },
+        // Submissions lists the earliest deadline first, so overdue clips are at the top.
+        { label: "Overdue", n: a.overdue, href: "/b/submissions", info: "Waiting more than 72 hours. After 7 days Clippifi steps in." },
+        { label: "Budgets low", n: a.lowBudgets, href: withQuery(a.lowBudgetHref), info: "Less than 20% left." },
+        { label: "Payments due", n: a.paymentsDue, href: "/b/billing", info: "These go live when your transfer lands." },
+      ]}
+    />
   );
 }
 
@@ -249,12 +217,12 @@ function Budget({ b }: { b: LiveBudgets }) {
     <div className="flex flex-1 flex-col justify-between gap-4">
       <div className="flex flex-col gap-1">
         <LoadingText className="text-small text-muted">
-          <InfoLabel label="Left to spend">Across your live campaigns, our 10% fee included, after money held for clips waiting for review.</InfoLabel>
+          <InfoLabel label="Left to spend">Live campaigns, our 10% fee included. Clips waiting for review are already taken off.</InfoLabel>
         </LoadingText>
         <div className="flex items-baseline justify-between gap-3">
           <LoadingText className="text-page leading-none font-semibold tabular-nums">{formatUSD(b.leftCents)}</LoadingText>
           <LoadingText className="text-small text-muted tabular-nums">
-            {Math.round(used * 100)}% of {formatUSD(b.budgetCents)} used
+            <span className="font-medium text-foreground">{formatUSDCompact(b.budgetCents - b.leftCents)}</span> / {formatUSDCompact(b.budgetCents)}
           </LoadingText>
         </div>
       </div>
@@ -266,7 +234,7 @@ function Budget({ b }: { b: LiveBudgets }) {
       <div className="flex items-center justify-between gap-3">
         <LoadingText className="text-small text-muted">
           <InfoLabel label={b.runwayDays === null ? "No spending this week" : `Lasts about ${b.runwayDays} days`}>
-            How long what&apos;s left lasts if spending keeps this week&apos;s pace.
+            At this week&apos;s pace.
           </InfoLabel>
         </LoadingText>
         <LoadingButton>
@@ -284,7 +252,7 @@ function Budget({ b }: { b: LiveBudgets }) {
 
 /** The best clips as covers (3:4) with their views on them; each opens its details in All clips. */
 function TopClips({ clips, rangeQuery }: { clips: Perf["topClips"]; rangeQuery: string }) {
-  if (clips.length === 0) return <CardEmpty icon={<Video />} title="No clips in this range" text="Approved clips with views show here." />;
+  if (clips.length === 0) return <CardEmpty icon={<Video />} title="No clips in this range" />;
   return (
     <ul className="grid grid-cols-4 gap-2.5">
       {clips.slice(0, 4).map((c) => (
@@ -310,7 +278,7 @@ function TopClips({ clips, rangeQuery }: { clips: Perf["topClips"]; rangeQuery: 
 
 /** Creators ranked by views in the range: avatar, name, views, and a bar against the leader (views: blue). */
 function TopClippers({ rows }: { rows: Perf["topClippers"] }) {
-  if (rows.length === 0) return <CardEmpty icon={<Users />} title="No clipper views in this range" text="Creators with views in this range rank here." />;
+  if (rows.length === 0) return <CardEmpty icon={<Users />} title="No clippers in this range" />;
   const top = Math.max(1, ...rows.map((c) => c.views));
   return (
     <ol className="flex flex-col justify-between gap-3">
@@ -352,7 +320,7 @@ function Insights({ p, week, weekBefore }: { p: Perf; week: number; weekBefore: 
     });
   }
   if (p.saved) {
-    items.push({ icon: <Wallet />, text: `Free views brought what 1,000 views cost you ${Math.round(p.saved * 100)}% below your rate plus fee.` });
+    items.push({ icon: <Wallet />, text: `Free views cut your cost by ${Math.round(p.saved * 100)}%.` });
   }
   if (over) {
     items.push({
@@ -367,7 +335,7 @@ function Insights({ p, week, weekBefore }: { p: Perf; week: number; weekBefore: 
       ),
     });
   }
-  if (items.length === 0) return <CardEmpty icon={<Lightning />} title="Nothing to point out yet" text="Insights show here once clips get views." />;
+  if (items.length === 0) return <CardEmpty icon={<Lightning />} title="No insights yet" />;
   return (
     <ul className="flex flex-col divide-y divide-separator">
       {items.map((it, i) => (

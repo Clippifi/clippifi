@@ -136,12 +136,12 @@ export function EarningsView({
           <DateRangePicker compare={false} today={today} value={{ ...dates, compare: "off" }} onChange={(v) => setDates({ range: v.range === "all" ? null : v.range, from: v.range === "custom" ? v.from : null, to: v.range === "custom" ? v.to : null })} />
         </div>
         <ol className="flex flex-col">
-          <TimelineStep label="Counting" count={counting.length} totalLabel="Still counting" totalCents={countingCents} open={open.includes("unlocking")} onToggle={() => toggle("unlocking")}>
+          <TimelineStep label="Counting" count={counting.length} totalCents={countingCents} open={open.includes("unlocking")} onToggle={() => toggle("unlocking")}>
             <LoadingText as="p" className="text-small text-muted">
-              Each clip pays in 7-day rounds. A round unlocks 3 days after it ends.
+              Each 7-day round unlocks 3 days after it ends.
             </LoadingText>
             {counting.length === 0 ? (
-              <StepEmpty icon={<Timer />} title="Nothing counting yet" description="Rounds from your clips' views show here until they unlock." />
+              <StepEmpty icon={<Timer />} title="Nothing counting yet" />
             ) : (
               <ul className="divide-y divide-separator rounded-card bg-surface">
                 {counting.map(({ clip, round }) => (
@@ -150,19 +150,16 @@ export function EarningsView({
               </ul>
             )}
           </TimelineStep>
-          <TimelineStep label="On the way" count={onTheWay.length} totalLabel="Total" totalCents={sum(onTheWay)} open={open.includes("on-the-way")} onToggle={() => toggle("on-the-way")}>
-            <LoadingText as="p" className="text-small text-muted">
-              Money you withdrew waits here while the bank transfer clears.
-            </LoadingText>
+          <TimelineStep label="On the way" count={onTheWay.length} totalCents={sum(onTheWay)} open={open.includes("on-the-way")} onToggle={() => toggle("on-the-way")}>
             {onTheWay.length === 0 ? (
-              <StepEmpty icon={<Bank />} title="Nothing on the way yet" description="When you withdraw, the transfer shows here until it reaches your bank." />
+              <StepEmpty icon={<Bank />} title="Nothing on the way" />
             ) : (
               <WithdrawalList withdrawals={onTheWay} />
             )}
           </TimelineStep>
-          <TimelineStep label="Paid" count={paid.length} totalLabel="Total" totalCents={sum(paid)} open={open.includes("paid")} onToggle={() => toggle("paid")} last>
+          <TimelineStep label="Paid" count={paid.length} totalCents={sum(paid)} open={open.includes("paid")} onToggle={() => toggle("paid")} last>
             {paid.length === 0 ? (
-              <StepEmpty icon={<CheckCircle />} title="No payouts yet" description="Money that reached your bank shows here." />
+              <StepEmpty icon={<CheckCircle />} title="No payouts yet" />
             ) : (
               <WithdrawalList withdrawals={paid} />
             )}
@@ -240,7 +237,7 @@ function RoundNext({ round, onOpen }: { round: EarningRound; onOpen: () => void 
       </button>
     );
   }
-  if (round.state === "waiting") return <LoadingText className="text-muted">Held while we check</LoadingText>;
+  if (round.state === "waiting") return <LoadingText className="text-muted @max-2xl/money:hidden">—</LoadingText>;
   if (round.state === "reversed") return <LoadingText className="text-muted">Won&apos;t be paid</LoadingText>;
   return <LoadingText className="text-muted tabular-nums">Unlocks {day(round.availableOn)}</LoadingText>;
 }
@@ -259,7 +256,6 @@ const WITHDRAWAL_STATUS = {
 function TimelineStep({
   label,
   count,
-  totalLabel,
   totalCents,
   open,
   onToggle,
@@ -268,7 +264,6 @@ function TimelineStep({
 }: {
   label: string;
   count: number;
-  totalLabel: string;
   totalCents: number;
   open: boolean;
   onToggle: () => void;
@@ -287,9 +282,7 @@ function TimelineStep({
           <LoadingText className="text-body font-semibold">{label}</LoadingText>
           <LoadingText className="text-body text-muted tabular-nums">({count})</LoadingText>
           <ChevronRight className={cn("size-4 text-muted transition-transform", open && "rotate-90")} />
-          <LoadingText className="ml-auto text-small text-muted tabular-nums">
-            {totalLabel}: <span className="font-semibold text-foreground">{formatUSD(totalCents)}</span>
-          </LoadingText>
+          <LoadingText className="ml-auto text-small font-semibold tabular-nums">{formatUSD(totalCents)}</LoadingText>
         </button>
         {open && children}
       </div>
@@ -297,7 +290,7 @@ function TimelineStep({
   );
 }
 
-function StepEmpty(props: { icon: React.ReactNode; title: string; description: string }) {
+function StepEmpty(props: { icon: React.ReactNode; title: string }) {
   return (
     <div className="rounded-card bg-surface">
       <EmptyState {...props} className="py-8" />
@@ -329,7 +322,7 @@ function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => toast("Sample screen", { description: "Retries arrive with the engine." })}
+                      onClick={() => toast("Not available yet")}
                       className="shrink-0"
                     >
                       Try again
@@ -369,7 +362,6 @@ function PayoutAccountCard({ account, bank, now }: { account: PayoutAccount | nu
       ) : (
         <p className="text-small text-muted">You&apos;ll add your bank the first time you withdraw.</p>
       )}
-      <p className="text-caption leading-[1.125rem] text-muted">Nigerian banks for now.</p>
     </section>
   );
 }

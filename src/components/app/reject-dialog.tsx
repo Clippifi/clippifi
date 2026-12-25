@@ -86,7 +86,7 @@ export function RejectDialog({
           </ChoiceChip>
         ))}
       </div>
-      <FormField label="Note" htmlFor={noteId} hint={noteRequired ? "Required" : "Optional"} help="The creator sees this.">
+      <FormField label="Note" htmlFor={noteId} hint={noteRequired ? "Required" : "Optional"}>
         <Textarea
           id={noteId}
           value={note}

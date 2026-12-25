@@ -135,18 +135,18 @@ export function BlockDialog({
               onOpenChange(false);
             }}
           >
-            Hold to block and reject
+            {waiting > 0 ? "Hold to block and reject" : "Hold to block"}
           </HoldButton>
         </>
       }
     >
       <ul className="flex flex-col gap-2 text-body">
-        <li>{waiting > 0 ? `${plural(waiting, "waiting clip")} rejected ("Creator blocked").` : "No waiting clips to reject."}</li>
-        <li>
-          {approved.count > 0
-            ? `${plural(approved.count, "clip")} you approved, not yet paid out, taken back: ${formatUSD(approved.cents)} returns to your budget.`
-            : "No clips you approved are waiting to be paid out."}
-        </li>
+        {waiting > 0 && <li>{plural(waiting, "waiting clip")} will be rejected.</li>}
+        {approved.count > 0 && (
+          <li>
+            {plural(approved.count, "clip")} you approved, not yet paid out, will be taken back: {formatUSD(approved.cents)} returns to your budget.
+          </li>
+        )}
         <li className="text-muted">
           Money already paid to them stays theirs. They
           can appeal to Clippifi; if we side with them, they&apos;re paid from your campaign.

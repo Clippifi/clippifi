@@ -294,7 +294,7 @@ function AmountPanel({
         </div>
         {/* Space kept for the one line, so nothing jumps. */}
         <p id="withdraw-amount-note" aria-live="polite" className={problem ? "min-h-[1.125rem] text-caption text-pretty text-danger" : "min-h-[1.125rem] text-caption text-pretty text-muted"}>
-          {problem ?? (firstTime ? "First time? We'll ask for your BVN and bank once. About 2 minutes." : "")}
+          {problem ?? (firstTime ? "First time? We'll ask for your BVN and bank once." : "")}
         </p>
       </div>
       {summary}
@@ -350,8 +350,16 @@ function Summary({ to, quote }: { to: string; quote: QuoteState }) {
           <dt className="text-muted">To</dt>
           <dd className="truncate">{to}</dd>
         </div>
+        <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+          <dt className="text-muted">Arrives</dt>
+          <dd>Usually in minutes</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+          <dt className="text-muted">Transfer fee</dt>
+          <dd className="tabular-nums">{quote.quote ? formatNGN(quote.quote.feeNaira) : "—"}</dd>
+        </div>
         <div className="flex items-baseline justify-between gap-3 px-3.5 py-3" aria-live="polite">
-          <dt className="text-muted">Arrives as</dt>
+          <dt className="text-muted">You get</dt>
           <dd className="text-subhead font-semibold tabular-nums">
             {quote.state === "ready" && quote.quote ? (
               formatNGN(quote.quote.naira)
@@ -371,7 +379,7 @@ function Summary({ to, quote }: { to: string; quote: QuoteState }) {
         {quote.updated ? (
           <span className="font-medium text-foreground">Rate updated. </span>
         ) : null}
-        {quote.quote ? `Includes the ${formatNGN(quote.quote.feeNaira)} transfer fee. ` : ""}Exact naira is fixed when you press Withdraw.
+        Exact naira is fixed when you press Withdraw.
       </p>
     </div>
   );
@@ -414,7 +422,7 @@ function DetailsPanel({ checking }: { checking: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-body leading-[1.375rem] text-muted">
-        A quick check with our ID partner: your BVN, NIN and a selfie. You only do this once.
+        Our ID partner checks your BVN, NIN and a selfie, once.
       </p>
       <p className="flex min-h-6 items-center gap-2 text-small text-muted" aria-live="polite">
         {checking && (
@@ -499,6 +507,7 @@ function BankPanel({
         />
         {/* The bank's name for the account, or why it can't be used. Space kept so nothing jumps. */}
         <div className="min-h-6" aria-live="polite">
+          {!complete && <p className="text-caption text-muted">Use an account in your name.</p>}
           {complete && !name && (
             <p className="flex items-center gap-2 text-small text-muted">
               <Spinner className="size-4 animate-spin" /> Checking…

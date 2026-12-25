@@ -47,7 +47,7 @@ export default function Loading() {
             </div>
           </PinnedToolbar>
           <FeaturedCarousel campaigns={PLACEHOLDER_FOR_YOU} />
-          <ScrollRail title="Beginner friendly" subtitle="Paid before 2,000 views, reviewed fast">
+          <ScrollRail title="Beginner friendly">
             {PLACEHOLDER_FOR_YOU.map((c) => (
               <CampaignCard key={c.id} campaign={c} />
             ))}

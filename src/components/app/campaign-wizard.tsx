@@ -229,7 +229,7 @@ function Wizard({
 
   function saveAndExit() {
     if (!isEmptyDraft(draft)) storeDraft(draftId, { draft, step, updatedAt: new Date().toISOString() });
-    toast.success("Draft saved", { description: "It's under Campaigns, in Draft." });
+    toast.success("Draft saved");
     router.push("/b/campaigns?show=draft");
   }
 
@@ -315,7 +315,7 @@ function Wizard({
         >
           {!canStore && (
             <Notice tone="warning" title="This draft won't be saved on this device">
-              Your browser is blocking storage. Finish in one go, or allow storage and reload.
+              Allow storage in your browser and reload.
             </Notice>
           )}
           {isEmptyDraft(draft) && other && (
@@ -531,7 +531,7 @@ function BriefStep({ draft, set, errors }: StepProps) {
           </FormField>
         )}
         {required.includes("logoUrl") && (
-          <FormField label="Your logo" htmlFor={id("logoUrl")} help="A Drive or Dropbox link to the file." error={errors.logoUrl}>
+          <FormField label="Your logo" htmlFor={id("logoUrl")} error={errors.logoUrl}>
             <Input
               id={id("logoUrl")}
               inputMode="url"
@@ -551,7 +551,6 @@ function BriefStep({ draft, set, errors }: StepProps) {
           htmlFor={id("rules")}
           hint={`${lines(draft.rules).length}/${RULES_MAX}`}
           error={errors.rules}
-          help="You check these when you review."
         >
           <Textarea
             id={id("rules")}
@@ -699,7 +698,7 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             label="Min payout"
             htmlFor={id("minPayout")}
             error={errors.minPayout}
-            help={minViews === null ? "$1 to $20. Higher means fewer creators." : `About ${formatCompact(minViews)} views`}
+            help={minViews === null ? "$1 to $20" : `About ${formatCompact(minViews)} views`}
           >
             <MoneyInput field="minPayout" draft={draft} set={set} errors={errors} placeholder="5" />
           </FormField>
@@ -707,17 +706,17 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
             label="Max payout"
             htmlFor={id("maxPerClip")}
             error={errors.maxPerClip}
-            help={capViews !== null ? `About ${formatCompact(capViews)} views` : "Most one clip earns."}
+            help={capViews !== null ? `About ${formatCompact(capViews)} views` : "Per clip"}
           >
             <MoneyInput field="maxPerClip" draft={draft} set={set} errors={errors} placeholder="100" />
           </FormField>
         </div>
         {creatorCap ? (
           <FormField
-            label="Most one creator earns"
+            label="Max per creator"
             info={
-              <InfoTip label="Most one creator earns">
-                A creator&apos;s cap across all their clips. Spreads the budget wider.
+              <InfoTip label="Max per creator">
+                Across all their clips.
               </InfoTip>
             }
             htmlFor={id("maxPerCreator")} hint="Optional" error={errors.maxPerCreator}>
@@ -752,10 +751,10 @@ function EarnStep({ draft, set, errors, today }: StepProps & { today: string }) 
 
       <Section>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Starts" htmlFor={id("startDate")} hint="Optional" error={errors.startDate} help="Empty: when it's funded.">
+          <FormField label="Starts" htmlFor={id("startDate")} hint="Optional" error={errors.startDate} help="Empty: when funded">
             <Input id={id("startDate")} type="date" min={today} value={draft.startDate} onChange={(e) => set("startDate")(e.target.value)} className={fieldClass} {...invalid(errors, "startDate")} />
           </FormField>
-          <FormField label="Ends" htmlFor={id("endDate")} hint="Optional" error={errors.endDate} help="Empty: when the budget runs out.">
+          <FormField label="Ends" htmlFor={id("endDate")} hint="Optional" error={errors.endDate} help="Empty: when the budget ends">
             <Input
               id={id("endDate")}
               type="date"
@@ -778,31 +777,34 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
   const t = draftTerms(draft);
   const links = filledLinks(draft.sourceLinks).length;
   const refs = filledLinks(draft.referenceLinks).length;
+  const money = (cents: number | null) => (cents === null ? "—" : formatUSD(cents));
   const rows: { label: string; value: string; step: DraftStep }[] = [
-    { label: "Creators make", value: [typesLabel(draft.types), draft.category].filter(Boolean).join(" · "), step: "basics" },
-    { label: "Thumbnail", value: draft.thumbnail ? "Added" : "None, colours instead", step: "basics" },
+    { label: "Types", value: typesLabel(draft.types) || "—", step: "basics" },
+    { label: "Category", value: draft.category || "—", step: "basics" },
+    { label: "Thumbnail", value: draft.thumbnail ? "Added" : "—", step: "basics" },
     { label: "Brief", value: draft.brief.trim() || "—", step: "brief" },
     ...requiredFields(draft).map((f) => ({
       label: REQUIRED_LABEL[f],
       value: f === "sourceLinks" ? `${links} link${links === 1 ? "" : "s"}` : draft[f].trim() || "—",
       step: "brief" as const,
     })),
-    { label: "Reference links", value: `${refs} link${refs === 1 ? "" : "s"}`, step: "brief" },
-    { label: "Rules", value: [`${lines(draft.rules).length} rule${lines(draft.rules).length === 1 ? "" : "s"}`, draft.tags.length > 0 && draft.tags.join(" "), draft.linkInBio && "link in bio"].filter(Boolean).join(" · "), step: "brief" },
-    {
-      label: "Rate",
-      value: [t.rateCents === null ? "—" : formatRate(t.rateCents), t.minPayoutCents !== null && t.minPayoutCents > 0 && `from ${formatUSD(t.minPayoutCents)}`, t.maxPerClipCents !== null && `up to ${formatUSD(t.maxPerClipCents)} a clip`, t.maxPosts !== null && `${t.maxPosts} post${t.maxPosts === 1 ? "" : "s"} each`]
-        .filter(Boolean)
-        .join(" · "),
-      step: "earn",
-    },
-    { label: "Runs", value: `${draft.startDate || "From funding"} until ${draft.endDate || "the budget runs out"}`, step: "earn" },
+    { label: "Reference links", value: refs > 0 ? `${refs} link${refs === 1 ? "" : "s"}` : "—", step: "brief" },
+    { label: "Rules", value: String(lines(draft.rules).length), step: "brief" },
+    { label: "Tags", value: draft.tags.join(" ") || "—", step: "brief" },
+    { label: "Link in bio", value: draft.linkInBio ? "Yes" : "No", step: "brief" },
+    { label: "Rate per 1K views", value: money(t.rateCents), step: "earn" },
+    { label: "Min payout", value: money(t.minPayoutCents), step: "earn" },
+    { label: "Max payout", value: money(t.maxPerClipCents), step: "earn" },
+    { label: "Max per creator", value: draft.maxPerCreator.trim() ? money(t.maxPerCreatorCents) : "—", step: "earn" },
+    { label: "Max posts per creator", value: t.maxPosts === null ? "No limit" : String(t.maxPosts), step: "earn" },
+    { label: "Starts", value: draft.startDate || "When funded", step: "earn" },
+    { label: "Ends", value: draft.endDate || "When the budget ends", step: "earn" },
   ];
 
   return (
     <div className="grid grid-cols-1 gap-6 @3xl/wizard:grid-cols-[340px_minmax(0,1fr)] @3xl/wizard:gap-8">
       <div className="flex flex-col gap-2.5">
-        <span className="text-small text-muted">How creators see it on Discover</span>
+        <span className="text-small text-muted">Preview</span>
         {/* A picture of the card: inert, so it can't be opened from here. */}
         <div inert>
           <CampaignCard campaign={previewCampaign(draft, brand, new Date())} noBudget />
@@ -822,7 +824,6 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
             </div>
           ))}
         </dl>
-        <p className="text-small text-muted">You choose the budget next, at Fund.</p>
       </div>
     </div>
   );
@@ -896,7 +897,6 @@ function MissingDraft() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-3 px-4 text-center">
       <h1 className="text-section font-semibold">That draft isn&apos;t on this device</h1>
-      <p className="max-w-sm text-small text-muted">Drafts are kept on the device they were started on, for now.</p>
       <div className="flex gap-2.5 pt-2">
         <Button asChild variant="secondary">
           <Link href="/b/campaigns">Campaigns</Link>

@@ -120,8 +120,7 @@ export function BrandCampaignsView({ campaigns: server, pending, brand }: { camp
         <div className="rounded-card bg-surface">
           <EmptyState
             icon={<Megaphone />}
-            title={query ? "No campaigns match" : filter === "draft" ? "No drafts" : filter === "pending" ? "Nothing waiting for payment" : "No campaigns here yet"}
-            description={query ? "Try another name." : "Create a campaign, fund it, and creators can start posting for you."}
+            title={query ? "No campaigns match" : filter === "draft" ? "No drafts" : filter === "pending" ? "Nothing waiting for payment" : "No campaigns yet"}
             action={
               <Button variant="brand" asChild>
                 <Link href="/b/campaigns/new">
