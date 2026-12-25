@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandCostCents, brandFeeCents, budgetPartsWithFee, changeShare, effectiveCpmCents, freeViews, listCostCents, MIN_CAMPAIGN_BUDGET_CENTS, paidViews, processingEstimateCents, runwayDays, savedShare } from "./brand-math";
+import { brandCostCents, brandFeeCents, budgetPartsWithFee, changeShare, effectiveCpmCents, freeViews, listCostCents, MIN_CAMPAIGN_BUDGET_CENTS, paidViews, processingEstimateCents, runsOutFirst, runwayDays, savedShare } from "./brand-math";
 
 describe("brand money", () => {
   it("estimates the gateway's processing fee on the whole charge", () => {
@@ -55,5 +55,18 @@ describe("brand money", () => {
     expect(b.paidOutCents + b.owedCents).toBe(brandCostCents(98_423 + 48_477)); // equals Spent: $1,615.90
     expect(b.paidOutCents + b.owedCents + b.waitingCents + b.leftCents).toBe(b.totalCents);
     expect(b.waitingCents).toBe(4_059); // the Spent card's "+$40.59 if you approve"
+  });
+});
+
+describe("runsOutFirst", () => {
+  const row = (id: string, leftCents: number, runwayDays: number | null, paused = false) => ({ id, leftCents, runwayDays, paused });
+
+  it("puts empty campaigns first, then fewest days left, then quiet ones, paused last", () => {
+    const rows = [row("paused", 100, null, true), row("quiet", 5_000, null), row("month", 300_000, 30), row("days", 5_000, 3), row("empty", 0, 0)];
+    expect(runsOutFirst(rows).map((r) => r.id)).toEqual(["empty", "days", "month", "quiet", "paused"]);
+  });
+
+  it("breaks a tie by the least money left", () => {
+    expect(runsOutFirst([row("more", 900, 2), row("less", 400, 2)]).map((r) => r.id)).toEqual(["less", "more"]);
   });
 });

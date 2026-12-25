@@ -96,6 +96,15 @@ export function runwayDays(leftCents: number, lastSevenDaysSpentCents: number): 
   return Math.floor(leftCents / (lastSevenDaysSpentCents / 7));
 }
 
+/**
+ * Campaigns in the order their money runs out: already empty first, then fewest days left, then ones
+ * with no spending this week (least money first). Paused ones spend nothing, so they come last.
+ */
+export function runsOutFirst<T extends { leftCents: number; runwayDays: number | null; paused: boolean }>(rows: T[]): T[] {
+  const days = (r: T) => (r.leftCents === 0 ? -1 : (r.runwayDays ?? Number.MAX_SAFE_INTEGER));
+  return [...rows].sort((a, b) => Number(a.paused) - Number(b.paused) || days(a) - days(b) || a.leftCents - b.leftCents);
+}
+
 /** Change from the previous period as a share (0.18 = +18%). Null when there's nothing to compare. */
 export function changeShare(current: number, previous: number): number | null {
   return previous > 0 ? current / previous - 1 : null;

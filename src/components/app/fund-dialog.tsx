@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { FundCheckout, type FundCampaign, type FundStatus } from "@/components/app/fund-checkout";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { sampleBrandCampaigns } from "@/lib/sample-brand";
+import { HOME_SAMPLES, homeSample, type HomeSample } from "@/lib/sample-brand";
 
 // Fund as a centred popup with a blurred backdrop, on phones and desktop alike (design review
 // 1C/7A: consistency first). It opens over whatever page you're on when the address has ?fund=:
@@ -14,8 +14,8 @@ import { sampleBrandCampaigns } from "@/lib/sample-brand";
 
 const DEMOS = ["failed", "pending", "paid"] as const;
 
-function sampleFund(id: string): { campaign: FundCampaign; mode: "fund" | "add"; demo?: FundStatus } | null {
-  const found = sampleBrandCampaigns.find((c) => c.campaign.id === id);
+function sampleFund(id: string, home: HomeSample | null): { campaign: FundCampaign; mode: "fund" | "add"; demo?: FundStatus } | null {
+  const found = homeSample(home).campaigns.find((c) => c.campaign.id === id);
   if (!found || found.status === "ended") return null;
   const c = found.campaign;
   return {
@@ -28,15 +28,16 @@ function sampleFund(id: string): { campaign: FundCampaign; mode: "fund" | "add";
 export function FundDialog() {
   const router = useRouter();
   const pathname = usePathname();
-  const [{ fund, draft, demo }, set] = useQueryStates({
+  const [{ fund, draft, demo, sample: home }, set] = useQueryStates({
     fund: parseAsString,
     draft: parseAsString,
     demo: parseAsStringLiteral(DEMOS),
+    sample: parseAsStringLiteral(HOME_SAMPLES),
   });
   if (!fund) return null;
 
   const fromWizard = fund === "new";
-  const sample = fromWizard ? null : sampleFund(fund);
+  const sample = fromWizard ? null : sampleFund(fund, home);
   // Close without paying: drop the popup from the address, keep everything else as it was.
   const close = () => void set({ fund: null, demo: null }, { history: "replace" });
   // After paying: a wizard draft is now a campaign, so leave the wizard for Campaigns.

@@ -9,16 +9,15 @@ import { AnalyticsActions } from "@/components/app/analytics-actions";
 import { HeaderAction } from "@/components/app/header-action";
 import { FILTER_GAP, PageHeader } from "@/components/app/page-header";
 import { ClipDetailPanel } from "@/components/app/analytics-clip-panel";
+import { CampaignPicker } from "@/components/app/campaign-picker";
 import { DateRangePicker, dayMonth } from "@/components/app/date-range-picker";
 import { EmptyState } from "@/components/app/empty-state";
 import { UserAvatar } from "@/components/app/user-avatar";
-import { Analytics, Banknote, Check, Clapperboard, ChevronDown, Eye, Heart, Megaphone, Percent, TrendDown, TrendUp } from "@/components/icons";
+import { Analytics, Banknote, Clapperboard, Eye, Heart, Percent, TrendDown, TrendUp } from "@/components/icons";
 import { AreaChart } from "@/components/goodui/area-chart";
 import { DonutChart } from "@/components/goodui/donut-chart";
 import { COMPACT, DOLLARS, StatPair, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -266,7 +265,7 @@ export function AnalyticsFilterBar({
 }) {
   return (
     <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 @4xl/page-header:justify-end @4xl/page-header:pb-0 [&::-webkit-scrollbar]:hidden">
-      <CampaignPicker data={data} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
+      <CampaignPicker campaigns={data.campaigns.map((c) => ({ id: c.id, title: c.title, aside: c.status === "ended" ? "Ended" : undefined }))} value={filters.campaign} onChange={(campaign) => setFilters({ campaign: campaign === "all" ? null : campaign })} />
       <Tabs value={filters.paid} onValueChange={(paid) => setFilters({ paid: paid === "paid" ? null : (paid as "pending") })}>
         <TabsList variant="segmented" aria-label="Which clips count">
           <TabsTrigger value="paid">Paid</TabsTrigger>
@@ -428,47 +427,6 @@ function DeltaLine({ share, text, neutral, lowerIsBetter, onDark }: Delta & { on
       {Math.abs(share * 100).toFixed(Math.abs(share) < 0.1 ? 1 : 0)}%
       {text && <span className="font-normal text-muted">{text}</span>}
     </span>
-  );
-}
-
-function CampaignPicker({ data, value, onChange }: { data: AnalyticsPageData; value: string; onChange: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const current = data.campaigns.find((c) => c.id === value);
-  const pickItem = (id: string) => {
-    onChange(id);
-    setOpen(false);
-  };
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="max-w-64 shrink-0">
-          <Megaphone />
-          <span className="truncate">{current?.title ?? "All campaigns"}</span>
-          <ChevronDown className="size-3.5 text-muted" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-0">
-        <Command>
-          {data.campaigns.length > 8 && <CommandInput placeholder="Search campaigns" />}
-          <CommandList>
-            <CommandEmpty>No campaign found.</CommandEmpty>
-            <CommandGroup>
-              <CommandItem value="all campaigns" onSelect={() => pickItem("all")}>
-                <span className="flex-1">All campaigns</span>
-                {!current && <Check className="size-4" />}
-              </CommandItem>
-              {data.campaigns.map((c) => (
-                <CommandItem key={c.id} value={c.title} onSelect={() => pickItem(c.id)}>
-                  <span className="flex-1 truncate">{c.title}</span>
-                  {c.status === "ended" && <span className="text-caption text-muted">Ended</span>}
-                  {current?.id === c.id && <Check className="size-4" />}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
   );
 }
 

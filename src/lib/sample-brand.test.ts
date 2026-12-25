@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyticsSummary } from "@/lib/brand-analytics";
 import { brandCostCents } from "@/lib/brand-math";
 import { dayKey } from "@/lib/date-range";
-import { brandPerformance, liveBudgets, previousPerformance, reviewClips, reviewDeadlines, reviewSeries, sampleAnalyticsCampaigns, sampleAnalyticsClips, sampleBrandCampaigns, samplePendingReviews, sampleReviewHistory, waitingForReview } from "@/lib/sample-brand";
+import { brandPerformance, homeSample, liveBudgets, previousPerformance, reviewClips, reviewDeadlines, reviewSeries, sampleAnalyticsCampaigns, sampleAnalyticsClips, sampleBrandCampaigns, samplePendingReviews, sampleReviewHistory, waitingForReview } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
 
 describe("brand performance sample", () => {
@@ -30,6 +30,25 @@ describe("brand performance sample", () => {
     expect(b.paidOutCents + b.owedCents + b.waitingCents + b.leftCents).toBe(b.budgetCents);
     expect(b.runwayDays).toBeGreaterThan(0);
     expect(waitingForReview().views).toBe(38_950);
+  });
+});
+
+describe("budgets per campaign", () => {
+  const budgetsFor = (kind: Parameters<typeof homeSample>[0]) => {
+    const { campaigns, clips } = homeSample(kind);
+    return liveBudgets(undefined, campaigns, clips);
+  };
+
+  it("opens on the campaign running out soonest, and the campaigns add up to the total", () => {
+    const b = budgetsFor("two");
+    expect(b.campaigns.map((c) => c.id)).toEqual(["studio-nine-s5", "studio-nine-s4"]);
+    expect(b.campaigns.reduce((s, c) => s + c.leftCents, 0)).toBe(b.leftCents);
+  });
+
+  it("names the next step when nothing is running", () => {
+    expect(budgetsFor("payment")).toMatchObject({ campaigns: [], next: { status: "awaiting_payment" } });
+    expect(budgetsFor("draft").next?.status).toBe("draft");
+    expect(budgetsFor("none").next).toBeNull();
   });
 });
 

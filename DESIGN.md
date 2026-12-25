@@ -197,7 +197,7 @@ trend line under a number only where the page has no big chart (brand Home).
 **Brand Home** answers "is my spend working, and what needs me?" and fits on about one screen, with no
 big chart (user, 2026-12-16). A Performance strip (Views, Spend, eCPM, Free views: value, change, small
 trend line in the metric colour), then Needs attention (2 × 2 counts linking to their lists, zero muted)
-beside a compact Budget, Top clips (four 3:4 covers with views) beside Top clippers, and Insights full
+beside a compact Budget (one campaign at a time, the one running out soonest first, with a picker), Top clips (four 3:4 covers with views) beside Top clippers, and Insights full
 width. Cards in a row carry equal weight. The full picture lives in Analytics ("See analytics" keeps the range).
 
 ## 6c. Loading

@@ -3,8 +3,8 @@
 import { FILTER_GAP } from "@/components/app/page-header";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import Link from "next/link";
+import { BudgetCard } from "@/components/app/budget-card";
 import { HeaderAction } from "@/components/app/header-action";
-import { InfoLabel } from "@/components/app/info-tip";
 import { LoadingAvatar, LoadingButton, LoadingImage, LoadingText } from "@/components/app/loadable";
 import { COMPACT, DOLLARS, StatTile, StatTiles } from "@/components/app/stat-tile";
 import { HomeCard, NeedsAttention } from "@/components/app/needs-attention";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQueryHref } from "@/hooks/use-query-href";
 import { changeShare } from "@/lib/brand-math";
-import { formatCompact, formatUSD, formatUSDCompact } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 import type { BrandPerformance as Perf, LiveBudgets, PerformanceRange, PreviousPerformance } from "@/lib/sample-brand";
 import { cn } from "@/lib/utils";
 import { clipCoverStyle } from "@/lib/clip-cover";
@@ -112,13 +112,7 @@ export function BrandDashboard({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <BrandNeeds a={attention} />
-        <HomeCard icon={<Wallet />} title="Budget">
-          {budgets.budgetCents > 0 ? (
-            <Budget b={budgets} />
-          ) : (
-            <CardEmpty icon={<Wallet />} title="No live budget" />
-          )}
-        </HomeCard>
+        <BudgetCard budgets={budgets} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -206,47 +200,6 @@ function BrandNeeds({ a }: { a: Attention }) {
         { label: "Payments due", n: a.paymentsDue, href: "/b/billing", info: "These go live when your transfer lands." },
       ]}
     />
-  );
-}
-
-/** Money left across live campaigns, how much is used, how long it lasts, and Add budget (money: yellow). */
-function Budget({ b }: { b: LiveBudgets }) {
-  const withQuery = useQueryHref();
-  const used = b.budgetCents > 0 ? (b.budgetCents - b.leftCents) / b.budgetCents : 0;
-  return (
-    <div className="flex flex-1 flex-col justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <LoadingText className="text-small text-muted">
-          <InfoLabel label="Left to spend">Live campaigns, our 10% fee included. Clips waiting for review are already taken off.</InfoLabel>
-        </LoadingText>
-        <div className="flex items-baseline justify-between gap-3">
-          <LoadingText className="text-page leading-none font-semibold tabular-nums">{formatUSD(b.leftCents)}</LoadingText>
-          <LoadingText className="text-small text-muted tabular-nums">
-            <span className="font-medium text-foreground">{formatUSDCompact(b.budgetCents - b.leftCents)}</span> / {formatUSDCompact(b.budgetCents)}
-          </LoadingText>
-        </div>
-      </div>
-      <LoadingImage className="rounded-full">
-        <div className="h-2 overflow-hidden rounded-full bg-default" role="img" aria-label={`${Math.round(used * 100)}% used`}>
-          <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(2, used * 100)}%` }} />
-        </div>
-      </LoadingImage>
-      <div className="flex items-center justify-between gap-3">
-        <LoadingText className="text-small text-muted">
-          <InfoLabel label={b.runwayDays === null ? "No spending this week" : `Lasts about ${b.runwayDays} days`}>
-            At this week&apos;s pace.
-          </InfoLabel>
-        </LoadingText>
-        <LoadingButton>
-          <Button variant="brand" size="sm" asChild>
-            <Link href={withQuery(b.addBudgetHref)}>
-              <Plus />
-              Add budget
-            </Link>
-          </Button>
-        </LoadingButton>
-      </div>
-    </div>
   );
 }
 

@@ -38,7 +38,7 @@ export const PLACEHOLDER_PERF: BrandPerformance = {
 };
 
 /** Brand Home's budget card. */
-export const PLACEHOLDER_BUDGETS: LiveBudgets = { budgetCents: 400_000, paidOutCents: 108_265, owedCents: 53_325, waitingCents: 6_237, leftCents: 272_173, runwayDays: 24, addBudgetHref: "/b/campaigns" };
+export const PLACEHOLDER_BUDGETS: LiveBudgets = { budgetCents: 400_000, paidOutCents: 108_265, owedCents: 53_325, waitingCents: 6_237, leftCents: 272_173, runwayDays: 24, next: null, campaigns: [{ id: "p", title: "Clip the Founders Podcast", paused: false, budgetCents: 400_000, spentCents: 161_590, waitingCents: 6_237, leftCents: 272_173, runwayDays: 24 }] };
 
 export const PLACEHOLDER_PREVIOUS: PreviousPerformance = { views: 205_000, spentCents: 100_000, costPer1kCents: 150, freeViews: 100_000 };
 

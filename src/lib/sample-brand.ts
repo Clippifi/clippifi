@@ -2,7 +2,7 @@
 // Studio Nine's live campaign is the same one creators see on Discover, so both sides agree.
 
 import { type AnalyticsCampaign, type AnalyticsClip, analyticsSummary, budgetPace, type ClipOutcome, type ClipRead, daysFromReads } from "@/lib/brand-analytics";
-import { brandCostCents, savedShare } from "@/lib/brand-math";
+import { brandCostCents, savedShare, runsOutFirst } from "@/lib/brand-math";
 import { estimateClipEarnings } from "@/lib/campaign-math";
 import type { AnalyticsInput } from "@/lib/analytics-data";
 import { comparisonRange, dayKey, resolveRange } from "@/lib/date-range";
@@ -453,28 +453,58 @@ export function waitingForReview(now = SAMPLE_NOW) {
 }
 
 /**
- * Live campaigns' budgets right now: paid out, owed to creators (approved, not yet paid out),
- * held for clips waiting for review, and left, plus how long what's left lasts at this week's pace.
+ * Budgets right now, per running campaign (live or paused, the one running out soonest first) and in
+ * total: paid out, owed to creators (approved, not yet paid out), held for clips waiting for review,
+ * and left, plus how long what's left lasts at this week's pace. `next` is what to show with nothing
+ * running: a payment on its way, else a draft, else nothing.
  */
-export function liveBudgets(now = SAMPLE_NOW) {
-  const lives = sampleBrandCampaigns.filter((c) => c.status === "live" || c.status === "paused");
-  const budgetCents = lives.reduce((s, c) => s + c.campaign.budgetCents, 0);
-  const spent = lives.reduce((s, c) => s + c.campaign.spentCents, 0);
-  const paidOutCents = Math.round(spent * 0.67); // SAMPLE: two-thirds already settled and paid
-  const waitingCents = waitingForReview(now).earnedCents;
-  const leftCents = Math.max(0, budgetCents - spent - waitingCents);
-  const pace = budgetPace(sampleAnalyticsClips, lives.map((c) => c.campaign.id), leftCents, dayKey(now));
+export function liveBudgets(now = SAMPLE_NOW, all = sampleBrandCampaigns, clips = sampleAnalyticsClips) {
+  const today = dayKey(now);
+  const lives = all.filter((c) => c.status === "live" || c.status === "paused");
+  const campaigns = runsOutFirst(
+    lives.map(({ campaign: c, status }) => {
+      const waitingCents = samplePendingReviews
+        .filter((r) => r.campaignId === c.id)
+        .reduce((s, r) => s + estimateClipEarnings(r.views, c.rates.tiktok!), 0);
+      const leftCents = Math.max(0, c.budgetCents - c.spentCents - waitingCents);
+      return { id: c.id, title: c.title, paused: status === "paused", budgetCents: c.budgetCents, spentCents: c.spentCents, waitingCents, leftCents, runwayDays: budgetPace(clips, [c.id], leftCents, today).runwayDays };
+    }),
+  );
+  const sum = (key: "budgetCents" | "spentCents" | "waitingCents" | "leftCents") => campaigns.reduce((s, c) => s + c[key], 0);
+  const paidOutCents = Math.round(sum("spentCents") * 0.67); // SAMPLE: two-thirds already settled and paid
   return {
-    budgetCents,
+    campaigns,
+    budgetCents: sum("budgetCents"),
     paidOutCents,
-    owedCents: spent - paidOutCents,
-    waitingCents,
-    leftCents,
-    runwayDays: pace.runwayDays,
-    addBudgetHref: lives.length === 1 ? `?fund=${lives[0].campaign.id}` : "/b/campaigns",
+    owedCents: sum("spentCents") - paidOutCents,
+    waitingCents: sum("waitingCents"),
+    leftCents: sum("leftCents"),
+    runwayDays: budgetPace(clips, lives.map((c) => c.campaign.id), sum("leftCents"), today).runwayDays,
+    next: all.find((c) => c.status === "awaiting_payment") ?? all.find((c) => c.status === "draft") ?? null,
   };
 }
 export type LiveBudgets = ReturnType<typeof liveBudgets>;
+
+/** SAMPLE: /b?sample=… shows brand Home's Budget in its other states until real campaigns exist (E2). */
+export const HOME_SAMPLES = ["two", "paused", "payment", "draft", "none"] as const;
+export type HomeSample = (typeof HOME_SAMPLES)[number];
+export function homeSample(kind: HomeSample | null): { campaigns: BrandCampaign[]; clips: typeof sampleAnalyticsClips } {
+  const clips = sampleAnalyticsClips;
+  const only = (...status: BrandCampaignStatus[]) => sampleBrandCampaigns.filter((c) => status.includes(c.status));
+  if (kind === "two") {
+    // Season 5 running too, nearly spent, on some of season 4's clips.
+    const second: BrandCampaign = { campaign: { ...draft, budgetCents: 100_000, spentCents: 88_000, creators: 14 }, status: "live", clips: 31, views: 586_000 };
+    return {
+      campaigns: [...sampleBrandCampaigns.filter((c) => c.campaign.id !== draft.id), second],
+      clips: [...clips, ...clips.filter((c, i) => c.campaignId === live.id && i % 4 === 0).map((c) => ({ ...c, id: `${c.id}-s5`, campaignId: draft.id }))],
+    };
+  }
+  if (kind === "paused") return { campaigns: sampleBrandCampaigns.map((c) => (c.status === "live" ? { ...c, status: "paused" as const } : c)), clips };
+  if (kind === "payment") return { campaigns: only("awaiting_payment", "draft", "ended"), clips };
+  if (kind === "draft") return { campaigns: only("draft", "ended"), clips };
+  if (kind === "none") return { campaigns: only("ended"), clips };
+  return { campaigns: sampleBrandCampaigns, clips };
+}
 
 // ── Review (brand) ─────────────────────────────────────────────────────────────────────
 // SAMPLE: what /b/submissions shows: waiting clips and past decisions in one shape, so Pending,
