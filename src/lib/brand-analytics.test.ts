@@ -151,7 +151,8 @@ describe("comparison and pace", () => {
   });
 });
 
-describe("speed", () => {
+// Timing depends on how busy the computer is, so GitHub (CI) skips it. Run it locally.
+describe.skipIf(process.env.CI)("speed", () => {
   it("summarises 50 campaigns × 5,000 clips × 90 days in under 200 ms", () => {
     const many: AnalyticsClip[] = Array.from({ length: 5_000 }, (_, i) => {
       const days = Array.from({ length: 90 }, (_, d) => day(`2026-${String(9 + Math.floor(d / 30)).padStart(2, "0")}-${String((d % 30) + 1).padStart(2, "0")}`, 100, 20, 4));
