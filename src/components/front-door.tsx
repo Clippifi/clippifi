@@ -12,7 +12,7 @@ export const DOOR_BUTTON = "h-12 w-full bg-ink text-base text-white hover:bg-ink
 export const DOOR_LINK = "font-medium text-black transition-colors hover:text-black/60 disabled:opacity-50";
 
 // The clip is drawn twice, behind and in front of the paper, so the paper sits inside it.
-const CLIP = "clip-on pointer-events-none absolute -top-11 right-4 h-33 w-[7.5rem] sm:right-6";
+const CLIP = "pointer-events-none absolute -top-11 right-4 h-33 w-[7.5rem] sm:right-6";
 
 /** The pages between the website and the app (sign in, private beta, first name), in the website's design. */
 export function FrontDoor({ children }: { children: ReactNode }) {

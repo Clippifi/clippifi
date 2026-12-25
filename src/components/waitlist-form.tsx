@@ -16,15 +16,27 @@ const ROLES = [
 // "Join the waitlist": creator or brand, email, and (unless compact) an optional name.
 // Used in the landing hero (compact), the landing banner and the private beta page.
 // onBand: centred and recoloured for the landing page's yellow band (a yellow button would vanish there).
-export function WaitlistForm({ defaultEmail = "", compact = false, onBand = false }: { defaultEmail?: string; compact?: boolean; onBand?: boolean }) {
-  const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
+// knownEmail: already on the list from signing in, so only the role and name are asked.
+// onJoined: the page shows its own "You're on the list".
+export function WaitlistForm({ compact = false, onBand = false, knownEmail, onJoined }: { compact?: boolean; onBand?: boolean; knownEmail?: string; onJoined?: (email: string) => void }) {
+  const [state, action, pending] = useActionState<WaitlistState, FormData>(
+    async (prev, form) => {
+      const next = await joinWaitlist(prev, form);
+      if (next.status === "joined") onJoined?.(String(form.get("email")).trim());
+      return next;
+    },
+    { status: "idle" },
+  );
 
-  if (state.status === "joined") {
+  if (state.status === "joined" && !onJoined) {
     return (
-      <p role="status" className={cn("flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white", onBand && "justify-center text-base text-black")}>
-        <CheckCircle className="size-5 shrink-0 text-green-600" />
-        You&apos;re on the list. We&apos;ll email you when your invite is ready.
-      </p>
+      <div role="status" data-joined className={cn("flex flex-col gap-1 text-slate-900 dark:text-white", onBand && "items-center text-center text-black")}>
+        <p className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <CheckCircle className="size-6 shrink-0 text-green-600" />
+          You&apos;re on the list
+        </p>
+        <p className="text-base opacity-70">We&apos;ll email you when your invite is ready.</p>
+      </div>
     );
   }
 
@@ -44,21 +56,24 @@ export function WaitlistForm({ defaultEmail = "", compact = false, onBand = fals
       </fieldset>
       <div className={cn("flex flex-col gap-2.5", (compact || !onBand) && "sm:flex-row")}>
         {!compact && (
-          <Input name="name" autoComplete="name" placeholder="Your name (optional)" aria-label="Your name" maxLength={80} className={onBand ? DOOR_FIELD : "h-11 sm:max-w-48"} />
+          <Input name="name" autoComplete="name" placeholder={knownEmail === undefined ? "Your name (optional)" : "Your name"} aria-label="Your name" maxLength={80} className={onBand ? DOOR_FIELD : "h-11 sm:max-w-48"} />
         )}
-        <Input
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          aria-label="Email"
-          required
-          defaultValue={defaultEmail}
-          className={cn("h-11 w-full", (compact || !onBand) && "sm:flex-1", onBand && DOOR_FIELD)}
-        />
-        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending} className={cn("h-11 shrink-0 px-6", onBand && "h-12 bg-ink text-base text-white hover:bg-ink/90", onBand && (compact ? "max-sm:self-center" : "w-full"))}>
+        {knownEmail === undefined ? (
+          <Input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-label="Email"
+            required
+            className={cn("h-11 w-full", (compact || !onBand) && "sm:flex-1", onBand && DOOR_FIELD)}
+          />
+        ) : (
+          <input type="hidden" name="email" value={knownEmail} />
+        )}
+        <Button type="submit" variant={onBand ? "default" : "brand"} disabled={pending || state.status === "joined"} className={cn("h-11 shrink-0 px-6", onBand && "h-12 bg-ink text-base text-white hover:bg-ink/90", onBand && (compact ? "max-sm:self-center" : "w-full"))}>
           {pending && <Spinner className="animate-spin" />}
-          Join the waitlist
+          {knownEmail === undefined ? "Join the waitlist" : "Save"}
         </Button>
       </div>
       {/* Hidden from people; bots fill it in. */}

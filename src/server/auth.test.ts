@@ -17,7 +17,7 @@ vi.mock("@/server/db", () => ({
 vi.mock("@/server/email", () => ({ sendEmail: mocks.sendEmail }));
 
 const { auth } = await import("@/server/auth");
-const { betaAllowlist, rateLimit, user } = await import("@/server/db/schema");
+const { betaAllowlist, rateLimit, user, waitlist } = await import("@/server/db/schema");
 
 const EMAIL = "ada@x.test";
 const post = (path: string, body: object) =>
@@ -67,6 +67,16 @@ describe("sign-in codes", { timeout: 60_000 }, () => {
       expect(mocks.sendEmail).not.toHaveBeenCalled();
     },
   );
+
+  // Google sign-ups reach this step with an email Google has confirmed.
+  it("puts someone without an invite on the waitlist instead of making an account", async () => {
+    const { internalAdapter } = await auth.$context;
+    await expect(
+      internalAdapter.createUser({ email: "new@x.test", name: "New Person", emailVerified: true }, { method: "oauth" } as never),
+    ).rejects.toMatchObject({ body: { code: "WAITLISTED" } });
+    expect(await db.select().from(waitlist)).toMatchObject([{ email: "new@x.test", name: "New Person", status: "waiting" }]);
+    expect(await db.select().from(user)).toHaveLength(1);
+  });
 
   it("emails sign-in codes only", async () => {
     vi.setSystemTime(new Date("2026-12-25T18:00:00Z"));

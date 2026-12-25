@@ -608,17 +608,3 @@ html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contente
     --ink: 74%;
   }
 }
-
-/* The paperclip slides down onto the card when a sign-in page opens. */
-@utility clip-on {
-  animation: clip-on 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) 0.25s backwards;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-@keyframes clip-on {
-  from {
-    opacity: 0;
-    transform: translate(3.5rem, -6rem);
-  }
-}
