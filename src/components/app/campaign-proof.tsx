@@ -44,7 +44,7 @@ export function CampaignSection({
 export function TopClips({ clips }: { clips: Proof["topClips"] }) {
   return (
     <CampaignSection title="Top clips" aside="Sample clips">
-      <ul className="no-scrollbar relative -mx-5 flex snap-x gap-2.5 overflow-x-auto scroll-px-5 px-5">
+      <ul className="no-scrollbar relative -mx-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4">
         {clips.map((clip) => {
           const Icon = PLATFORM_ICON[clip.platform];
           return (
