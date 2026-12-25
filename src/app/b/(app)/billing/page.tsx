@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { SAMPLE_NOW } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Billing — Clippifi" };
+export const metadata: Metadata = { title: "Billing" };
 
 // D4.6: money that has left a campaign (credit, pending refunds, withdrawals). SAMPLE until E1/E2.
 export default async function BrandBillingPage() {

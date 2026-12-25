@@ -10,7 +10,7 @@ import { simulateLoading } from "@/server/simulate-loading";
 export async function generateMetadata({ params }: PageProps<"/c/campaigns/[id]">): Promise<Metadata> {
   const { id } = await params;
   const campaign = getSampleCampaign(id);
-  return { title: campaign ? `${campaign.title} — Clippifi` : "Campaign — Clippifi" };
+  return { title: campaign ? `${campaign.title}` : "Campaign" };
 }
 
 export default async function CampaignPage({ params }: PageProps<"/c/campaigns/[id]">) {

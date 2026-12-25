@@ -6,7 +6,7 @@ import { ChevronRight } from "@/components/icons";
 import { NIGERIAN_BANKS, SAMPLE_NOW, SAMPLE_VERIFIED_NAME } from "@/lib/sample-data";
 import { requireSession } from "@/server/session";
 
-export const metadata: Metadata = { title: "Payout account — Clippifi" };
+export const metadata: Metadata = { title: "Payout account" };
 
 export default async function PayoutAccountPage() {
   const { user } = await requireSession();

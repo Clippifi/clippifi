@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SAMPLE_NOW, sampleClips, sampleRounds } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Submissions — Clippifi" };
+export const metadata: Metadata = { title: "Submissions" };
 
 export default async function ClipsPage() {
   await simulateLoading();

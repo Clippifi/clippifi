@@ -6,7 +6,7 @@ import { analyticsSearchParams } from "@/lib/analytics-params";
 import { sampleAnalyticsInput } from "@/lib/sample-brand";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "All clips — Clippifi" };
+export const metadata: Metadata = { title: "All clips" };
 
 // All clips for the Analytics filters in the address (same keys as /b/analytics). SAMPLE until E4.
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {

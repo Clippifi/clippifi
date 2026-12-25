@@ -6,7 +6,7 @@ import { analyticsSearchParams } from "@/lib/analytics-params";
 import { sampleAnalyticsInput } from "@/lib/sample-brand";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Analytics — Clippifi" };
+export const metadata: Metadata = { title: "Analytics" };
 
 // Brand Analytics (docs/designs/brand-analytics.md): what the brand's money bought, sliced the way a
 // marketer wants. The server computes only the slice the address asks for. SAMPLE until E4.

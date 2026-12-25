@@ -9,7 +9,7 @@ import { simulateLoading } from "@/server/simulate-loading";
 
 export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]">): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${brandCampaignPage(id)?.item.campaign.title ?? "Campaign"} — Clippifi` };
+  return { title: `${brandCampaignPage(id)?.item.campaign.title ?? "Campaign"}` };
 }
 
 // D4.4: one campaign from the brand's side. SAMPLE data until the engine (E2).

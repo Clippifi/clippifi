@@ -4,7 +4,7 @@ import { dayIn } from "@/lib/format";
 import { sampleBrand } from "@/lib/sample-brand";
 import { LAUNCH_TIME_ZONE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "New campaign — Clippifi" };
+export const metadata: Metadata = { title: "New campaign" };
 
 // Full screen (the focus frame, like Fund): the wizard brings its own top and bottom bars.
 export default function NewCampaignPage() {

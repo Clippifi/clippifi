@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { SAMPLE_NOW, sampleCampaigns } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Discover — Clippifi" };
+export const metadata: Metadata = { title: "Discover" };
 
 export default async function DiscoverPage() {
   await simulateLoading();

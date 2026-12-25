@@ -4,7 +4,7 @@ import LegalLayout from "@/components/legal/LegalLayout";
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Creator Terms of Service — Clippifi",
+  title: "Creator Terms of Service",
   description: "The terms for creators who post clips and earn on Clippifi.",
 };
 

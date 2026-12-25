@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { sampleBrand, sampleBrandCampaigns, samplePendingReviews } from "@/lib/sample-brand";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Campaigns — Clippifi" };
+export const metadata: Metadata = { title: "Campaigns" };
 
 export default async function BrandCampaignsPage() {
   await simulateLoading();

@@ -14,7 +14,7 @@ import { linkErrorMessage } from "@/lib/link-account";
 import { requireSession } from "@/server/session";
 import { getTikTokAccount, getTikTokOverview, type TikTokVideo } from "@/server/tiktok";
 
-export const metadata: Metadata = { title: "Connections — Clippifi" };
+export const metadata: Metadata = { title: "Connections" };
 
 export default async function ConnectionsPage({ searchParams }: PageProps<"/c/connections">) {
   const { user } = await requireSession();

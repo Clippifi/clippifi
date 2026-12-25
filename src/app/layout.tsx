@@ -5,6 +5,7 @@ import { FocusModality } from "@/components/focus-modality";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Inter variable: every weight in one file, plus the optical-size axis so large
@@ -21,9 +22,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Clippifi — Real views. Real pay.",
-  description:
-    "Brands fund clipping, sound, logo and UGC campaigns and pay only for real views. Creators post, submit the link and get paid for the views we verify.",
+  metadataBase: new URL(SITE_URL),
+  // Pages set only their own name ("Earnings"); shared links reuse the title, description and picture.
+  title: { default: SITE_TITLE, template: "%s · Clippifi" },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: "Clippifi", locale: "en", url: "./" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

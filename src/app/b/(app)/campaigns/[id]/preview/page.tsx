@@ -6,7 +6,7 @@ import { SAMPLE_NOW } from "@/lib/sample-data";
 
 export async function generateMetadata({ params }: PageProps<"/b/campaigns/[id]/preview">): Promise<Metadata> {
   const { id } = await params;
-  return { title: `${brandCampaignPage(id)?.item.campaign.title ?? "Campaign"} (creator view) — Clippifi` };
+  return { title: `${brandCampaignPage(id)?.item.campaign.title ?? "Campaign"} (creator view)` };
 }
 
 // "View as creator": the brand's campaign exactly as creators see it before joining (the same

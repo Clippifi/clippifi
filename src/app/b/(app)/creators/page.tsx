@@ -7,7 +7,7 @@ import { reviewClips, sampleAnalyticsInput } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Creators — Clippifi" };
+export const metadata: Metadata = { title: "Creators" };
 
 // Creators (brand nav): everyone with clips in the brand's campaigns, for the filters in the address
 // (all time by default). SAMPLE until E4: the analytics sample plus Submissions' clips for blocking.

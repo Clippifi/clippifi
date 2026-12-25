@@ -4,7 +4,7 @@ import LegalLayout from "@/components/legal/LegalLayout";
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Refunds & Payouts — Clippifi",
+  title: "Refunds & Payouts",
   description: "How brands pay and get refunds, and how creators earn and withdraw on Clippifi.",
 };
 

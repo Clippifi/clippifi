@@ -9,7 +9,7 @@ import { TikTokIcon } from "@/components/app/platform-icons";
 import { ChevronRight } from "@/components/icons";
 import { requireSession } from "@/server/session";
 
-export const metadata: Metadata = { title: "Settings — Clippifi" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const { user } = await requireSession();

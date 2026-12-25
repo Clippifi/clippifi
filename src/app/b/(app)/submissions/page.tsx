@@ -6,7 +6,7 @@ import { reviewClips, sampleBrandCampaigns } from "@/lib/sample-brand";
 import { SAMPLE_NOW } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Submissions — Clippifi" };
+export const metadata: Metadata = { title: "Submissions" };
 
 // Brand Submissions: the 72-hour decisions on every clip creators submitted (D4.5).
 export default async function BrandReviewPage() {

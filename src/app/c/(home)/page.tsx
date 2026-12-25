@@ -20,7 +20,7 @@ import {
 import { requireSession } from "@/server/session";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Home — Clippifi" };
+export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   await simulateLoading();

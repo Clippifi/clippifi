@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/login-form";
 import { PRIVATE_BETA } from "@/server/access";
 
 export const metadata: Metadata = {
-  title: "Sign in — Clippifi",
+  title: "Sign in",
 };
 
 // Static so it opens instantly; LoginForm sends signed-in visitors to the app.

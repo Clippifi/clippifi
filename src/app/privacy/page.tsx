@@ -4,7 +4,7 @@ import LegalLayout from "@/components/legal/LegalLayout";
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Clippifi",
+  title: "Privacy Policy",
   description: "What Clippifi collects, why, and how you control it.",
 };
 

@@ -8,7 +8,7 @@ import { Bank } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { sampleBrand } from "@/lib/sample-brand";
 
-export const metadata: Metadata = { title: "Brand settings — Clippifi" };
+export const metadata: Metadata = { title: "Brand settings" };
 
 export default function BrandSettingsPage() {
   return (

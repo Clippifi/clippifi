@@ -5,7 +5,7 @@ import { SAMPLE_NOW, sampleCampaigns, sampleRecentVideos } from "@/lib/sample-da
 import { requireSession } from "@/server/session";
 import { getTikTokAccount } from "@/server/tiktok";
 
-export const metadata: Metadata = { title: "Submit a clip — Clippifi" };
+export const metadata: Metadata = { title: "Submit a clip" };
 
 export default async function SubmitPage({ searchParams }: PageProps<"/c/submit">) {
   const { campaign } = await searchParams;

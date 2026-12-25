@@ -17,7 +17,7 @@ import {
 } from "@/lib/sample-data";
 import { simulateLoading } from "@/server/simulate-loading";
 
-export const metadata: Metadata = { title: "Earnings — Clippifi" };
+export const metadata: Metadata = { title: "Earnings" };
 
 export default async function EarningsPage({ searchParams }: PageProps<"/c/earnings">) {
   await simulateLoading();
