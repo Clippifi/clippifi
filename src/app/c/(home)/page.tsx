@@ -56,11 +56,11 @@ export default async function HomePage() {
           </Button>
         }
       >
-        {/* Colours mean something: money yellow, views blue; plain counts stay grey. */}
+        {/* Analytics' four colours: money yellow, views blue, clips grey, and green for the fourth. */}
         <StatTiles>
           <StatTile backdrop={<Wallet />} backdropColor="text-brand-800 dark:text-viz-money" label="Available" value={summary.availableCents / 100} format={DOLLARS} />
           <StatTile backdrop={<Eye />} backdropColor="text-viz-blue" label="Views" value={summary.views} format={COMPACT} />
-          <StatTile backdrop={<Megaphone />} label="Campaigns" value={summary.campaignsJoined} />
+          <StatTile backdrop={<Megaphone />} backdropColor="text-success" label="Campaigns" value={summary.campaignsJoined} />
           <StatTile backdrop={<Clapperboard />} label="Clips" value={summary.clips} />
         </StatTiles>
       </MoneyHero>

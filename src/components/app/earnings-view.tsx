@@ -116,12 +116,12 @@ export function EarningsView({
           </Button>
         }
       >
-        {/* What you earned lately (approved clips): all money, so all money yellow. */}
+        {/* What you earned lately (approved clips), in the same four colours as Analytics' top row. */}
         <StatTiles>
-          <StatTile backdrop={<Timer />} backdropColor={MONEY} label="Today" value={earnedIn("today") / 100} format={DOLLARS} />
+          <StatTile backdrop={<Timer />} backdropColor="text-viz-blue" label="Today" value={earnedIn("today") / 100} format={DOLLARS} />
           <StatTile backdrop={<Calendar />} backdropColor={MONEY} label="This week" value={earnedIn("7d") / 100} format={DOLLARS} />
-          <StatTile backdrop={<Calendar />} backdropColor={MONEY} label="This month" value={earnedIn("this-month") / 100} format={DOLLARS} />
-          <StatTile backdrop={<Wallet />} backdropColor={MONEY} label="Lifetime" value={summary.lifetimeCents / 100} format={DOLLARS} />
+          <StatTile backdrop={<Calendar />} label="This month" value={earnedIn("this-month") / 100} format={DOLLARS} />
+          <StatTile backdrop={<Wallet />} backdropColor="text-success" label="Lifetime" value={summary.lifetimeCents / 100} format={DOLLARS} />
         </StatTiles>
       </MoneyHero>
 

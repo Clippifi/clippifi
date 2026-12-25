@@ -70,7 +70,7 @@ and sign-up. Money bars and sliders (a campaign's budget paid out, the Fund amou
 earnings estimate) use the brand fill. Charts, step bars, rings, radios, chips and badges
 are neutral or use their status colour, **except Analytics charts**, which use the analytics palette
 (`viz-blue` views, `viz-pink` likes and engagement, `viz-violet` comments, `viz-orange` shares and eCPM,
-`viz-money` = brand yellow for spend) so the dashboard feels alive (user, 2026-12-11). **Everything routine is neutral:** Save changes,
+`viz-money` = brand yellow for spend) so the dashboard feels alive (user, 2026-12-11). **Top number boxes** share one set on every dashboard, the one on creator Analytics: blue, yellow, grey, green. Views stay blue, money yellow, clips grey; boxes of one kind (Earnings) take the four in order (user, 2026-12-25). **Everything routine is neutral:** Save changes,
 Continue/Back in forms, Cancel, Disconnect, filters, View details, Export use charcoal or
 grey. Never yellow text on a light surface, never more than one yellow button per view.
 
