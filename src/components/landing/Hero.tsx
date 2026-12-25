@@ -23,7 +23,7 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
           The clipping marketplace for brands and creators.
         </h1>
         <p className="animate-fade-in-up mx-auto mt-4 max-w-[34rem] text-lg text-balance text-black/70" style={{ animationDelay: "100ms" }}>
-          Brands launch campaigns. Creators post clips on TikTok. We count the real views, and every one of them pays.
+          Brands launch campaigns. Creators post clips on TikTok. We count the real views, and creators get paid for them.
         </p>
 
         <div className="animate-fade-in-up mx-auto mt-6 max-w-[31rem]" style={{ animationDelay: "200ms" }}>

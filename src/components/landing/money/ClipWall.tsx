@@ -22,7 +22,7 @@ export default function ClipWall() {
           Money out.
         </h2>
         <p className="max-w-[25rem] text-lede text-pretty text-muted-foreground lg:pb-1.5">
-          Pick a campaign, post your clip, and every real view adds to what you&apos;ve earned.
+          Pick a campaign, post your clip, and real views add to what you&apos;ve earned.
         </p>
       </div>
       {/* Both ends melt into the page, so the wall reads narrower than the screen. */}

@@ -93,7 +93,7 @@ export default function TwoSides() {
         </h2>
         <div ref={grid} className="relative mt-head grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
           <Box id="creators" className="col-span-2 flex items-center justify-between gap-10 bg-[radial-gradient(120%_130%_at_100%_100%,var(--color-brand),color-mix(in_oklab,var(--color-brand)_38%,white)_45%,color-mix(in_oklab,var(--color-brand)_14%,white)_85%)] lg:col-span-7">
-            <Side title="Creators">Make clips for brands you like. Get paid for every real view.</Side>
+            <Side title="Creators">Make clips for brands you like. Get paid for real views.</Side>
             <div ref={creators} className={`${pile} mr-4 sm:mr-14 lg:mr-16`} />
           </Box>
           <Box id="brands" className="order-last col-span-2 flex items-center justify-between gap-10 bg-[radial-gradient(130%_120%_at_0%_100%,color-mix(in_oklab,var(--color-brand)_55%,white),#f6f4ec_50%,#efeeea)] lg:order-none lg:col-span-5 lg:flex-col lg:items-start lg:gap-8">
