@@ -46,7 +46,7 @@ export default function ClipCard({ privateBeta }: { privateBeta: boolean }) {
               <DotField touch from={[1, 1]} reach={0.78} color="#ffd400" />
               <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: PAPER, backgroundSize: "15rem" }} />
             </div>
-            <Copy privateBeta={privateBeta} className="max-w-[30rem] [&_fieldset]:justify-start [&_fieldset_span]:bg-white [&_input[type=email]]:bg-[#efede6] [&_input[type=email]]:hover:bg-[#e9e7df]!" />
+            <Copy privateBeta={privateBeta} className="max-w-[30rem] [&_[data-joined]]:items-start [&_[data-joined]]:text-left [&_fieldset]:justify-start [&_fieldset_span]:bg-white [&_input[type=email]]:bg-[#efede6] [&_input[type=email]]:hover:bg-[#e9e7df]!" />
           </div>
           <motion.div aria-hidden {...slide} className={`${place} drop-shadow-[0.4rem_0.7rem_0.5rem_rgb(0_0_0/0.25)]`}>
             <Wire front />

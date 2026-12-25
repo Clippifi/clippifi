@@ -7,6 +7,7 @@ import { emailOTP } from "better-auth/plugins";
 import type { TiktokProfile } from "better-auth/social-providers";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { addToWaitlist } from "@/server/waitlist";
 import { sendEmail } from "@/server/email";
 import { eq } from "drizzle-orm";
 import { BETA_MESSAGE, normalizeEmail } from "@/lib/access-rules";
@@ -16,6 +17,21 @@ import { markJoinedAfterSignIn } from "@/server/admin-waitlist";
 
 // Read a setting with stray spaces from copy-pasting removed.
 const env = (name: string) => process.env[name]?.trim() || undefined;
+
+/**
+ * No invite: the email Google confirmed goes on the waitlist, and WAITLISTED tells the private
+ * beta page to say so. If saving fails, the page shows its form instead.
+ */
+async function refuseToWaitlist(email: string, name?: string) {
+  const saved = await addToWaitlist(db, { email, name }).then(
+    () => true,
+    (err) => {
+      console.error("[waitlist] couldn't save a refused sign-in", err);
+      return false;
+    },
+  );
+  return new APIError("FORBIDDEN", { message: BETA_MESSAGE, code: saved ? "WAITLISTED" : "PRIVATE_BETA" });
+}
 
 export const auth = betterAuth({
   // The site's address comes from BETTER_AUTH_URL; these other addresses may also sign in.
@@ -127,9 +143,7 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (newUser) => {
-          if (!(await isApprovedEmail(newUser.email))) {
-            throw new APIError("FORBIDDEN", { message: BETA_MESSAGE, code: "PRIVATE_BETA" });
-          }
+          if (!(await isApprovedEmail(newUser.email))) throw await refuseToWaitlist(newUser.email, newUser.name);
         },
       },
     },
@@ -137,13 +151,12 @@ export const auth = betterAuth({
       create: {
         before: async (newSession) => {
           const [owner] = await db
-            .select({ email: schema.user.email })
+            .select({ email: schema.user.email, name: schema.user.name })
             .from(schema.user)
             .where(eq(schema.user.id, newSession.userId))
             .limit(1);
-          if (!owner || !(await isApprovedEmail(owner.email))) {
-            throw new APIError("FORBIDDEN", { message: BETA_MESSAGE, code: "PRIVATE_BETA" });
-          }
+          if (!owner) throw new APIError("FORBIDDEN", { message: BETA_MESSAGE, code: "PRIVATE_BETA" });
+          if (!(await isApprovedEmail(owner.email))) throw await refuseToWaitlist(owner.email, owner.name);
         },
         // First sign-in of an invited email: its waitlist row becomes Joined. Never blocks
         // sign-in: a failure here is logged and the person gets in anyway.

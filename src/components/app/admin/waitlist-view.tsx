@@ -2,6 +2,7 @@
 
 import { FILTER_GAP } from "@/components/app/page-header";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { InviteNextDialog } from "@/components/app/admin/invite-next-dialog";
@@ -88,6 +89,7 @@ export function WaitlistView({
   privateBeta: boolean;
   brandsOpen: boolean;
 }) {
+  const router = useRouter();
   const [isLoading, startLoading] = useTransition();
   const [filters, setFilters] = useQueryStates(
     {
@@ -102,11 +104,13 @@ export function WaitlistView({
   );
   const lastVisit = useLastVisit();
 
-  // After an action a row changes in place and stays until new results arrive (a filter
-  // change), so no rows jump. Counts come back with each action, for the current filters.
+  // After an action the row updates at once, or leaves when it no longer belongs in this tab.
+  // The page then refetches, so the list always ends up matching the database.
   const [changed, setChanged] = useState({ source: serverRows, byId: new Map<string, WaitlistRowData>() });
   if (changed.source !== serverRows) setChanged({ source: serverRows, byId: new Map() });
-  const rows = serverRows.map((r) => (changed.source === serverRows ? changed.byId.get(r.id) : undefined) ?? r);
+  const rows = serverRows
+    .map((r) => (changed.source === serverRows ? changed.byId.get(r.id) : undefined) ?? r)
+    .filter((r) => filters.tab === "all" || r.status === filters.tab || !changed.byId.has(r.id));
   const [counted, setCounted] = useState({ source: serverCounts, counts: serverCounts });
   if (counted.source !== serverCounts) setCounted({ source: serverCounts, counts: serverCounts });
   const counts = counted.counts;
@@ -119,6 +123,7 @@ export function WaitlistView({
       for (const r of updated) byId.set(r.id, toData(r));
       return { ...s, byId };
     });
+    router.refresh();
   }
 
   // Search: typed text goes to the address after a pause.
@@ -340,7 +345,7 @@ function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCoun
       if (!r.ok) return toast.error(r.message);
       setCounts(r.counts);
       onChanged(r.rows);
-      if (r.emailFailed) toast.error("Invited, but the email didn't send. Use Resend.");
+      if (r.emailFailed) toast.error("Invited, but the email didn't send. Resend it from Invited.");
       else if (r.skipped && !r.invited) toast.info("Already had access: no email sent.");
       else toast.success(success);
     } catch {
@@ -434,9 +439,10 @@ function RevokeDialog({
     try {
       const r = await revokeAction(row.id, reason, view);
       if (!r.ok) return setError(r.message);
-      onRevoked(r.row, r.counts);
       toast.success("Access revoked");
       close(false);
+      // The dialog lives in the row, so let it close before the row leaves.
+      setTimeout(() => onRevoked(r.row, r.counts), 200);
     } catch {
       setError("Something went wrong. Try again.");
     } finally {

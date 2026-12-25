@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DOOR_BUTTON, DOOR_FIELD, DOOR_LINK, DoorHeading } from "@/components/front-door";
 import { Input } from "@/components/ui/input";
+import { useWaitlistEmail } from "@/components/private-beta-card";
+import { joinFromSignIn } from "@/app/actions/waitlist";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { authClient } from "@/lib/auth-client";
 
@@ -22,6 +24,7 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
   // brand or creator should land back on "enter the code", not start over.
   const [step, setStep, clearStep] = useTabState<"email" | "code">("clippifi:login:step", "email");
   const [email, setEmail, clearEmail] = useTabState("clippifi:login:email", "");
+  const [, setWaitlistEmail] = useWaitlistEmail();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"google" | "send" | "verify" | null>(null);
   const { data: session } = authClient.useSession();
@@ -49,9 +52,18 @@ export function LoginForm({ googleEnabled, privateBeta = false }: { googleEnable
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" });
     setBusy(null);
     if (error) {
-      // Not invited yet (private beta): show the waitlist, with their email filled in.
+      // Not invited yet (private beta): their email goes on the waitlist, and the next page
+      // asks only for what we don't have.
       if (error.status === 403) {
-        router.push(`/private-beta?email=${encodeURIComponent(email.trim())}`);
+        setBusy("send");
+        const joined = await joinFromSignIn(email.trim()).catch(() => null);
+        setBusy(null);
+        if (joined?.status !== "joined") {
+          toast.error(joined?.message ?? "Something went wrong. Try again.");
+          return;
+        }
+        setWaitlistEmail(email.trim());
+        router.push("/private-beta?step=details");
         return;
       }
       toast.error(error.message ?? "We couldn't send a code. Try again.");
