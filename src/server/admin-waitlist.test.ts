@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import type { Database } from "@/server/db";
-import { adminAudit, betaAllowlist, rateLimit, session, user, waitlist } from "@/server/db/schema";
+import { adminAudit, appRateLimit, betaAllowlist, session, user, waitlist } from "@/server/db/schema";
 import {
+  countWaiting,
   countWaitlist,
   invite,
   listWaitlist,
   markJoined,
   markJoinedAfterSignIn,
   markSeen,
+  nextWaiting,
   resend,
   revoke,
   type Deps,
@@ -21,7 +23,7 @@ const ADMIN = "boss@clippifi.test";
 
 async function reset() {
   db ??= await testDb();
-  for (const t of [adminAudit, betaAllowlist, waitlist, session, user, rateLimit]) await db.delete(t);
+  for (const t of [adminAudit, betaAllowlist, waitlist, session, user, appRateLimit]) await db.delete(t);
 }
 
 async function seed(n: number, role = "creator", start = Date.UTC(2026, 10, 1)) {
@@ -133,7 +135,7 @@ describe("admin waitlist", { timeout: 60_000 }, () => {
     expect(await db.select().from(betaAllowlist)).toHaveLength(0);
   });
 
-  it("revokes: off the allowlist, back to waiting, signed out, audited", async () => {
+  it("revokes: off the allowlist, marked removed, signed out, audited", async () => {
     await seed(1);
     await invite(deps(), ADMIN, { ids: ["creator-000"] }, { brandsOpen: true });
     await db.insert(user).values({ id: "u1", name: "P", email: "creator0@x.test", emailVerified: true });
@@ -146,9 +148,28 @@ describe("admin waitlist", { timeout: 60_000 }, () => {
     expect(r.ok).toBe(true);
     expect(await db.select().from(betaAllowlist)).toHaveLength(0);
     expect(await db.select().from(session)).toHaveLength(0);
-    expect((await db.select().from(waitlist))[0].status).toBe("waiting");
+    expect((await db.select().from(waitlist))[0].status).toBe("removed");
     const logs = await db.select().from(adminAudit).where(eq(adminAudit.action, "revoke"));
     expect(logs[0].reason).toBe("Spam account");
+  });
+
+  it("never lets a removed person back in with Invite next, only when picked by hand", async () => {
+    await seed(3);
+    await invite(deps(), ADMIN, { ids: ["creator-000"] }, { brandsOpen: true });
+    await revoke({ db }, ADMIN, "creator-000", "Spam account", []);
+
+    expect((await nextWaiting(db, "creator", 10)).map((p) => p.id)).toEqual(["creator-001", "creator-002"]);
+    expect(await countWaiting(db, "creator")).toBe(2);
+    const bulk = await invite(deps(), ADMIN, { role: "creator", n: 10 }, { brandsOpen: true });
+    expect(bulk).toMatchObject({ ok: true, invited: 2 });
+    expect((await db.select().from(betaAllowlist)).map((r) => r.email)).not.toContain("creator0@x.test");
+
+    const byHand = await invite(deps(), ADMIN, { ids: ["creator-000"] }, { brandsOpen: true });
+    expect(byHand).toMatchObject({ ok: true, invited: 1 });
+    const [row] = await db.select().from(waitlist).where(eq(waitlist.id, "creator-000"));
+    expect(row.status).toBe("invited");
+    const logs = await db.select().from(adminAudit).where(eq(adminAudit.targetId, "creator-000"));
+    expect(logs.map((l) => (l.before as { status: string }).status)).toContain("removed");
   });
 
   it("never revokes yourself or another admin", async () => {

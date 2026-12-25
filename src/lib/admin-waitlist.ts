@@ -1,6 +1,6 @@
 // Admin waitlist rules that need no database (admin plan: private-docs/docs/designs/admin.md §5, §6b).
 
-export const WAITLIST_STATUSES = ["waiting", "invited", "approved"] as const;
+export const WAITLIST_STATUSES = ["waiting", "invited", "approved", "removed"] as const;
 export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
 export const WAITLIST_TABS = ["waiting", "invited", "approved", "all"] as const;
 export type WaitlistTab = (typeof WAITLIST_TABS)[number];
@@ -8,8 +8,11 @@ export const WAITLIST_ROLES = ["all", "creator", "brand"] as const;
 export type WaitlistRoleFilter = (typeof WAITLIST_ROLES)[number];
 export type WaitlistRole = Exclude<WaitlistRoleFilter, "all">;
 
-/** One label per status; "approved" reads "Joined" (signed in at least once). */
-export const STATUS_LABEL: Record<WaitlistStatus, string> = { waiting: "Waiting", invited: "Invited", approved: "Joined" };
+/**
+ * One label per status. "approved" reads "Joined" (signed in at least once). "removed" lost their
+ * access: Invite next never picks them, only an admin choosing that person does.
+ */
+export const STATUS_LABEL: Record<WaitlistStatus, string> = { waiting: "Waiting", invited: "Invited", approved: "Joined", removed: "Removed" };
 export const TAB_LABEL: Record<WaitlistTab, string> = { ...STATUS_LABEL, all: "All" };
 
 export const INVITE_BATCH_MAX = 50;

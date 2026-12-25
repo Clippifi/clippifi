@@ -52,6 +52,9 @@ export type InviteResult =
   | { ok: true; invited: number; skipped: number; emailFailed: number; rows: WaitlistRow[]; counts: Counts }
   | { ok: false; message: string };
 
+/** No access yet: waiting, or removed and let back in on purpose. */
+const INVITABLE: string[] = ["waiting", "removed"];
+
 const nowOf = (deps: { now?: () => Date }) => (deps.now ? deps.now() : new Date());
 
 function toRow(r: typeof waitlist.$inferSelect, now: Date): WaitlistRow {
@@ -115,7 +118,7 @@ export async function countWaitlist(db: Database, opts: { role: WaitlistRoleFilt
     .from(waitlist)
     .where(and(...filters({ tab: "all", role: opts.role, q: opts.q })))
     .groupBy(waitlist.status);
-  const counts: Counts = { waiting: 0, invited: 0, approved: 0, all: 0 };
+  const counts: Counts = { waiting: 0, invited: 0, approved: 0, removed: 0, all: 0 };
   for (const r of rows) {
     if (r.status in counts) counts[r.status as WaitlistStatus] = r.n;
     counts.all += r.n;
@@ -182,7 +185,7 @@ async function sendInvites(deps: Deps, rows: { id: string; email: string; role: 
 
 /**
  * Invites people: in one transaction each is added to the private-beta list, marked
- * invited and audited; then the emails go out. Only rows still waiting change, and the
+ * invited and audited; then the emails go out. Only waiting rows change (or removed ones picked by hand), and the
  * allowlist insert ignores duplicates, so two admins can't double-invite. Someone already
  * on the allowlist is skipped (no email) but shown as invited.
  * `pick`: exact ids (Invite) or the oldest N waiting for a role (Invite next N).
@@ -206,7 +209,7 @@ export async function invite(
     const base = tx.select().from(waitlist);
     const candidates =
       "ids" in pick
-        ? await base.where(and(inArray(waitlist.id, pick.ids), eq(waitlist.status, "waiting"))).for("update")
+        ? await base.where(and(inArray(waitlist.id, pick.ids), inArray(waitlist.status, INVITABLE))).for("update")
         : await base
             .where(and(eq(waitlist.status, "waiting"), eq(waitlist.role, pick.role)))
             .orderBy(asc(waitlist.createdAt), asc(waitlist.id))
@@ -229,14 +232,14 @@ export async function invite(
       await tx
         .update(waitlist)
         .set({ status: "invited", invitedAt: at, invitedBy: actor, inviteEmailSentAt: null, inviteEmailFailedAt: null })
-        .where(and(inArray(waitlist.id, toEmail.map((c) => c.id)), eq(waitlist.status, "waiting")));
+        .where(and(inArray(waitlist.id, toEmail.map((c) => c.id)), inArray(waitlist.status, INVITABLE)));
     }
     if (skippedIds.length) {
       // Already let in by hand: show them as invited, with no email to resend.
       await tx
         .update(waitlist)
         .set({ status: "invited", invitedBy: actor })
-        .where(and(inArray(waitlist.id, skippedIds), eq(waitlist.status, "waiting")));
+        .where(and(inArray(waitlist.id, skippedIds), inArray(waitlist.status, INVITABLE)));
     }
     if (allowed.length) {
       await tx.insert(adminAudit).values(
@@ -299,8 +302,8 @@ export async function resend(deps: Deps, actor: string, id: string, view: View =
 }
 
 /**
- * Takes access away: off the allowlist, back to waiting, signed out everywhere, audited with a
- * reason. Never yourself or another admin.
+ * Takes access away: off the allowlist, marked removed (so Invite next skips them), signed out
+ * everywhere, audited with a reason. Never yourself or another admin.
  */
 export async function revoke(
   deps: Pick<Deps, "db" | "now">,
@@ -314,7 +317,7 @@ export async function revoke(
   if (!why) return { ok: false, message: "Add a short reason." };
   if (why.length > 300) return { ok: false, message: "Keep the reason under 300 characters." };
   const [row] = await deps.db.select().from(waitlist).where(eq(waitlist.id, id)).limit(1);
-  if (!row || row.status === "waiting") return { ok: false, message: "They don't have access." };
+  if (!row || INVITABLE.includes(row.status)) return { ok: false, message: "They don't have access." };
   const email = normalizeEmail(row.email);
   if (email === normalizeEmail(actor) || adminEmails.includes(email)) {
     return { ok: false, message: "Admins can't be revoked here." };
@@ -323,7 +326,7 @@ export async function revoke(
     await tx.delete(betaAllowlist).where(eq(sql`lower(${betaAllowlist.email})`, email));
     await tx
       .update(waitlist)
-      .set({ status: "waiting", invitedAt: null, invitedBy: null, inviteEmailSentAt: null, inviteEmailFailedAt: null })
+      .set({ status: "removed", invitedAt: null, invitedBy: null, inviteEmailSentAt: null, inviteEmailFailedAt: null })
       .where(eq(waitlist.id, id));
     const owners = await tx.select({ id: user.id }).from(user).where(eq(sql`lower(${user.email})`, email));
     if (owners.length) await tx.delete(session).where(inArray(session.userId, owners.map((o) => o.id)));
@@ -335,7 +338,7 @@ export async function revoke(
       targetId: id,
       reason: why,
       before: { status: row.status },
-      after: { status: "waiting", email: row.email },
+      after: { status: "removed", email: row.email },
     });
   });
   const [fresh] = await deps.db.select().from(waitlist).where(eq(waitlist.id, id));

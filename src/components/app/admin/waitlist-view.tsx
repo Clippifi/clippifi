@@ -350,9 +350,10 @@ function RowActions({ row, me, privateBeta, brandsOpen, view, onChanged, setCoun
     }
   }
 
-  const canRevoke = privateBeta && row.status !== "waiting" && row.email.toLowerCase() !== me.toLowerCase();
+  const noAccess = row.status === "waiting" || row.status === "removed";
+  const canRevoke = privateBeta && !noAccess && row.email.toLowerCase() !== me.toLowerCase();
   let main: React.ReactNode = null;
-  if (row.status === "waiting" && privateBeta) {
+  if (noAccess && privateBeta) {
     main = brandClosed ? (
       <Badge variant="secondary">Brands not open</Badge>
     ) : (

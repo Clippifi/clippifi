@@ -75,8 +75,8 @@ export const verification = pgTable(
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
 
-// Request counts for rate limiting, shared by every server instance. Better Auth uses
-// it for its own limits (by IP and path); src/server/rate-limit.ts adds per-email caps.
+// Better Auth's own request counts (by IP and path). It deletes rows here after about a minute,
+// so nothing of ours may be stored in it: our limits live in app_rate_limit (limits.ts).
 export const rateLimit = pgTable("rate_limit", {
   id: text("id").primaryKey(),
   key: text("key").notNull().unique(),
