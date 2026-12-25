@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { WaitlistForm } from "@/components/waitlist-form";
+import PrintedPhoto from "@/components/landing/texture/PrintedPhoto";
 
 /**
  * Landing hero (private-docs/web-design/landing, hero D "The big crowd", user's pick 2026-12-24):
@@ -9,6 +10,7 @@ import { WaitlistForm } from "@/components/waitlist-form";
  */
 export default function Hero({ privateBeta = false }: { privateBeta?: boolean }) {
   return (
+    <>
     <section className="-mt-16 overflow-hidden bg-brand pt-16">
       <div className="relative z-10 mx-auto max-w-5xl px-4 pt-8 text-center sm:px-6 sm:pt-12">
         <h1 className="animate-fade-in-up text-display font-semibold text-balance text-brand-foreground">
@@ -48,12 +50,14 @@ export default function Hero({ privateBeta = false }: { privateBeta?: boolean })
           fill
           priority
           sizes="(max-width: 40rem) 68rem, 100vw"
-          className="object-cover object-[70%_50%] sm:object-center"
+          className="object-cover object-[70%_50%] opacity-0 sm:object-center"
         />
+        <PrintedPhoto wander dot={0.2} reach={13} />
       </div>
-
-      {/* The floor carries on past the crowd and melts into the white page: no edge between the sections. */}
-      <div aria-hidden className="h-[clamp(9rem,17vw,20rem)] bg-[linear-gradient(to_bottom_in_oklab,color-mix(in_oklab,var(--color-brand)_100%,white)_0%,color-mix(in_oklab,var(--color-brand)_97%,white)_14%,color-mix(in_oklab,var(--color-brand)_88%,white)_28%,color-mix(in_oklab,var(--color-brand)_70%,white)_44%,color-mix(in_oklab,var(--color-brand)_45%,white)_60%,color-mix(in_oklab,var(--color-brand)_20%,white)_77%,color-mix(in_oklab,var(--color-brand)_5%,white)_91%,color-mix(in_oklab,var(--color-brand)_0%,white)_100%)]" />
     </section>
+      {/* The floor carries on past the crowd and melts into the white page over a long stretch; the next
+          section starts on its last pale part, so there is no edge and no empty gap. */}
+      <div aria-hidden className="pointer-events-none relative -mb-[clamp(6rem,13vw,15rem)] h-[clamp(20rem,42vw,46rem)] melt" />
+    </>
   );
 }

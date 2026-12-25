@@ -45,13 +45,15 @@ When in doubt, more space. A section that feels close to its neighbour is a bug.
 ## Colour
 
 - Yellow owns the hero, then money, and soft gradients inside a bento (yellow, warm white, charcoal). White carries the rest, so the clips bring the colour.
-- **Sections never meet at a hard edge.** Yellow melts into white over 144 to 320px.
-- **The nav has no bar and no line.** Yellow pours from the top edge and melts away under the links.
+- **Sections never meet at a hard edge.** Yellow melts into white over 320 to 736px (`melt`, about 42% of the screen's width), and the next section starts on its palest part. A short fade looks squeezed.
+- **The nav has no bar and no line.** Yellow pours from the top edge and melts away under the links. It stays light (half strength at most), so it never competes with the sections.
 - Dark buttons on yellow use `ink`.
 
 ## Motion
 
+- **Nothing half finished.** People shown on the page have real photos, never colour circles or other stand-ins. If a section can't be finished properly, leave it out.
 - **Never repeat a kind of picture.** Clips belong to the wall and "One place, two sides"; every other section brings its own (objects, stickers, charts).
 - Every section has one thing that moves and tells its story by moving. The rest stays still.
 - Text is visible at once; it never waits for a scroll animation.
 - Clips load a still first and play only while on screen. With motion switched off, everything is still.
+- **The crowd is printed in ink dots** (`texture/PrintedPhoto`) in the hero and the footer, and turns into real people in colour around the pointer. It belongs to the crowd only; clips and other pictures stay as they are.

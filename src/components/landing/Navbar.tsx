@@ -34,6 +34,13 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
   const dashboardHref = "/c";
 
   return (
+    <>
+    {onBand && (
+      // Only brightens dark things passing under the links, so they stay readable while the fade itself stays light.
+      <div aria-hidden className="pointer-events-none sticky top-0 z-40 h-0 mix-blend-lighten">
+        <div className="h-24 bg-brand sm:h-36 mask-[linear-gradient(to_bottom,rgb(0_0_0/0.72)_30%,rgb(0_0_0/0.5)_48%,rgb(0_0_0/0.2)_68%,rgb(0_0_0/0.05)_85%,transparent)]" />
+      </div>
+    )}
     <header
       className={
         onBand
@@ -42,14 +49,14 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
       }
     >
       {onBand && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 sm:h-36">
           {/* What passes underneath softens first, then the yellow thins out over it in one long, even fade. */}
-          <div className="absolute inset-0 backdrop-blur-md mask-[linear-gradient(to_bottom,black_35%,transparent_85%)]" />
+          <div className="absolute inset-0 backdrop-blur-md mask-[linear-gradient(to_bottom,black_20%,rgb(0_0_0/0.75)_38%,rgb(0_0_0/0.3)_58%,transparent_80%)]" />
           <div
             className={`absolute inset-0 ${
               open
                 ? "bg-brand"
-                : "bg-[linear-gradient(to_bottom,rgb(from_var(--color-brand)_r_g_b/0.92),rgb(from_var(--color-brand)_r_g_b/0.86)_18%,rgb(from_var(--color-brand)_r_g_b/0.74)_36%,rgb(from_var(--color-brand)_r_g_b/0.55)_53%,rgb(from_var(--color-brand)_r_g_b/0.33)_69%,rgb(from_var(--color-brand)_r_g_b/0.14)_84%,rgb(from_var(--color-brand)_r_g_b/0.04)_94%,transparent)]"
+                : "melt-soft"
             }`}
           />
         </div>
@@ -141,5 +148,6 @@ export default function Navbar({ onBand = false }: { onBand?: boolean }) {
         </div>
       </div>
     </header>
+    </>
   );
 }
