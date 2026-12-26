@@ -2,6 +2,7 @@ import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import ClipWall from "@/components/landing/money/ClipWall";
 import TwoSides from "@/components/landing/sides/TwoSides";
+import HowItWorksFilm from "@/components/landing/film/HowItWorksFilm";
 import CampaignKinds from "@/components/landing/kinds/CampaignKinds";
 import Questions from "@/components/landing/Questions";
 import ClipCard from "@/components/landing/ending/ClipCard";
@@ -17,6 +18,7 @@ export default function Home() {
         <div className="relative overflow-x-clip">
         <ClipWall />
         <TwoSides />
+        <HowItWorksFilm />
         <CampaignKinds />
         <Questions />
         <ClipCard privateBeta={PRIVATE_BETA} />
