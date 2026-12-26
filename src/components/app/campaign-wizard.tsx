@@ -58,7 +58,7 @@ import {
   type SavedDraft,
 } from "@/lib/campaign-draft";
 import { takeHomeCents } from "@/lib/campaign-math";
-import { formatCompact, formatRate, formatUSD } from "@/lib/format";
+import { formatCalendarDay, formatCompact, formatRate, formatRunDates, formatUSD } from "@/lib/format";
 import { useTabState } from "@/hooks/use-tab-state";
 import { brandCampaignPage, sampleBrand } from "@/lib/sample-brand";
 import { applyEdits, campaignEditsKey, editsFromDraft, readSavedEdits, type CampaignEdits } from "@/lib/campaign-sync";
@@ -797,8 +797,8 @@ function ReviewStep({ draft, brand, onEdit }: { draft: CampaignDraft; brand: Cam
     { label: "Max payout", value: money(t.maxPerClipCents), step: "earn" },
     { label: "Max per creator", value: draft.maxPerCreator.trim() ? money(t.maxPerCreatorCents) : "—", step: "earn" },
     { label: "Max posts per creator", value: t.maxPosts === null ? "No limit" : String(t.maxPosts), step: "earn" },
-    { label: "Starts", value: draft.startDate || "When funded", step: "earn" },
-    { label: "Ends", value: draft.endDate || "When the budget ends", step: "earn" },
+    { label: "Starts", value: draft.startDate ? formatCalendarDay(draft.startDate) : "When funded", step: "earn" },
+    { label: "Ends", value: draft.endDate ? formatCalendarDay(draft.endDate) : "When the budget ends", step: "earn" },
   ];
 
   return (
@@ -861,7 +861,7 @@ function Summary({ draft, className }: { draft: CampaignDraft; className?: strin
     ],
     ["Rules", rules > 0 ? String(rules) : null],
     ["Rate", t.rateCents !== null && t.rateCents > 0 ? `${formatRate(t.rateCents, "short")}` : null],
-    ["Runs", draft.startDate || draft.endDate ? `${draft.startDate || "Funding"} to ${draft.endDate || "budget spent"}` : "Until the budget runs out"],
+    ["Runs", formatRunDates(draft.startDate, draft.endDate)],
   ];
   return (
     // Like the campaign page's side card: the artwork full width inside the card, then the facts.
