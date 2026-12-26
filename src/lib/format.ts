@@ -70,6 +70,19 @@ export function formatDate(date: Date, timeZone?: string): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone });
 }
 
+/** A calendar day (`2027-01-04`) as `Jan 4, 2027`. Read as UTC so it never slips a day. */
+export function formatCalendarDay(day: string): string {
+  return formatDate(new Date(`${day}T00:00:00Z`), "UTC");
+}
+
+/** When a campaign runs: `Jan 4 to Feb 1, 2027`. An empty start is funding, an empty end is the budget. */
+export function formatRunDates(start: string, end: string): string {
+  if (!start && !end) return "Until the budget runs out";
+  const sameYear = start && end && start.slice(0, 4) === end.slice(0, 4);
+  const from = start ? formatCalendarDay(start) : "Funding";
+  return `${sameYear ? from.replace(/, \d{4}$/, "") : from} to ${end ? formatCalendarDay(end) : "budget spent"}`;
+}
+
 /** `Tue 18 Nov` — the "available on" style for upcoming dates. */
 export function formatDay(date: Date, timeZone?: string): string {
   const weekday = date.toLocaleDateString("en-GB", { weekday: "short", timeZone });

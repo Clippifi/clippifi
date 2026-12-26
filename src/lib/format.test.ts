@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatAge,
-  formatCompact,
-  formatNGN,
-  formatRate,
-  formatRelative,
-  formatUSD,
-  formatUSDCompact,
-  minutesLeftToSubmit,
-  viewsToMinimum,
-  earningsTier,
-  dayIn,
-  greetingFor,
-  hourIn,
-} from "./format";
+import { dayIn, earningsTier, formatAge, formatCalendarDay, formatCompact, formatNGN, formatRate, formatRelative, formatRunDates, formatUSD, formatUSDCompact, greetingFor, hourIn, minutesLeftToSubmit, viewsToMinimum } from "./format";
 
 describe("money", () => {
   it("shows USD with two decimals from cents", () => {
@@ -106,5 +92,18 @@ describe("greetingFor", () => {
     expect(greetingFor(12)).toBe("Good afternoon");
     expect(greetingFor(16)).toBe("Good afternoon");
     expect(greetingFor(17)).toBe("Good evening");
+  });
+});
+
+describe("campaign dates", () => {
+  it("shows a calendar day without slipping to the day before", () => {
+    expect(formatCalendarDay("2027-01-04")).toBe("Jan 4, 2027");
+  });
+  it("shows when a campaign runs", () => {
+    expect(formatRunDates("2027-01-04", "2027-02-01")).toBe("Jan 4 to Feb 1, 2027");
+    expect(formatRunDates("2026-12-28", "2027-02-01")).toBe("Dec 28, 2026 to Feb 1, 2027");
+    expect(formatRunDates("2027-01-04", "")).toBe("Jan 4, 2027 to budget spent");
+    expect(formatRunDates("", "2027-02-01")).toBe("Funding to Feb 1, 2027");
+    expect(formatRunDates("", "")).toBe("Until the budget runs out");
   });
 });
