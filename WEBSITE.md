@@ -58,6 +58,7 @@ When in doubt, more space. A section that feels close to its neighbour is a bug.
 
 - **Nothing half finished.** People shown on the page have real photos, never colour circles or other stand-ins. If a section can't be finished properly, leave it out.
 - **Never repeat a kind of picture.** Clips belong to the wall and "One place, two sides"; every other section brings its own (objects, stickers, charts).
+  The one exception is the "how it works" film (`landing/film`): it follows a single podcast, and its phone version has its own camera (`PHONE_CAMERA`), not a smaller copy.
 - Every section has one thing that moves and tells its story by moving. The rest stays still.
 - Text is visible at once; it never waits for a scroll animation.
 - Clips load a still first and play only while on screen. With motion switched off, everything is still.

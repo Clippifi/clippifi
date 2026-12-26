@@ -84,7 +84,7 @@ export default function TwoSides() {
   const pile = "aspect-9/16 h-[clamp(12.5rem,24vw,19rem)] shrink-0";
 
   return (
-    <section id="how-it-works" className="overflow-hidden py-section">
+    <section className="overflow-hidden py-section">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-title font-semibold text-foreground">
           One place,
