@@ -1,3 +1,5 @@
+@AGENTS.md
+
 ## Skill routing
 
 When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
@@ -42,4 +44,4 @@ Leaving a page, pressing Back or reloading must never throw away what someone wa
 - **Half-filled forms** (sign-in code step, bank details, submit a clip): `useTabState` from `src/hooks/use-tab-state.ts` (this tab). Clear it once the form is sent.
 - **Things people expect to find again in a new tab** (a campaign draft, sample "saved" settings or actions): `useTabState(key, initial, "device")`.
 - **Truly temporary** (an open menu, dialog, hover, loading): plain `useState`.
-- Only the engine (E2) makes anything reach another device; say so where a feature promises it.
+- Only the engine (E2) makes anything reach another device. Where a feature will need that, note it in a code comment and tell the founder, not on the screen.
