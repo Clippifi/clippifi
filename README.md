@@ -25,25 +25,24 @@ database in `.data/` (PGlite), never production.
 
 ## How we ship
 
-- `main` is what's live on clippifi.com. Work happens on feature branches.
-- A feature deploys only when it's finished and has been tried locally: then it's merged
-  to `main` and deployed once (`vercel deploy --prod`). Urgent fixes to live features are
-  the only exception.
+- Work happens on feature branches. Each one becomes a pull request, and GitHub checks types,
+  code style and tests before it can be merged to `main`.
+- Merging doesn't change the live site. A feature is deployed from `main`
+  (`vercel deploy --prod`) once it's finished and has been tried locally. Urgent fixes to live
+  features are the only exception.
 
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4.
   Next 16 changed APIs: read `node_modules/next/dist/docs/` before writing code (see `AGENTS.md`).
-- UI: shadcn/ui (Radix), config in `components.json`, components in `src/components/ui`.
-  Theme tokens and the `brand` color scale live in `src/app/globals.css`.
-- Today's website and dashboard run on Firebase (auth + Firestore). This is temporary,
-  to get the TikTok app approved quickly.
-- Clippifi 2.0 backend (being built): Better Auth, Drizzle ORM on Postgres
-  (PGlite locally, Neon in CI and production), Hono, Zod, TanStack Query, Vitest.
-  Plan: kept outside the repo (ask the team).
+- UI: HeroUI v3 styles on Radix (shadcn) parts, in `src/components/ui`. Theme tokens and the
+  `brand` color scale live in `src/app/globals.css`. Rules: `DESIGN.md` for the app,
+  `WEBSITE.md` for the public website.
+- Backend: Better Auth and Drizzle ORM on Postgres (PGlite locally, Neon in production).
+  Sign-in, the private beta and the waitlist are built; campaigns, clips and money
+  come next. Plan: kept outside the repo (ask the team).
 
 ## Brand
 
 Source files: `clippifi-brand-kit/`. Web copies: `public/brand/`.
-The coral brand color is a development placeholder; change it in one place,
-the `--color-brand-*` scale in `src/app/globals.css`.
+Brand yellow is `#FFDF1E`, set by the `--color-brand-*` scale in `src/app/globals.css`.

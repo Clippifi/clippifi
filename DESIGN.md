@@ -65,7 +65,7 @@ HeroUI's default theme, with the accent set to charcoal. Token names are HeroUI'
 
 **Yellow (brand) is only for money actions and brand moments.** Money actions: Start
 earning, Launch a campaign, Join campaign, Submit clip, Connect TikTok, Withdraw, Fund
-campaign. Brand moments: the logo, the success tick, empty-state circles, the landing page
+campaign. Brand moments: the logo, the success tick, the landing page
 and sign-up. Money bars and sliders (a campaign's budget paid out, the Fund amount, the
 earnings estimate) use the brand fill. Charts, step bars, rings, radios, chips and badges
 are neutral or use their status colour, **except Analytics charts**, which use the analytics palette
@@ -241,11 +241,11 @@ A page's `loading.tsx` renders **the real components** inside `<LoadingProvider>
 - **Sidebar** (`ui/sidebar`): desktop navigation.
 
 **Clippifi parts** (`src/components/app`):
-- `PageHeader`: page title + muted description.
+- `PageHeader`: the page title. A rule people must know goes behind `info`, not in a line under it (section 9).
 - `IconTile`: filled icon on a soft square; tones `brand`, `ink`, `muted`, `success`,
   `warning`, `info`, `danger`, or a platform colour via `className`.
-- `Notice`: tinted state banner (`info`, `success`, `warning`, `danger`).
-- `EmptyState`: solid yellow circle with a filled icon, bold title, one muted line,
+- `Notice`: a one-line inline hint, no tinted box (`info`, `success`, `warning`, `danger`).
+- `EmptyState`: grey circle with a filled icon, bold title, a muted line only when needed (section 9),
   at most one action.
 - `UserAvatar`: the photo, or a soft gradient generated from the person (no initials).
 - `Confirm`: asks before consequential actions; drawer on phones, dialog elsewhere.
@@ -258,7 +258,7 @@ A page's `loading.tsx` renders **the real components** inside `<LoadingProvider>
 - USD is the main figure, two decimals: `$1,234.56`. Local estimate as a second line,
   only for naira-paid viewers: `≈ ₦1,850,000 at today's rate`.
 - Rates `$1.50 / 1K views` (cards `$1.50/1K`); budgets `$1,469 / $4,000`.
-- Large counts compact (`12.4K`) with the exact value in a tooltip.
+- Large counts compact (`12.4K`) with the exact value in a tooltip on desktop.
 - Recent times relative ("2h ago"); older ones dates ("Nov 11, 2026").
 - Missing values show `—`, never a fake `0`.
 
