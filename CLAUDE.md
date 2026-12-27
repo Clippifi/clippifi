@@ -13,10 +13,23 @@ Key routing rules:
 - QA/testing site behavior → invoke /qa or /qa-only
 - Code review/diff check → invoke /review
 - Visual polish → invoke /design-review
-- Ship/deploy/PR → invoke /ship or /land-and-deploy
+- Commit, pull request, deploy → follow "Shipping" below
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Author a backlog-ready spec/issue → invoke /spec
+
+## Checks
+
+Before calling code finished, run `npm run typecheck`, `npm run lint` and `npm test`. GitHub runs the same three on every pull request.
+
+## Shipping
+
+- Branch from `origin/main`, then open a pull request. The founder reviews and presses Merge; never merge for them.
+- Merging puts nothing live. Deploy to production only when they ask for it.
+
+## Local database
+
+Only one program may have `.data/pglite` open. Never start a second `npm run dev`, or run a script on that folder while one is running: it can corrupt the database. Check port 3000 first.
 
 ## Words (show it, don't explain it)
 
