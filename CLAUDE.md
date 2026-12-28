@@ -12,9 +12,9 @@ Key routing rules:
 - Design system/plan review → invoke /design-consultation or /plan-design-review
 - Full review pipeline → invoke /autoplan
 - Bugs/errors → fix directly: check the cause, add a failing test when it's unclear, fix the root cause, rerun
-- QA/testing site behavior → invoke /qa or /qa-only
+- QA/testing site behavior → no skill: use the site like a user would and report what happened. Fix only what was asked for, with a failing test first
 - Code review/diff check → invoke /review
-- Visual polish → invoke /design-review
+- Visual polish → no skill: open the page at desktop and phone width, fix what looks wrong, show before and after screenshots
 - Commit, pull request, deploy → follow "Shipping" below
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
