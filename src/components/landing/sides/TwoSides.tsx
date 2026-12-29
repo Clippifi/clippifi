@@ -6,7 +6,7 @@ import { NumberFlow } from "@/components/goodui/number-flow";
 import { CLIPS, USD, earned } from "../money/clips";
 import { ClipVideo } from "../money/clip-video";
 
-const DECK = [CLIPS.creator, CLIPS.dance, CLIPS.skincare, CLIPS.mop, CLIPS.street, CLIPS.gym, CLIPS.talk];
+const DECK = [CLIPS.creator, CLIPS.dance, CLIPS.bar, CLIPS.mop, CLIPS.city, CLIPS.gym, CLIPS.talk];
 const LAST = DECK.length - 1;
 
 // How a clip rests, by its place in the queue: 0-2 wait in the creators' box, 4-6 have reached the brands'

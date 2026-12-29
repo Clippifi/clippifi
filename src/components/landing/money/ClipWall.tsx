@@ -8,8 +8,8 @@ import { Marquee } from "@/components/ui/marquee";
 import { CLIPS, USD, earned, type LandingClip } from "./clips";
 import { ClipVideo } from "./clip-video";
 
-const TOP = [CLIPS.creator, CLIPS.mop, CLIPS.skincare, CLIPS.ramen, CLIPS.gym, CLIPS.street, CLIPS.talk];
-const BOTTOM = [CLIPS.dance, CLIPS.mic, CLIPS.dessert, CLIPS.phone, CLIPS.ladle, CLIPS.drums, CLIPS.ringlight];
+const TOP = [CLIPS.creator, CLIPS.mop, CLIPS.bar, CLIPS.ramen, CLIPS.gym, CLIPS.city, CLIPS.talk];
+const BOTTOM = [CLIPS.dance, CLIPS.mic, CLIPS.cafe, CLIPS.phone, CLIPS.ladle, CLIPS.producer, CLIPS.gaming];
 
 /** Landing section 2 (user's pick, 2026-12-24): a wall of clips drifting past, all earning at once. */
 export default function ClipWall() {
