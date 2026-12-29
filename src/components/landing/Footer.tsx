@@ -75,7 +75,9 @@ export default function Footer() {
         {/* Everything legal sits in one place: the Terms of Service (creator, brand, refunds) and the
             Privacy Policy, never scattered through the columns above. */}
         <div className="mt-12 flex flex-col items-center gap-3 border-t border-black/10 py-6 text-xs sm:flex-row sm:justify-between">
-          <p className="text-center text-black/70 sm:text-left">© 2026 Clippifi. Not affiliated with TikTok, Instagram or YouTube.</p>
+          <p className="text-center text-black/70 sm:text-left">© 2026 Clippifi. Not affiliated with TikTok, Instagram or YouTube. Video:{" "}
+            <a href="https://www.vecteezy.com/video/37763015" target="_blank" rel="noopener noreferrer" className="hover:text-black">DC Studio / Vecteezy</a>
+          </p>
           <nav aria-label="Legal" className="flex gap-5">
             <Link href="/privacy" className="text-black/70 transition-colors duration-200 hover:text-black">
               Privacy Policy
