@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // page included (DESIGN.md → Avatars). The gradient also sits behind the picture, so a picture that
 // fails to load shows the gradient instead of a hole.
 // The palette sits around brand yellow so gradients feel like Clippifi.
-const PALETTE = ["#FFDF1E", "#FFB38A", "#8ED1C6", "#93B7F2", "#C9A8F0"];
+const PALETTE = ["#FFE873", "#FFB38A", "#8ED1C6", "#93B7F2", "#C9A8F0"];
 
 type Person = { name?: string | null; email?: string | null; image?: string | null };
 

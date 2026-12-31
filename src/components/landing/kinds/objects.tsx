@@ -27,7 +27,7 @@ export function RecordPlayer() {
           transition={{ duration: 3.2, repeat: Infinity, ease: "linear", delay: 1.1 }}
           className="absolute inset-0"
         >
-          <div className="absolute inset-[31%] rounded-full bg-linear-to-br from-[#ffe95c] to-brand shadow-[0_0_0_0.2rem_rgb(0_0_0/0.35)]" />
+          <div className="absolute inset-[31%] rounded-full bg-linear-to-br from-[#ffef94] to-brand shadow-[0_0_0_0.2rem_rgb(0_0_0/0.35)]" />
           <Logo tone="ink" className="absolute! top-[35.5%] left-[44%] size-[12%]" />
           <div className="absolute bottom-[36.5%] left-[42%] h-[1.6%] w-[16%] rounded-full bg-black/70" />
         </motion.div>
@@ -81,7 +81,7 @@ export function Sticker() {
     <motion.div initial={reduce ? false : { rotate: -14, scale: 1.12 }} animate={{ rotate: -7, scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15 }} className="relative mx-auto aspect-square w-[74%]">
       <div className={`absolute inset-0 ${SHADOW}`}>
         <motion.div style={{ clipPath: front }} className="absolute inset-0 rounded-[24%] bg-white">
-          <div className="absolute inset-[5.5%] overflow-hidden rounded-[20%] bg-linear-to-br from-[#ffe95c] via-brand to-[#f5cf00]">
+          <div className="absolute inset-[5.5%] overflow-hidden rounded-[20%] bg-linear-to-br from-[#ffef94] via-brand to-[#f5cf00]">
             <Logo tone="ink" className="absolute! inset-[21%] size-auto!" />
             <motion.div
               animate={reduce ? undefined : { x: ["-120%", "160%"] }}
@@ -168,7 +168,7 @@ export function FriendChat() {
   return (
     <div className={`mx-auto flex w-full max-w-[27rem] flex-col gap-3 text-base font-medium sm:text-lg ${SHADOW}`}>
       <motion.div {...pop(0.15)} style={{ originX: 0, originY: 1 }} className="relative w-[56%] self-start lg:w-[72%]">
-        <div className="overflow-hidden rounded-3xl rounded-bl-lg bg-linear-to-br from-[#ffe95c] to-brand">
+        <div className="overflow-hidden rounded-3xl rounded-bl-lg bg-linear-to-br from-[#ffef94] to-brand">
           <svg viewBox="0 0 240 230" className="block w-full" aria-hidden>
             <defs>
               <linearGradient id="tube" x1="0" x2="1">

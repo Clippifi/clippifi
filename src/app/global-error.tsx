@@ -13,7 +13,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: "Inter, system-ui, sans-serif", background: "#ffdf1e", color: "#000" }}>
+      <body style={{ margin: 0, fontFamily: "Inter, system-ui, sans-serif", background: "#ffe873", color: "#000" }}>
         <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div style={{ maxWidth: 460, textAlign: "center" }}>
             <h1 style={{ fontSize: "2.5rem", lineHeight: 1.05, letterSpacing: "-0.03em", fontWeight: 600, margin: "0 0 16px" }}>Something went wrong</h1>
