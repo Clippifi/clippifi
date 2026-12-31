@@ -14,7 +14,7 @@ const PRINTS = [
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const YELLOW = [255, 223, 30];
+const YELLOW = [255, 232, 115];
 const WHITE = [255, 251, 237];
 const INK = [38, 38, 37];
 

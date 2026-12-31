@@ -45,4 +45,4 @@ database in `.data/` (PGlite), never production.
 ## Brand
 
 Source files: `clippifi-brand-kit/`. Web copies: `public/brand/`.
-Brand yellow is `#FFDF1E`, set by the `--color-brand-*` scale in `src/app/globals.css`.
+Brand yellow is `#FFE873`, set by the `--color-brand-*` scale in `src/app/globals.css`.
